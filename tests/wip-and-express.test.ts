@@ -3,7 +3,7 @@
 // its holder was in, first in the merge queue, and skipping no check.
 import { describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { parseWipSettings } from '../src/wip.ts';
+import { parseWipSettings, wipExempt } from '../src/wip.ts';
 import { completed, exists, git, project, read, run, setManifest, tempDir, todo, write } from './helpers.ts';
 
 const A = 'paperclip/dev-1';
@@ -36,14 +36,56 @@ const urgent = (at: string, ref: string) => expect(run(at, 'todo', 'priority', r
 
 describe('the settings', () => {
   test('"wipLimit" is a whole number (0 or absent: off); "wipCountsPaused" true or false', () => {
-    expect(parseWipSettings({})).toEqual({ ok: true, value: { limit: null, countsPaused: true } });
-    expect(parseWipSettings({ wipLimit: 0 })).toEqual({ ok: true, value: { limit: null, countsPaused: true } });
-    expect(parseWipSettings({ wipLimit: 2, wipCountsPaused: false })).toEqual({ ok: true, value: { limit: 2, countsPaused: false } });
+    expect(parseWipSettings({})).toEqual({ ok: true, value: { limit: null, countsPaused: true, exempt: [] } });
+    expect(parseWipSettings({ wipLimit: 0 })).toEqual({ ok: true, value: { limit: null, countsPaused: true, exempt: [] } });
+    expect(parseWipSettings({ wipLimit: 2, wipCountsPaused: false })).toEqual({ ok: true, value: { limit: 2, countsPaused: false, exempt: [] } });
     expect(parseWipSettings({ wipLimit: '2' }).ok).toBe(false);
     expect(parseWipSettings({ wipLimit: 1.5 }).ok).toBe(false);
     expect(parseWipSettings({ wipCountsPaused: 'no' }).ok).toBe(false);
     const { main } = repo({ wipLimit: 'two' });
     expect(run(main, 'sync').stdout + run(main, 'sync').stderr).toContain('"wipLimit" must be a whole number');
+  });
+
+  test('"wipExempt" is a list of holders: an actor, or everything under "<name>/"', () => {
+    expect(parseWipSettings({ wipLimit: 2, wipExempt: ['hq'] })).toEqual({ ok: true, value: { limit: 2, countsPaused: true, exempt: ['hq'] } });
+    expect(parseWipSettings({ wipExempt: 'hq' }).ok).toBe(false);
+    expect(parseWipSettings({ wipExempt: [''] }).ok).toBe(false);
+    expect(parseWipSettings({ wipExempt: ['/'] }).ok).toBe(false);
+    expect(parseWipSettings({ wipExempt: [2] }).ok).toBe(false);
+    const ex = { exempt: ['hq', 'human:filipp'] };
+    expect(wipExempt(ex, 'hq')).toBe(true);
+    expect(wipExempt(ex, 'hq/claude-opus-5-5')).toBe(true);
+    expect(wipExempt(ex, 'hqx/claude')).toBe(false);
+    expect(wipExempt(ex, 'paperclip/hq')).toBe(false);
+    expect(wipExempt(ex, 'human:filipp')).toBe(true);
+    expect(wipExempt({ exempt: ['hq/'] }, 'hq/claude')).toBe(true);
+    const { main } = repo({ wipLimit: 2, wipExempt: 'hq' });
+    expect(run(main, 'sync').stdout + run(main, 'sync').stderr).toContain('"wipExempt" must be a list');
+  });
+});
+
+describe('a holder the limit does not hold ("wipExempt"; IRRISketch todo 2026-11-27_3/02)', () => {
+  const HQ = 'hq/claude-opus-5-5';
+  test('starts as many todos as it needs; every other holder keeps the limit; status says so', () => {
+    const { main } = repo({ wipLimit: 2, wipExempt: ['hq'] });
+    for (const t of ['01', '02', '03']) expect(start(main, `2026-11-12_2/${t}`, HQ).taken).toBe(true);
+    expect(start(main, '2026-11-12_2/04', 'hqx/other').taken).toBe(true);
+    const json = JSON.parse(run(main, 'status', '--json').stdout).wip;
+    expect(json.holders.find((h: { agent: string }) => h.agent === HQ)).toMatchObject({ count: 3, limit: null, atLimit: false });
+    expect(run(main, 'status').stdout).toContain(`${HQ}  3 (no limit: "wipExempt")`);
+    const other = repo({ wipLimit: 1, wipExempt: ['hq'] });
+    expect(start(other.main, '2026-11-12_2/01', A).taken).toBe(true);
+    expect(start(other.main, '2026-11-12_2/02', A).error).toContain(`Work-in-progress limit: ${A} holds 1 of 1 todo(s)`);
+  });
+
+  test('an urgent start of its own pauses nothing it holds (the express lane pauses only a held holder)', () => {
+    const { main } = repo({ wipLimit: 1, wipExempt: ['hq'] });
+    start(main, '2026-11-12_2/01', HQ);
+    urgent(main, '2026-11-12_2/04');
+    const started = start(main, '2026-11-12_2/04', HQ);
+    expect(started.taken).toBe(true);
+    expect(started.expressLane).toBeUndefined();
+    expect(read(main, '.novadev/todos/2026-11-12_2/01-one/working.md')).toContain('state: working');
   });
 });
 

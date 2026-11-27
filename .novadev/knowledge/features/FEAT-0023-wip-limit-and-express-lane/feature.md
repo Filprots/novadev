@@ -13,8 +13,8 @@ depends-on: [FEAT-0014, FEAT-0020, FEAT-0022]
 supersedes: []
 superseded-by: []
 conflicts-with: []
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-12T15:39:48+01:00 }
-stale_after: 2027-11-12T15:39:48+01:00
+generated: { by: hq/claude-opus-5-5, at: 2026-11-27T14:09:10+01:00 }
+stale_after: 2027-11-27T14:09:10+01:00
 ---
 
 # FEAT-0023 — Wip limit and express lane
@@ -27,6 +27,12 @@ stale_after: 2027-11-12T15:39:48+01:00
 - `work start` on one more is refused — `Work-in-progress limit: … holds 2 of 2 todo(s)` — with the list and how to
   free a slot. Resuming what you hold is not one more.
 - `status` shows each holder against the limit (*work in progress*); `status --json` has `wip` always.
+- `"wipExempt": ["hq"]` (default `[]`): holders the limit does not hold — an actor, or everything under `<name>/`
+  (`hq` = `hq` and every `hq/…`, never `hqx/…`). They start as many todos as they need, an urgent start of theirs pauses
+  nothing of theirs (`wipCheck` answers null for them), and `status` shows them as `<n> (no limit: "wipExempt")`
+  (`limit: null` in `--json`). Why: IRRISketch's HQ sessions all start as `hq/<model>`; two at once shared one count, so
+  one session's urgent start paused the other's locks and a third todo was refused — the board, 2026-11-27 (IRRISketch
+  todo 2026-11-27_3/02): "hq can have as many todos as needed".
 - **Express lane**: an urgent todo (FEAT-0020) is never refused and takes no slot. Started at the limit, `work start`
   first pauses every todo its holder is working on in this worktree — the ordinary pause, with a record ("Paused for
   the urgent todo …") — and answers `expressLane` (`paused`, `stillInWorkElsewhere`). Its worktree is express in the

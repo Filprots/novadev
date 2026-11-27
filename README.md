@@ -165,7 +165,7 @@ change for everyone:
 Everything else is new and off, or empty, until you use it: a todo's priority
 (`novadev todo priority`) and "do after" links (`novadev todo after`), kept in the todo's
 `todo.json`; and the settings `"lead"`, `"owners"`, `"claims": "notice"` with `"protectedPaths"`,
-`"wipLimit"` and `"wipCountsPaused"` — all read from the main checkout's `novadev.json`. Give
+`"wipLimit"`, `"wipCountsPaused"` and `"wipExempt"` — all read from the main checkout's `novadev.json`. Give
 every developer or agent its own actor id (`--agent`, `by`) before turning on the limit, the
 owners or the lead: those rules tell people apart by it. The JSON outputs only gain keys.
 
@@ -941,6 +941,7 @@ Work that is started and not finished goes stale. A project can cap it:
 |---|---|---|
 | `wipLimit` | off | how many unfinished todos one holder may have in work at once (0 or absent: no limit) |
 | `wipCountsPaused` | `true` | a paused todo takes a slot too; `false`: only the ones being worked |
+| `wipExempt` | `[]` | holders the limit does not hold: an actor, or everything under `<name>/` (`["hq"]` = `hq` and every `hq/…`); they start as many todos as they need, and an urgent start of theirs pauses nothing of theirs |
 
 A **holder** is the actor a lock records (`novadev work start … --agent <actor>`), so every
 developer or agent needs its own actor id for the limit to mean anything; with a limit set, a

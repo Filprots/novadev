@@ -1,5 +1,9 @@
 # Knowledge log
 
+## 2026-11-27
+
+* **Update**: [Wip limit and express lane](features/FEAT-0023-wip-limit-and-express-lane/feature.md) — wipExempt: holders the limit does not hold (an actor or everything under <name>/); IRRISketch todo 2026-11-27_3/02 (hq/claude-opus-5-5)
+
 ## 2026-11-26
 
 * **Update**: [Glossary](wiki/glossary.md) — Drifted: a merge that changes the concept's file counts as its check for code of the bundle's own repository; a plain commit, a squash or an import never does (sourceDrift). (claude-code/claude-opus-5-5)

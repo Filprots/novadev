@@ -117,7 +117,7 @@ import { ACTOR_FORMAT, actorKind, isTimestamp, nowTimestamp } from './okf.ts';
 import { refuseWaitingTodos } from './todo-links.ts';
 import { refuseOthersTodos } from './todo-recipient.ts';
 import { todoPriority } from './todo-meta.ts';
-import { wipHolders, wipSettings, wipSlot } from './wip.ts';
+import { wipExempt, wipHolders, wipSettings, wipSlot } from './wip.ts';
 
 export const LOCK_STATES = ['working', 'paused'] as const;
 export type LockState = (typeof LOCK_STATES)[number];
@@ -1110,6 +1110,8 @@ function wipCheck(ctx: StartContext, targets: readonly StartTarget[]): { urgent:
   if (agent === UNKNOWN_AGENT) {
     throw new Error('This project limits work in progress per holder ("wipLimit" in novadev.json): say who starts — `--agent <actor>` (your own actor, the same every time).');
   }
+  // A holder the limit leaves alone ("wipExempt") is neither refused nor paused for an urgent start.
+  if (wipExempt(settings, agent)) return null;
   const holders = todoHolders(nd, now, holder);
   const mine = wipHolders(nd, settings, holders).find((h) => h.agent === agent);
   const before = mine?.todos ?? [];

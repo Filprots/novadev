@@ -218,7 +218,7 @@ export function status(args: string[] = []): void {
   if (wip.limit !== null && wip.holders.length > 0) {
     console.log(`\nwork in progress — limit ${wip.limit} todo(s) per holder${wip.countsPaused ? ', paused ones count' : ', paused ones do not count'}`);
     for (const h of wip.holders) {
-      console.log(`  ${h.agent}  ${h.count}/${wip.limit}${h.atLimit ? '  AT THE LIMIT' : ''}${h.todos.length > 0 ? `  ${h.todos.join(', ')}` : ''}${h.urgent.length > 0 ? `  + urgent (exempt): ${h.urgent.join(', ')}` : ''}${h.pausedNotCounted.length > 0 ? `  + paused: ${h.pausedNotCounted.join(', ')}` : ''}`);
+      console.log(`  ${h.agent}  ${h.limit === null ? `${h.count} (no limit: "wipExempt")` : `${h.count}/${wip.limit}`}${h.atLimit ? '  AT THE LIMIT' : ''}${h.todos.length > 0 ? `  ${h.todos.join(', ')}` : ''}${h.urgent.length > 0 ? `  + urgent (exempt): ${h.urgent.join(', ')}` : ''}${h.pausedNotCounted.length > 0 ? `  + paused: ${h.pausedNotCounted.join(', ')}` : ''}`);
     }
   }
 
