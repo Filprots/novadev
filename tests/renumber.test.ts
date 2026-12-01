@@ -418,6 +418,19 @@ describe('a line that is older than the thing renumbered', () => {
     const one = json(run(wt, 'renumber', 'todo', `${BATCH}/01-shared`, '--to', '9')).renumbered[0];
     expect(one.unsure).toEqual([]);
     expect(read(wt, `${WIKI}/glossary.md`)).toContain(`The first one is ${BATCH}/09.`);
+    // The default branch still has it as 01 until the merge: not refused, but said.
+    expect(one.next).toEqual([
+      'Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).',
+      `${BATCH}/01-shared is also on the default branch main, and keeps its old number there until this branch is merged: a lock on it there and the lock on it here do not see each other. Merge this branch soon, or renumber the todo on the default branch instead.`,
+    ]);
+  });
+
+  test('a todo only this branch has, and a todo renumbered on the default branch itself, get no such word', () => {
+    const { main, wt } = withOlderLines();
+    const mine = json(run(wt, 'renumber', 'todo', `${BATCH}/02-mine`)).renumbered[0];
+    expect(mine.next.filter((line: string) => line.includes('is also on the default branch'))).toEqual([]);
+    const onMain = json(run(main, 'renumber', 'todo', `${BATCH}/01-shared`, '--to', '9', '--dry-run')).renumbered[0];
+    expect(onMain.next).toEqual(['Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).']);
   });
 });
 

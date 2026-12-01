@@ -501,6 +501,10 @@ export function renumberTodo(root: string, raw: string, opts: RenumberOptions = 
   }
   // Who else carries the old number in this batch: with nobody, `<batch>/01` means this todo wherever it is written.
   const sharing = folders.filter((f) => f !== folder && todoNumber(f) !== null && Number(todoNumber(f)) === Number(number));
+  // The default branch holds this very todo: there it keeps the old number until the merge, and a lock does not
+  // reach from one name to the other. Not refused — a todo that was there before the branch may be renumbered on
+  // it — but said (a batch in that state is refused: `renumberBatch`).
+  const onDefault = places.find((place) => place.isDefault && (place.batches.get(batch) ?? []).includes(folder));
 
   const moves: Moved[] = [{ from: `${ROOT_DIR_NAME}/todos/${batch}/${folder}`, to: `${ROOT_DIR_NAME}/todos/${batch}/${next}` }];
   const docs = load(root);
@@ -529,6 +533,7 @@ export function renumberTodo(root: string, raw: string, opts: RenumberOptions = 
     unsure,
     next: [
       SYNC_NEXT,
+      ...(onDefault !== undefined ? [`${batch}/${folder} is also ${onDefault.where}, and keeps its old number there until this branch is merged: a lock on it there and the lock on it here do not see each other. Merge this branch soon, or renumber the todo on the default branch instead.`] : []),
       ...(olderNote !== null ? [olderNote] : []),
       ...(unsure.length > 0 && olderNote === null ? [`Read the lines under "unsure": each says "${batch}/${number}", which named ${sharing.length + 1} todos (${[folder, ...sharing].join(', ')}). Change the ones that mean ${next} to "${batch}/${toText}".`] : []),
     ],

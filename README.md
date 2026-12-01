@@ -1099,6 +1099,10 @@ novadev renumber feature FEAT-0001-dark-mode --to FEAT-0012 --by claude-code/cla
   answered under `unsure`.
 - A batch that another place of the clone shares — the default branch or a sibling holds its
   todos — is not renamed: that would split it. The answer says so; renumber the todo that clashes.
+- A todo that the default branch also holds may be renumbered on a task branch, and the answer's
+  `next` says what follows from it: on the default branch it keeps its old number until the merge,
+  and a lock on the one name does not guard the other. Merge soon, or renumber it on the default
+  branch instead.
 - `--dry-run` changes nothing and answers what would change.
 - The lock this worktree holds on the batch or the todo follows it. A lock in another worktree is
   that worktree's, and is left as it is.
