@@ -14,6 +14,7 @@ import { placementState } from '../src/placement.ts';
 import { readRecipients } from '../src/recipients.ts';
 import { forgetSubrepos, listSubrepos, parseCommitsSince } from '../src/subrepos.ts';
 import { afterTodo, priorityTodo, recipientTodo } from '../src/todo.ts';
+import { MAX_PARTS } from '../src/todo-filing.ts';
 import { PRIORITIES, readTodoMeta } from '../src/todo-meta.ts';
 import { auditOwners, readOwners } from '../src/owners.ts';
 import {
@@ -725,5 +726,37 @@ describe('area owners in the docs', () => {
     const help = run(tempDir(), 'help').stdout;
     expect(help).toContain('novadev owners [<path|area>] [--json]');
     expect(help).toContain('"priority --changed-since <date> [--by-agent] [--json]"');
+  });
+});
+
+describe('a new batch when filing, and the limit of one filing, in the docs', () => {
+  test('the filing playbook says when to ask for a new batch, and names the limit with what to do about it', () => {
+    for (const text of [
+      '**When the batch it would reuse holds other work.**',
+      'novadev file-todo plan --new-batch',
+      'novadev file-todo file /tmp/todo-payload.json --new-batch   # or "batch": "new" in the payload, beside its parts',
+      'The next filing without the option lands in that new batch.',
+      `**One filing takes at most ${MAX_PARTS} parts.**`,
+      'pass `--new-batch` in the first call only',
+    ]) {
+      expect(filingPlaybook).toContain(text);
+    }
+  });
+
+  test('the work playbook, the README, the upgrade note and the CLI help teach it', () => {
+    expect(playbook).toContain('pass\n   `--new-batch` to both commands, or write `"batch": "new"` beside `"parts"`');
+    expect(playbook).toContain(`takes at most ${MAX_PARTS} parts: file the rest in a second call, without \`--new-batch\``);
+    expect(readme).toContain('novadev file-todo plan [--new-batch]');
+    expect(readme).toContain('novadev file-todo file payload.json [--new-batch]');
+    expect(readme).toContain(`One filing takes at\nmost ${MAX_PARTS} parts`);
+    expect(readme.split('## Upgrading')[1]!.split('\n## ')[0]!).toContain('`novadev file-todo plan --new-batch` and `file <payload> --new-batch`');
+    const help = run(tempDir(), 'help').stdout.replace(/\s+/g, ' ');
+    expect(help).toContain('--new-batch on either (or "batch": "new" in the payload) starts a fresh batch');
+  });
+
+  test('the usage line the command prints names the option', () => {
+    const usage = run(project(), 'file-todo', 'nonsense');
+    expect(usage.code).toBe(2);
+    expect(usage.stderr).toBe('usage: novadev file-todo plan [--new-batch]\n       novadev file-todo file <payload.json> [--new-batch]\n');
   });
 });

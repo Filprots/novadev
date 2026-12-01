@@ -191,6 +191,12 @@ Also since 2026-11-24, for a project that moved repositories: `"commitsSince": "
 dated before it are not asked for their commits) and the meaning of an empty `"subrepos": []`
 (the project has no sub-repos: a `**Repos:**` line is free text). Both opt-in; see *Sub-repos*.
 
+Since 2026-12-01 (still 0.18.0; run `novadev deploy` so the playbooks learn it):
+`novadev file-todo plan --new-batch` and `file <payload> --new-batch` (or `"batch": "new"` in the
+payload) file into a fresh batch instead of the one a conversation filed earlier that day. Without
+the option nothing changes. `file-todo` now refuses an option it does not know (it passed one over
+in silence), and a `"batch"` in the payload that is not `"new"`.
+
 ## The system
 
 ```
@@ -1704,8 +1710,8 @@ They share the loop's mechanics rather than re-deriving them, through three comm
 that exist for exactly this:
 
 ```sh
-novadev file-todo plan                  # which batch a chat request lands in, and the next number
-novadev file-todo file payload.json     # write the folders, the briefs, and the attachments (a part's "priority" and "after" → its todo.json)
+novadev file-todo plan [--new-batch]    # which batch a chat request lands in, and the next number
+novadev file-todo file payload.json [--new-batch]   # write the folders, the briefs, and the attachments (a part's "priority" and "after" → its todo.json)
 
 novadev test-result tasks [query]       # resolve "16" / "the selection one" against the real queue
 novadev test-result write payload.json  # one scenario's verdict ("by": who tested) → scenario-<N>.txt   (APPENDS)
@@ -1729,6 +1735,15 @@ wrong: which batch to reuse, the next `NN`, defanging a `**Feature:**` line quot
 from an old record (an unknown id there is a hard `sync` failure), what a pause must
 say and what the command captures on its own, and above all **appending** — a second
 walk of a scenario must never erase the first.
+
+`novadev file-todo` files into the newest batch a conversation filed today, while nobody
+has started work in it. `--new-batch` — or `"batch": "new"` beside `"parts"` in the
+payload — starts a fresh batch instead: for todos that are a piece of work of their own,
+which must not share a batch with what is already there ("run batch …" starts every todo
+of it). The next filing without the option lands in that new batch. One filing takes at
+most 8 parts; the refusal says how to file the rest (a second call, which lands in the
+same batch — with `--new-batch` in the first call only). An option the command does not
+know is refused by name.
 
 ## Agent integration (canonical + adapters)
 

@@ -16,13 +16,15 @@ The work that built [FEAT-0009 — Filing a todo from chat](feature.md).
 ## Todos
 
 - `2026-11-10_2/09-history-todo-filing` — completed · 2026-11-10 · archived
-- `2026-11-24_1/01-todo-recipient` — completed · 2026-11-24
+- `2026-11-12_1/05-file-todo-new-batch` — completed · 2026-12-01
+- `2026-11-24_1/01-todo-recipient` — completed · 2026-11-24 · archived
 
 ## Commits
 
 - `5c9f453` — 2026-11-10_2/09-history-todo-filing
 - `dc73f7e` — 2026-11-10_2/09-history-todo-filing
 - `6655fee` — 2026-11-10_2/09-history-todo-filing
+- `6b42886` — 2026-11-12_1/05-file-todo-new-batch
 - `c107377` — 2026-11-24_1/01-todo-recipient
 - `0e88111` — 2026-11-24_1/01-todo-recipient
 

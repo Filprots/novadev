@@ -17,8 +17,8 @@ The work that built [FEAT-0010 — Recording test results — the tester's, and 
 
 - `2026-11-10_2/10-history-test-result-recording` — completed · 2026-11-10 · archived
 - `2026-11-12_1/02-totest-skip-scenarios-and-close-round` — completed · 2026-11-12
-- `2026-11-24_1/02-scenario-numbers-above-99` — completed · 2026-11-24
-- `2026-11-24_3/01-tester-agent-testing` — completed · 2026-11-24
+- `2026-11-24_1/02-scenario-numbers-above-99` — completed · 2026-11-24 · archived
+- `2026-11-24_3/01-tester-agent-testing` — completed · 2026-11-24 · archived
 
 ## Commits
 

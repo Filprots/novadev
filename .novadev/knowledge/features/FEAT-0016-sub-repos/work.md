@@ -16,7 +16,7 @@ The work that built [FEAT-0016 — Sub-repos: commits in nested repositories](fe
 ## Todos
 
 - `2026-11-10_1/02-multi-repo-commits` — completed · 2026-11-10 · archived
-- `2026-11-24_2/01-records-from-before-a-repository-move` — completed · 2026-11-24
+- `2026-11-24_2/01-records-from-before-a-repository-move` — completed · 2026-11-24 · archived
 
 ## Commits
 

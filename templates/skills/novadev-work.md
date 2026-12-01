@@ -267,6 +267,11 @@ novadev file-todo file "$payload"      # { "parts": [ { slug, title, request, co
 
    It reuses the batch a conversation opened earlier while nobody has started work in
    it — no record in it, and no lock on it — and never touches a human-authored batch.
+   When the todos are a piece of work of their own, which must not share a batch with
+   what is already filed there ("run batch …" starts every todo of it), pass
+   `--new-batch` to both commands, or write `"batch": "new"` beside `"parts"`: they go
+   into a fresh batch, and the next filing without the option lands in it. One filing
+   takes at most 8 parts: file the rest in a second call, without `--new-batch`.
    `novadev new <slug>` is still the way to open a batch you are about to fill yourself.
    A part carries `"priority"` (`urgent`, `high`, `later`) only when the human signalled
    one, with the payload's `"by"` naming them (`"human"`, or `human:<id>`); otherwise leave

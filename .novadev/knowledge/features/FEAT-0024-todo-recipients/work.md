@@ -15,7 +15,7 @@ The work that built [FEAT-0024 — Todo recipients](feature.md).
 
 ## Todos
 
-- `2026-11-24_1/01-todo-recipient` — completed · 2026-11-24
+- `2026-11-24_1/01-todo-recipient` — completed · 2026-11-24 · archived
 
 ## Commits
 
