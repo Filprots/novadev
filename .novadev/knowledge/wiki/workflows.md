@@ -1,7 +1,7 @@
 ---
 type: Wiki Page
 title: Workflows
-description: "Exact commands to install (bun link), run (bun bin/novadev.ts vs the linked novadev, which is this working tree), test (bun test, ~110–170 s, 869 tests; a tester's tools in tests/tools/), and release a version (the bump places, migrations, migrate-repo + deploy here and in consumer projects); no CI, no hooks, no secrets."
+description: "Exact commands to install (bun link), run (bun bin/novadev.ts vs the linked novadev, which is this working tree), test (bun test, ~110–175 s, 870 tests; a tester's tools in tests/tools/), and release a version (the bump places, migrations, migrate-repo + deploy here and in consumer projects); no CI, no hooks, no secrets."
 tags: [workflows, install, run, test, release, version, deploy, dogfooding]
 sources:
   - resource: repo:package.json
@@ -13,8 +13,8 @@ sources:
   - resource: repo:src/sync.ts
   - resource: repo:src/deploy.ts
   - resource: repo:README.md
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T18:08:41+01:00 }
-stale_after: 2027-03-01T18:08:41+01:00
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T18:14:19+01:00 }
+stale_after: 2027-03-01T18:14:19+01:00
 ---
 
 # Workflows
@@ -42,7 +42,7 @@ No build step, no install step: there are no dependencies. Bun >= 1.4 is require
 ## Test
 
 ```sh
-bun test                     # the whole suite: 869 tests in 46 files, ~110–170 s (verified 2026-12-01, branch same-numbers with master merged in: 167 s)
+bun test                     # the whole suite: 870 tests in 46 files, ~110–175 s (verified 2026-12-01, branch same-numbers with master merged in: 172 s)
 bun test tests/work.test.ts  # one file
 bun test -t "novadev work stop"   # by test name
 ```

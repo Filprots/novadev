@@ -24,6 +24,7 @@ The work that built [FEAT-0025 — Unique numbers across worktrees, and novadev 
 - `2026-12-01_2/05-free-number-misses-branch-of-a-deleted-worktree` — completed · 2026-12-01
 - `2026-12-01_2/06-renumber-answers-dry-run-paths-and-held-twice-no` — completed · 2026-12-01
 - `2026-12-01_2/07-renumber-batch-the-default-branch-also-has` — completed · 2026-12-01
+- `2026-12-01_3/01-renumber-todo-the-default-branch-also-has` — needstest · 2026-12-01
 
 ## Commits
 
@@ -36,6 +37,7 @@ The work that built [FEAT-0025 — Unique numbers across worktrees, and novadev 
 - `1bd4644` — 2026-12-01_2/05-free-number-misses-branch-of-a-deleted-worktree
 - `1bd4644` — 2026-12-01_2/06-renumber-answers-dry-run-paths-and-held-twice-no
 - `1bd4644` — 2026-12-01_2/07-renumber-batch-the-default-branch-also-has
+- `cb12dbc` — 2026-12-01_3/01-renumber-todo-the-default-branch-also-has
 
 _Linked by `**Feature:** FEAT-0025` in each todo's record._
 <!-- novadev:work:end -->

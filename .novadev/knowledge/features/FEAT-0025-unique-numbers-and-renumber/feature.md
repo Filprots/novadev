@@ -15,8 +15,8 @@ superseded-by: []
 conflicts-with: []
 sources:
   - resource: todo:2026-11-29_1/01-parallel-worktrees-same-numbers
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T17:02:11+01:00 }
-stale_after: 2027-12-01T17:02:11+01:00
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T18:14:19+01:00 }
+stale_after: 2027-12-01T18:14:19+01:00
 ---
 
 # FEAT-0025 — Unique numbers across worktrees, and novadev renumber
@@ -33,13 +33,13 @@ stale_after: 2027-12-01T17:02:11+01:00
     where one of them was made, and on the default branch when both are there already;
   - a feature id, a batch name or a todo number of a task branch that the default branch gave to
     something else: a PROBLEM there, so `sync --check` and the worktree gate fail before the merge
-    — **but only while the task branch has not merged the default branch** (test round rev 1: after
-    that merge nothing is said about a todo number or a batch name, the gate passes, and
-    `novadev worktree merge` lands it; see *Known limits*);
+    — also after the task branch has merged the default branch (test round rev 1 found that case
+    passing; fixed in commit 1bd4644);
   - the same against a sibling worktree or local branch: a NEXT ACTION on both sides (a sibling
     that only carries the default branch's folder is not a second owner: told once);
-  - a number that existed where the branch left the default branch is a rename, never a clash;
-    on the default branch itself nothing is said about the others.
+  - a number that existed where the branch left the default branch is a rename, not a clash —
+    as long as this checkout does not hold the other owner too; on the default branch itself
+    nothing is said about the others.
 - **`novadev renumber feature <FEAT-NNNN-slug>` / `batch <batch>` / `todo <batch>/<NN-slug>`**
   moves the folders (a feature's test task and its archived rounds too) and rewrites every text
   file under `.novadev/`. `--to` names the number (a taken one is refused), `--by <actor>` records
@@ -48,6 +48,9 @@ stale_after: 2027-12-01T17:02:11+01:00
   `rewritten`, `unsure`, `read`, `outside`, `recorded`, `next`.
 - A line that is older than the thing renumbered is left as it is and answered under `unsure`; a
   batch another place of the clone shares is not renamed (the todo that clashes is).
+- A todo the default branch also holds is renumbered on a task branch when asked, and the answer's
+  `next` says that it keeps the old number there until the merge and that a lock does not reach
+  from one name to the other.
 - Merging the default branch into the task branch does not hide a clash: with both owners in one
   checkout it is still a PROBLEM, so `novadev worktree merge` does not land it.
 - **`novadev renumber clashes`** cures every clash with the default branch in one run; clashes

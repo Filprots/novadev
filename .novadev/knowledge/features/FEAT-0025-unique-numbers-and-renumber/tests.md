@@ -15,11 +15,12 @@ The human testing of [FEAT-0025 — Unique numbers across worktrees, and novadev
 
 ## Open round
 
-- `totest/FEAT-0025-unique-numbers-and-renumber` — rev 1, 6 scenario(s), results in, ready for review
+- `totest/FEAT-0025-unique-numbers-and-renumber` — rev 2, 6 scenario(s), awaiting the human
 
 ## Completed rounds
 
-(no human testing has been completed for this feature yet)
+- `archive/2026/totest/FEAT-0025-unique-numbers-and-renumber/rev1-2026-12-01` — passed-with-followups · 2026-12-01
+  - evidence: scenario-1-scenario-1-evidence.txt, scenario-1.txt, scenario-2-scenario-2-evidence.txt, scenario-2-scenario-2-second-pass-evidence.txt, scenario-2-scenario-2-third-pass-large-real-project-evidence.txt, scenario-2.txt, scenario-3-scenario-3-4-variations-evidence.txt, scenario-3-scenario-3-evidence.txt, scenario-3.txt, scenario-4-scenario-4-evidence.txt, scenario-4.txt, scenario-5-scenario-5-evidence.txt, scenario-5.txt, scenario-6-scenario-6-evidence.txt, scenario-6.txt
 
 _Rounds are matched to this feature by `FEAT-0025`._
 <!-- novadev:tests:end -->

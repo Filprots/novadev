@@ -1,0 +1,11 @@
+# prompt — renumber-todo-the-default-branch-also-has
+
+**Source:** chat-initiated, filed by the agent with /novadev-file-a-todo — 2026-12-01
+
+## `novadev renumber todo` says nothing when the default branch also holds the todo — the rest of finding 7; and the fixes of batch 2026-12-01_2 go to a tester again
+
+Two things, both from the owner's decisions of 2026-12-01 on the report of this work ("1 yes merge! A 2. A 3 yes" — decision 2 A: the fixes of the first test round are tested again by a tester agent before `same-numbers` is merged). (1) Finish finding 7. Its brief (`2026-12-01_2/07-renumber-batch-the-default-branch-also-has`) says "`novadev renumber batch` (and `todo`) says nothing about a batch or todo that the default branch or another worktree also carries under the same name". The fix of commit 1bd4644 covers the batch only. (2) Open the second round of test task FEAT-0025-unique-numbers-and-renumber on this branch for the seven fixes of batch 2026-12-01_2 and this one, and hand it to a tester that did not build them.
+
+## Context from the conversation
+
+Found by the builder while writing the plan of the second round: `renumberTodo` (`src/renumber.ts`) has no word for a todo folder that the default branch also holds. A todo renumbered in a worktree keeps its old number on the default branch until the merge; the worktree's lock follows the new name, so in the main checkout the todo shows as open with no holder — the same harm the tester showed for a batch (evidence of round rev 1, scenario 6, part 04-lock-guard). `renumber batch` refuses in that case. For a todo a refusal is the wrong tool: `tests/renumber.test.ts` ("a thing that was there before the branch is meant by its old lines: they follow") keeps renumbering such a todo on a branch as a supported case, and on the default branch a todo of a merged pair must stay renumberable while other branches still carry it. The brief's own second direction fits: say in the answer who else still has the old name. Batch 2026-12-01_2 is finished (`completed.md`), so its todos cannot carry a new gate: this todo carries the gate of round rev 2 for all of them. Also found while reading: the feature page of FEAT-0025 still says the clash is a PROBLEM "only while the task branch has not merged the default branch" — true for the code of round rev 1, fixed in 1bd4644; the page says both now.
