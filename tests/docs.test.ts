@@ -760,3 +760,55 @@ describe('a new batch when filing, and the limit of one filing, in the docs', ()
     expect(usage.stderr).toBe('usage: novadev file-todo plan [--new-batch]\n       novadev file-todo file <payload.json> [--new-batch]\n');
   });
 });
+
+describe('numbers across worktrees and `novadev renumber` in the docs', () => {
+  const section = readme.split('### Numbers in parallel worktrees, and `novadev renumber`')[1]!.split('\n### ')[0]!;
+
+  test('the README says where a new number looks, what sync says, and what renumber does and does not do', () => {
+    for (const text of [
+      '**A new number looks at the whole clone.**',
+      'a folder nobody committed yet counts',
+      'novadev\ncannot see another clone, nor a branch that exists only on a remote',
+      'a **PROBLEM**: `sync --check` and the worktree gate fail, before the merge',
+      'A number that was already there when the branch left the default branch is never a clash',
+      'novadev renumber feature FEAT-0001-dark-mode',
+      'novadev renumber batch 2026-11-29_1',
+      'novadev renumber todo 2026-11-29_1/01-beta-work',
+      'novadev renumber clashes',
+      '`--by <actor>` records an "update" in the knowledge log',
+      '`--dry-run` changes nothing and answers what would change',
+      'Nothing outside `.novadev/` is touched.',
+      '**Renumber on the branch, before the merge.**',
+      'under `unsure`, untouched',
+    ]) {
+      expect(section).toContain(text);
+    }
+    expect(readme.split('## Upgrading')[1]!.split('\n## ')[0]!).toContain('`sync --check` and the worktree gate\nfail there until `novadev renumber clashes` (new) has cured it');
+  });
+
+  test('the work playbook, the todos README and the CLI help teach it', () => {
+    for (const text of [
+      '- **A number held twice.**',
+      'cure it ON YOUR BRANCH, BEFORE THE\n  MERGE, with `novadev renumber` (phase 10)',
+      '**Numbers.** `novadev sync` says when a number is held twice.',
+      'novadev renumber clashes --dry-run',
+      'one of\nthe two renumbers — agree with the other builder or ask the lead, do not both do it',
+      'Never renumber by renaming folders yourself',
+    ]) {
+      expect(playbook).toContain(text);
+    }
+    expect(todosReadme).toContain('`novadev renumber` changes a number that is held twice');
+    const help = run(tempDir(), 'help').stdout.replace(/\s+/g, ' ');
+    expect(help).toContain('novadev renumber … a number held twice (parallel worktrees, two clones)');
+    expect(help).toContain('"clashes" does every number of this branch that the default branch gave to something else');
+  });
+
+  test('the usage the command prints is the one the README\'s examples follow', () => {
+    const usage = run(project(), 'renumber', 'nonsense').stderr;
+    for (const line of fences(section, 'sh')[0]!.split('\n').filter((l) => l.startsWith('novadev renumber'))) {
+      const kind = line.split(' ')[2]!;
+      expect(usage).toContain(`novadev renumber ${kind}`);
+    }
+    expect(usage).toContain('[--to <FEAT-MMMM>] [--by <actor>] [--dry-run]');
+  });
+});

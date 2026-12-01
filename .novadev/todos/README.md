@@ -3,7 +3,8 @@
 <!-- managed by `novadev deploy`. -->
 
 One batch = one folder `YYYY-MM-DD_N/` (`N` = same-day sequence, 1-based; `novadev
-new` computes it). One todo = one folder inside the batch, optionally
+new` and `novadev file-todo` compute it, one past the highest in every worktree and local
+branch of the clone; `novadev renumber` changes a number that is held twice). One todo = one folder inside the batch, optionally
 order-prefixed (`01-…`); a `00-program` todo, when present, is the batch's owner
 plan and is read first.
 

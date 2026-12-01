@@ -1,28 +1,18 @@
 // `novadev new [slug…]` — scaffold today's next batch folder (+ optional todo folders).
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { BATCH_RE, listDirs, novadevDir, requireProjectRoot, todayStamp } from './lib.ts';
+import { novadevDir, requireProjectRoot, todayStamp } from './lib.ts';
+import { freeBatchName } from './numbers.ts';
 
 export function newBatch(slugs: string[]): void {
   const root = requireProjectRoot();
   const todos = join(novadevDir(root), 'todos');
   const today = todayStamp();
 
-  // A same-day batch that was already archived still claims its N — recreating the
-  // name would make the new batch un-archivable (name collision in archive/). Since
-  // 0.6.0 archived batches live under <year>/todos/; the bare year is the older layout.
-  const archiveYear = join(novadevDir(root), 'archive', today.slice(0, 4));
-  let maxN = 0;
-  const candidates = [
-    ...listDirs(todos),
-    ...listDirs(join(archiveYear, 'todos')),
-    ...listDirs(archiveYear),
-  ];
-  for (const name of candidates) {
-    const m = name.match(BATCH_RE);
-    if (m && name.startsWith(today + '_')) maxN = Math.max(maxN, Number(m[4]));
-  }
-  const batch = `${today}_${maxN + 1}`;
+  // One past the highest batch of today — in todos/ and in the archive (an archived batch still claims its
+  // N: recreating the name would make the new batch un-archivable), here and in every other worktree and
+  // local branch of the clone (numbers.ts): two worktrees must not both open `<today>_1`.
+  const batch = freeBatchName(root, today);
   const batchDir = join(todos, batch);
   mkdirSync(batchDir, { recursive: true });
 

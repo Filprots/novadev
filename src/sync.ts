@@ -43,6 +43,7 @@ import { auditPlacement } from './placement.ts';
 import { afterMergeRefusal, commitAfterMerge, MERGE_DRIVER, hasMergeRules, mergeDriverConfigured, repairLogFile } from './merge-rules.ts';
 import { merged, reviewIsPartial } from './review.ts';
 import { auditTodoLinks, depName, linkReader } from './todo-links.ts';
+import { auditNumbers } from './numbers.ts';
 import { addressedTodos, auditTodoRecipients, recipientUnknown } from './todo-recipient.ts';
 import { auditLead } from './lead.ts';
 import { auditClaimPolicy } from './claim-policy.ts';
@@ -150,7 +151,10 @@ export async function sync(args: string[]): Promise<void> {
   // … and who a todo is addressed to ("recipients", todo-recipient.ts): a setting novadev cannot read, a
   // todo for a name the project does not list.
   const recipients = auditTodoRecipients(nd);
-  const problems = [...inWork.problems, ...audit.problems, ...todoMeta.problems, ...recipients.problems, ...todoLinks.problems, ...metricsAudit.problems, ...placement.problems, ...knowledge.problems];
+  // … and a number held twice (numbers.ts): two todos of one batch, or a feature id, a batch name or a todo
+  // number of this branch that the default branch, or a sibling worktree, gave to something else.
+  const numbers = auditNumbers(root);
+  const problems = [...inWork.problems, ...audit.problems, ...todoMeta.problems, ...recipients.problems, ...numbers.problems, ...todoLinks.problems, ...metricsAudit.problems, ...placement.problems, ...knowledge.problems];
   if (problems.length > 0) {
     console.log(`\nPROBLEMS (${problems.length}):`);
     for (const p of problems) console.log(`  ✗ ${p}`);
@@ -179,7 +183,7 @@ export async function sync(args: string[]): Promise<void> {
   // 4. What still needs doing, split by who has to do it. An abandoned lock comes first: a session
   // died mid-work, and its last waypoint is where this one should pick up. A paused batch waits on
   // the human — they stopped it, they say when it goes on.
-  const agent = [...inWork.actions, ...knowledge.actions, ...agentActions(root, nd, audit.notes), ...todoLinks.actions, ...recipients.actions, ...metrics.actions, ...placement.actions];
+  const agent = [...inWork.actions, ...knowledge.actions, ...agentActions(root, nd, audit.notes), ...todoLinks.actions, ...recipients.actions, ...numbers.actions, ...metrics.actions, ...placement.actions];
   const human = [...inWork.waiting, ...humanActions(nd)];
   // Open test rounds are a tester's (an agent that did not build the work: /novadev-test) — never the
   // builder's NEXT ACTION, and never the human's unless the tester escalated (humanActions).

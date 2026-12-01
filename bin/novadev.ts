@@ -83,6 +83,11 @@ usage:
                             what is due for a re-check, --drifted what cites code (repo: sources)
                             that changed after its last check; "log <payload.json>" records changes
                             — each concept's stamps and its log.md entry, together
+  novadev renumber …        a number held twice (parallel worktrees, two clones): "feature <FEAT-NNNN-slug>",
+                            "batch <YYYY-MM-DD_N>" or "todo <batch>/<NN-slug>" gives it the next number nobody
+                            in the clone holds (--to names one) and rewrites every reference under .novadev/;
+                            "clashes" does every number of this branch that the default branch gave to
+                            something else; --dry-run changes nothing and says what would change (JSON)
   novadev features [query]  search the feature registry; --touching <path> finds overlap,
                             --hubs lists the features on each hub, --status/--area filter,
                             --new <slug> scaffolds an entry
@@ -163,6 +168,11 @@ switch (command) {
   case 'file-todo': {
     const { fileTodo } = await import('../src/file-todo.ts');
     fileTodo(args);
+    break;
+  }
+  case 'renumber': {
+    const { renumber } = await import('../src/renumber.ts');
+    renumber(args);
     break;
   }
   case 'todo': {
