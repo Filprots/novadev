@@ -17,7 +17,7 @@ The work that built [FEAT-0015 — novadev todo: one todo at a time, away from t
 
 - `2026-11-10_1/06-review-record` — completed · 2026-11-10 · archived
 - `2026-11-10_2/15-history-todo-command` — completed · 2026-11-10 · archived
-- `2026-11-24_1/01-todo-recipient` — completed · 2026-11-24
+- `2026-11-24_1/01-todo-recipient` — completed · 2026-11-24 · archived
 
 ## Commits
 
