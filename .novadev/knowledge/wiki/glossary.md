@@ -12,8 +12,8 @@ sources:
   - resource: repo:src/debt-budget.ts
   - resource: repo:src/placement.ts
   - resource: repo:templates/skills/novadev-work.md
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-26T14:08:01+01:00 }
-stale_after: 2027-02-24T14:08:01+01:00
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T15:27:55+01:00 }
+stale_after: 2027-03-01T15:27:55+01:00
 ---
 
 # Glossary
@@ -48,7 +48,9 @@ wording for agents; this page maps each word to the code.
   Only the recipient starts it (`refuseOthersTodos`, `src/todo-recipient.ts`). `"recipients"` in
   `novadev.json` may name who can be addressed.
 - **`.filed-from-chat`** — marker in a batch `file-todo` created; only such a batch, still
-  untouched, is reused by later filings (`planBatch`).
+  untouched, is reused by later filings (`planBatch`). `--new-batch`, or `"batch": "new"` in the
+  payload (`NEW_BATCH`), skips the reuse and opens the next batch of the day; one filing takes at
+  most `MAX_PARTS` (8) parts (`src/todo-filing.ts`).
 - **Grace period** — a fully recorded batch gets `completed.md` and stays in `todos/` for
   `archiveGraceDays` (default 3) before `sync` archives it.
 - **Archive** — `archive/<year>/todos/<batch>/` and `archive/<year>/totest/<task>/rev<N>-<date>/`.

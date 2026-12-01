@@ -34,6 +34,21 @@ It answers which batch the todos would go into and the next todo number. Never g
 batch name — it counts archived same-day batches you cannot see, and it reuses a batch
 filed from chat earlier today while nobody has started work in it.
 
+**When the batch it would reuse holds other work.** `"reused": true` means the todos join
+a batch that already has todos in it (`novadev todo list` shows them). That is right for
+several things said in a row. It is wrong when what they describe now is a piece of work
+of its own — a separate project, a plan in stages, something they will ask for by its
+batch ("run batch …"): a batch is started, handed out and archived as one. Then ask for a
+fresh batch, in the plan and in the filing:
+
+```sh
+novadev file-todo plan --new-batch
+novadev file-todo file /tmp/todo-payload.json --new-batch   # or "batch": "new" in the payload, beside its parts
+```
+
+The next filing without the option lands in that new batch. When you cannot tell whether
+it is the same work, name both batches in step 4 and let them choose.
+
 **2. Find the attachments.** They are FILE PATHS: absolute paths to files already on
 disk.
 
@@ -70,6 +85,13 @@ actually described; never invent work they did not ask for. Give each part:
   a team (`hq`: every actor `hq/…`) or one actor (`paperclip/tester`, `human:<id>`). Only
   the recipient will work the todo, so a wrong one parks it: when you cannot tell whose it
   is, leave the recipient out — the todo is then anyone's — and say so.
+
+**One filing takes at most 8 parts.** With more, file the first 8, then the rest in a
+second call: it lands in the same batch and the numbers go on (`09-…`). When the filing
+starts a new batch, pass `--new-batch` in the first call only — a second one opens
+another batch and splits the work. A part of the second call that waits for (`after`) a
+part of the first names it by its ref (`2026-09-08_4/03`): a slug is known only inside
+one payload.
 
 **4. Show the plan and WAIT.** Answer with the batch name and a numbered list: for each
 part, its title, one line of what it will say, which files go in it, its priority when

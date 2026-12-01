@@ -95,7 +95,8 @@ usage:
   novadev file-todo …       the command half of /novadev-file-a-todo: "plan" says which batch
                             a chat request lands in, "file <payload.json>" writes the folders
                             (a part may carry "priority": urgent|high|normal|later, "after": the todos it waits for,
-                            and "recipient": who it is addressed to)
+                            and "recipient": who it is addressed to); --new-batch on either (or "batch": "new"
+                            in the payload) starts a fresh batch instead of reusing the one filed earlier today
   novadev test-result …     the command half of /novadev-test, /novadev-what-to-test and
                             /novadev-test-review: "tasks [query]" resolves the queue, "write"
                             records one scenario, "review" a whole round (both with "by": who
