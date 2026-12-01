@@ -99,15 +99,18 @@ export function otherPlaces(root: string): Place[] {
   if (mine === undefined) return [];
   const below = relative(real(mine.path), real(root));
   const places: Place[] = [];
+  // The branches whose checkout was read from its files. A worktree whose folder is gone (deleted without
+  // `git worktree prune`) does not answer for its branch: git is asked for that branch instead.
+  const read = new Set<string>(mine.branch === null ? [] : [mine.branch]);
   for (const w of live) {
     if (samePlace(w.path, mine.path)) continue;
     const there = join(w.path, below);
     if (!existsSync(join(there, ROOT_DIR_NAME))) continue;
+    if (w.branch !== null) read.add(w.branch);
     places.push({ ...holdingsHere(novadevDir(there)), where: `in worktree ${w.path}${w.branch === null ? '' : ` (branch ${w.branch})`}`, branch: w.branch, isDefault: false });
   }
-  const checkedOut = new Set(live.map((w) => w.branch).filter((b): b is string => b !== null));
   for (const branch of localBranches(root) ?? []) {
-    if (checkedOut.has(branch)) continue;
+    if (read.has(branch)) continue;
     const holdings = holdingsAtRef(root, branch);
     if (holdings !== null) places.push({ ...holdings, where: `on branch ${branch}`, branch, isDefault: false });
   }
@@ -239,7 +242,10 @@ export function numberClashes(root: string, places: readonly Place[] = otherPlac
       // A sibling that only carries what the default branch has is not a second owner: that clash is told once,
       // against the default branch.
       if (!place.isDefault && base?.features.includes(theirs)) continue;
-      if (place.isDefault && atMergeBase()?.features.some((folder) => featureIdOf(folder) === id)) continue;
+      // Not a clash when the id was there where the two parted: one side renamed the folder. But once the
+      // default branch is merged in, the merge base IS its tip — then both owners are in this checkout, and
+      // that is the clash itself, not a rename.
+      if (place.isDefault && !here.features.includes(theirs) && atMergeBase()?.features.some((folder) => featureIdOf(folder) === id)) continue;
       clashes.push({ kind: 'feature', mine, theirs, place });
     }
     for (const batch of openBatches) {
@@ -252,7 +258,7 @@ export function numberClashes(root: string, places: readonly Place[] = otherPlac
         const theirs = theirTodos.find((folder) => todoNumber(folder) === number);
         if (theirs === undefined) continue;
         if (!place.isDefault && base?.batches.get(batch)?.includes(theirs)) continue;
-        if (place.isDefault && (atMergeBase()?.batches.get(batch) ?? []).some((folder) => todoNumber(folder) === number)) continue;
+        if (place.isDefault && !(here.batches.get(batch) ?? []).includes(theirs) && (atMergeBase()?.batches.get(batch) ?? []).some((folder) => todoNumber(folder) === number)) continue;
         found.push({ kind: 'todo', mine: `${batch}/${mine}`, theirs: `${batch}/${theirs}`, place });
       }
       if (found.length === 0) continue;
@@ -265,6 +271,18 @@ export function numberClashes(root: string, places: readonly Place[] = otherPlac
   return clashes;
 }
 
+/**
+ * Where this branch left the default branch — the merge base — and what was there. Null on the default
+ * branch, outside git, and when git cannot tell. A number that is not in it was made on this branch.
+ */
+export function partedAt(root: string, places: readonly Place[] = otherPlaces(root)): { commit: string; holdings: Holdings } | null {
+  const base = places.find((place) => place.isDefault) ?? null;
+  if (base === null || base.branch === null) return null;
+  const commit = mergeBase(root, 'HEAD', base.branch);
+  const holdings = commit === null ? null : holdingsAtRef(root, commit);
+  return commit === null || holdings === null ? null : { commit, holdings };
+}
+
 /** What `novadev sync` and `novadev doctor` say about the numbers: what breaks a merge, and what somebody must renumber. */
 export function auditNumbers(root: string): { problems: string[]; actions: string[] } {
   const nd = novadevDir(root);
@@ -272,15 +290,18 @@ export function auditNumbers(root: string): { problems: string[]; actions: strin
   const base = places.find((place) => place.isDefault) ?? null;
   const problems: string[] = [];
   const actions: string[] = [];
+  const clashes = numberClashes(root, places);
   for (const shared of sharedTodoNumbers(nd)) {
     // Both are on the default branch already: it is cured there, once — not in every branch that carries them.
     if (base !== null && shared.todos.every((folder) => base.batches.get(shared.batch)?.includes(folder))) continue;
+    // One of them clashes with the default branch: that is said below, as the problem it is.
+    if (clashes.some((clash) => clash.kind === 'todo' && clash.place.isDefault && shared.todos.some((folder) => clash.mine === `${shared.batch}/${folder}`))) continue;
     actions.push(
       `todos/${shared.batch}: ${shared.todos.join(' and ')} share the number ${shared.number}, so "${shared.batch}/${shared.number}" names ${shared.todos.length} todos — ` +
         `give one a number of its own: \`novadev renumber todo ${shared.batch}/${shared.todos[shared.todos.length - 1]!}\``,
     );
   }
-  for (const clash of numberClashes(root, places)) {
+  for (const clash of clashes) {
     const cure = `\`novadev renumber ${clash.kind} ${clash.mine}\``;
     const what =
       clash.kind === 'feature'
@@ -292,4 +313,62 @@ export function auditNumbers(root: string): { problems: string[]; actions: strin
     else actions.push(`${what} — one of the two must be renumbered before both are merged: ${cure} here, or the same there`);
   }
   return { problems, actions };
+}
+
+// ---------------------------------------------------------------------------
+// How a number is written, and what was renumbered since the last commit
+// ---------------------------------------------------------------------------
+
+const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** A feature id as a whole token: `FEAT-0001`, and the start of `FEAT-0001-slug` — never `FEAT-00011`, never `XFEAT-0001`. */
+export const featureToken = (id: string): RegExp => new RegExp(`(?<![A-Za-z0-9])${escape(id)}(?![0-9])`, 'g');
+/** A batch name as a whole token: never the start of `2026-10-01_10`. */
+export const batchToken = (batch: string): RegExp => new RegExp(`(?<![0-9A-Za-z_-])${escape(batch)}(?![0-9])`, 'g');
+/** A todo's full ref `<batch>/<folder>`: never the start of a todo with a longer slug. */
+export const todoRefToken = (batch: string, folder: string): RegExp => new RegExp(`(?<![0-9A-Za-z_-])${escape(`${batch}/${folder}`)}(?![a-z0-9-])`, 'g');
+/** A todo's short ref `<batch>/<NN>`: never the start of a full ref. */
+export const todoShortToken = (batch: string, number: string): RegExp => new RegExp(`(?<![0-9A-Za-z_-])${escape(`${batch}/${number}`)}(?![0-9A-Za-z-])`, 'g');
+
+/** One renumbering, as the rewrite of a text: every match of `from` becomes `to`. */
+export type Rewrite = { from: RegExp; to: string };
+
+/**
+ * What was renumbered in this checkout since the last commit, read off the folders: a feature folder
+ * the commit has and the checkout has not, while the same slug is here under another id; a batch whose
+ * todos are here under another name; a todo that is in its batch under another number. `novadev renumber`
+ * leaves exactly these. The knowledge audit asks, so that a page whose only change is the new number is
+ * not taken for a page somebody rewrote without recording it. Empty when git cannot tell.
+ */
+export function renumberedSinceCommit(root: string): Rewrite[] {
+  const then = holdingsAtRef(root, 'HEAD');
+  if (then === null) return [];
+  const now = holdingsHere(novadevDir(root));
+  const out: Rewrite[] = [];
+  const slugOf = (folder: string, head: string): string => folder.slice(head.length);
+  for (const was of then.features) {
+    if (now.features.includes(was)) continue;
+    const id = featureIdOf(was)!;
+    const is = now.features.find((folder) => !then.features.includes(folder) && slugOf(folder, featureIdOf(folder)!) === slugOf(was, id));
+    if (is !== undefined) out.push({ from: featureToken(id), to: featureIdOf(is)! });
+  }
+  const same = (a: readonly string[], b: readonly string[]): boolean => a.length === b.length && [...a].sort(byCodePoint).join('/') === [...b].sort(byCodePoint).join('/');
+  for (const [batch, todos] of then.batches) {
+    const here = now.batches.get(batch);
+    if (here === undefined) {
+      // The whole batch moved: the same todo folders under a name the commit does not have.
+      const is = [...now.batches].find(([name, folders]) => !then.batches.has(name) && folders.length > 0 && same(folders, todos));
+      if (is !== undefined) out.push({ from: batchToken(batch), to: is[0] });
+      continue;
+    }
+    for (const was of todos) {
+      const number = todoNumber(was);
+      if (number === null || here.includes(was)) continue;
+      const is = here.find((folder) => !todos.includes(folder) && todoNumber(folder) !== null && slugOf(folder, todoNumber(folder)!) === slugOf(was, number));
+      if (is === undefined) continue;
+      out.push({ from: todoRefToken(batch, was), to: `${batch}/${is}` });
+      out.push({ from: todoShortToken(batch, number), to: `${batch}/${todoNumber(is)!}` });
+    }
+  }
+  return out;
 }

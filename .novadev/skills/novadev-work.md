@@ -1009,16 +1009,19 @@ one number with two owners and nothing would say so. Cure it on your branch:
 
 ```sh
 novadev renumber clashes --dry-run                      # what would change
-novadev renumber clashes --by claude-code/claude-opus-5-5   # your actor: it records the knowledge changes
+novadev renumber clashes --by claude-code/claude-opus-5-5   # your actor: it records a feature's renumbering
 novadev sync
 ```
 
 `novadev renumber feature <FEAT-NNNN-slug>`, `batch <batch>` and `todo <batch>/<NN-slug>` do
 one at a time (`--to` names the new number; without it, the next free one). The command moves
 the folders and rewrites every reference under `.novadev/`; it answers JSON. Read `unsure`
-(lines it could not attribute — only when two owners of the number are already in one
-checkout) and `outside` (files outside `.novadev/` that name the old feature id), and fix
-those by hand. A number a SIBLING worktree also took is a NEXT ACTION on both sides: one of
+(lines it left as they were: older than what you renumbered, or not attributable because two
+owners of the number are already in one checkout), `read` (lines of knowledge pages it
+changed — a page may have meant something else) and `outside` (files outside `.novadev/`
+that name the old feature id), and fix by hand what is wrong. Merging the default branch
+into your branch does not make a clash go away: cure it, do not merge around it.
+A number a SIBLING worktree also took is a NEXT ACTION on both sides: one of
 the two renumbers — agree with the other builder or ask the lead, do not both do it. Two
 todos of one batch with one number are a NEXT ACTION too: `novadev renumber todo` on one.
 Never renumber by renaming folders yourself: a reference is always missed.

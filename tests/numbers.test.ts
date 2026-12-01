@@ -69,6 +69,15 @@ describe('the next free number looks at the whole clone', () => {
     expect(run(main, 'features', '--new', 'next').stdout).toContain('FEAT-0002-next');
   });
 
+  test('a worktree whose folder was deleted does not hide its branch: git answers for it', () => {
+    const { main, wts } = clone(1);
+    commitFeature(wts[0]!, 'FEAT-0001', 'in-a');
+    // Deleted by hand, without `git worktree prune`: git still lists the worktree and its branch.
+    Bun.spawnSync({ cmd: ['rm', '-rf', wts[0]!] });
+    expect(freeFeatureId(main)).toBe('FEAT-0002');
+    expect(run(main, 'features', '--new', 'next').stdout).toContain('FEAT-0002-next');
+  });
+
   test('two worktrees that file on the same day open different batches, and `novadev new` the one after', () => {
     const { main, wts } = clone(2);
     expect(file(wts[0]!, 'alpha-work')).toBe(`${TODAY}_1/01-alpha-work`);
@@ -158,9 +167,12 @@ describe('two todos with one number in a batch', () => {
     });
     expect(run(main, 'sync', '--check').stdout).toContain('01-alpha-work and 01-beta-work share the number 01');
     expect(run(wts[0]!, 'sync', '--check').stdout).not.toContain('share the number');
-    // One the branch made itself is the branch's to cure.
+    // One the branch made itself is the branch's to cure — and against the default branch that is a problem.
     todo(wts[0]!, `${BATCH}/01-gamma-work`);
-    expect(run(wts[0]!, 'sync', '--check').stdout).toContain(`→ todos/${BATCH}: 01-alpha-work and 01-beta-work and 01-gamma-work share the number 01, so "${BATCH}/01" names 3 todos`);
+    const mine = run(wts[0]!, 'sync', '--check');
+    expect(mine.code).toBe(1);
+    expect(mine.stdout).toContain(`✗ todos/${BATCH}/01-gamma-work: "${BATCH}/01" is 01-alpha-work on the default branch main`);
+    expect(mine.stdout).not.toContain('share the number');
   });
 
   test('a finished batch is history: it is left alone', () => {
@@ -231,6 +243,43 @@ describe('a number of this branch that the default branch gave to something else
     git(main, 'mv', `.novadev/todos/${BATCH}/01-old-name`, `.novadev/todos/${BATCH}/01-new-name`);
     commitAll(main, 'renamed on main');
     expect(numberClashes(wts[0]!)).toEqual([]);
+  });
+
+  test('merging the default branch into the task branch does not hide the clash: the gate still fails, and `renumber clashes` still cures it', () => {
+    const { main, wts } = clone(1);
+    const wt = wts[0]!;
+    commitFeature(wt, 'FEAT-0001', 'beta');
+    todo(wt, '2026-10-02_1/01-beta-work', { 'ai_completed.md': completed('01-beta-work') });
+    commitAll(wt, 'beta');
+    commitFeature(main, 'FEAT-0001', 'alpha');
+    todo(main, '2026-10-02_1/01-alpha-work', { 'ai_completed.md': completed('01-alpha-work') });
+    commitAll(main, 'alpha');
+    expect(run(wt, 'sync', '--check').code).toBe(1);
+    // What `novadev worktree sync` and `novadev worktree merge` do first: the default branch comes into the branch.
+    // (The fixture has no merge rules for derived files: this side of an index is kept, sync rewrites it.)
+    git(wt, 'merge', '-q', '--no-edit', '-X', 'ours', 'main');
+    expect(numberClashes(wt).map((clash) => [clash.kind, clash.mine, clash.theirs, clash.place.where])).toEqual([
+      ['feature', 'FEAT-0001-beta', 'FEAT-0001-alpha', 'on the default branch main'],
+      ['todo', '2026-10-02_1/01-beta-work', '2026-10-02_1/01-alpha-work', 'on the default branch main'],
+    ]);
+    const check = run(wt, 'sync', '--check');
+    expect(check.code).toBe(1);
+    expect(check.stdout).toContain('✗ knowledge/features/FEAT-0001-beta: FEAT-0001 is FEAT-0001-alpha on the default branch main');
+    expect(check.stdout).toContain('✗ todos/2026-10-02_1/01-beta-work: "2026-10-02_1/01" is 01-alpha-work on the default branch main');
+    // One line per number: the same two todos are not also listed as "share the number".
+    expect(check.stdout).not.toContain('share the number');
+
+    const cured = JSON.parse(run(wt, 'renumber', 'clashes', '--by', 'claude-code/test').stdout);
+    expect(cured.renumbered.map((r: { from: string; to: string }) => [r.from, r.to])).toEqual([
+      ['FEAT-0001-beta', 'FEAT-0002-beta'],
+      ['2026-10-02_1/01-beta-work', '2026-10-02_1/02-beta-work'],
+    ]);
+    run(wt, 'sync');
+    commitAll(wt, 'renumbered');
+    const after = run(wt, 'sync', '--check');
+    expect(after.stdout).not.toContain('duplicate id');
+    expect(after.stdout).not.toContain('on the default branch main');
+    expect(numberClashes(wt)).toEqual([]);
   });
 
   test('a branch that already merged the default branch has nothing left to say', () => {

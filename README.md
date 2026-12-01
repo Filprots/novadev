@@ -1047,7 +1047,9 @@ is the net.
 
 A number that was already there when the branch left the default branch is never a clash: one
 side renamed a folder. On the default branch itself nothing is said about the others — the cure
-is the task branch's.
+is the task branch's. Merging the default branch into the task branch does not hide a clash: with
+both owners in one checkout it is still a PROBLEM, so `novadev worktree merge` and the merge
+queue, which check the merged result, do not land it.
 
 **`novadev renumber` gives a number another one and rewrites every reference to it:**
 
@@ -1065,22 +1067,32 @@ novadev renumber feature FEAT-0001-dark-mode --to FEAT-0012 --by claude-code/cla
   memories, the archive. A reference is an id, and the id changed.
 - `--to` names the number. One that is taken — here, in another worktree, on a local branch — is
   refused. Without it novadev takes the next free one.
-- `--by <actor>` records an "update" in the knowledge log for every concept whose text changed.
-  Without it `novadev sync` lists them, and the renumbered feature, until somebody records them.
+- `--by <actor>` records a feature's renumbering in the knowledge log (an "update" on the feature).
+  Without it `novadev sync` asks for that entry. A page that only mentions the number is rewritten
+  and keeps its stamps: nobody re-read it, so its author and its review date stay, and `novadev
+  sync` asks for no entry.
+- A line that is older than the thing renumbered is left as it is. When the feature, the batch or
+  the todo was made on this branch, a line that already held the number where the branch left the
+  default branch cannot mean it — an example in a page, an id of something else. Such lines are
+  answered under `unsure`.
+- A batch that another place of the clone shares — the default branch or a sibling holds its
+  todos — is not renamed: that would split it. The answer says so; renumber the todo that clashes.
 - `--dry-run` changes nothing and answers what would change.
 - The lock this worktree holds on the batch or the todo follows it. A lock in another worktree is
   that worktree's, and is left as it is.
 - Nothing outside `.novadev/` is touched. Tracked files there that name the old feature id are
   answered under `outside`.
-- The answer is JSON: `renumbered` (each with `from`, `to`, `moved`, `rewritten`, `unsure`,
+- The answer is JSON: `renumbered` (each with `from`, `to`, `moved`, `rewritten`, `unsure`, `read`,
   `recorded`, `next`), and for `clashes` also `left` — the numbers a sibling also took, which are
-  not this command's to decide. Then run `novadev sync`: it rewrites the derived files.
+  not this command's to decide. `read` lists the lines of wiki pages, memories and other features'
+  pages that were changed: a page may have meant something else by the number, and only a reader
+  can tell. Then run `novadev sync`: it rewrites the derived files.
 
 **Renumber on the branch, before the merge.** There the number still means one thing, and every
 mention can follow. Once two owners of a number are in one checkout, a bare `FEAT-0001` or
 `<batch>/01` cannot be told apart by its text. The command then rewrites only what certainly
-belongs to the one you named — its own folders, and for a feature the todos that its `feature.md`
-names or whose gate names its test task — and answers every other line that holds the bare number
+belongs to the one you named — its own folders, and for a feature the todos that its test plan
+lists or whose gate names its test task — and answers every other line that holds the bare number
 under `unsure`, untouched, for you to read.
 
 ### Review, and team mode

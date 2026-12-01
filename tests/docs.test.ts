@@ -775,7 +775,12 @@ describe('numbers across worktrees and `novadev renumber` in the docs', () => {
       'novadev renumber batch 2026-11-29_1',
       'novadev renumber todo 2026-11-29_1/01-beta-work',
       'novadev renumber clashes',
-      '`--by <actor>` records an "update" in the knowledge log',
+      '`--by <actor>` records a feature\'s renumbering in the knowledge log',
+      'A page that only mentions the number is rewritten\n  and keeps its stamps',
+      'A line that is older than the thing renumbered is left as it is.',
+      'is not renamed: that would split it',
+      'Merging the default branch into the task branch does not hide a clash',
+      '`read` lists the lines of wiki pages, memories and other features\'\n  pages that were changed',
       '`--dry-run` changes nothing and answers what would change',
       'Nothing outside `.novadev/` is touched.',
       '**Renumber on the branch, before the merge.**',
@@ -794,6 +799,7 @@ describe('numbers across worktrees and `novadev renumber` in the docs', () => {
       'novadev renumber clashes --dry-run',
       'one of\nthe two renumbers — agree with the other builder or ask the lead, do not both do it',
       'Never renumber by renaming folders yourself',
+      'Merging the default branch\ninto your branch does not make a clash go away: cure it, do not merge around it.',
     ]) {
       expect(playbook).toContain(text);
     }
