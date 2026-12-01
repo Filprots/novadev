@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# The clash two CLONES would make, built in a throw-away copy (tests/tools/copy-project.sh) — novadev itself
+# no longer makes it, so the second owner is made BY HAND:
+#
+#   tests/tools/make-clash.sh <copy> [<actor>]
+#
+#   - `novadev worktree create alpha` and `beta`, both from main;
+#   - alpha: `features --new alpha-thing` (filled and recorded), a filed todo `alpha-work` with a record that
+#     names the feature; committed, merged into main (`git merge`, then `novadev sync --after-merge`);
+#   - beta, which has NOT merged main: a feature folder with the SAME id and the slug `beta-thing` (alpha's,
+#     copied and edited), a todo `beta-work` with the SAME number in a batch of the SAME name, its record and
+#     its gate, and a test task for the feature (`novadev totest --new`); committed.
+#
+# It prints the id, the batch and the two worktree folders. The CLI is this checkout's bin/novadev.ts.
+set -euo pipefail
+
+cli="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/bin/novadev.ts"
+copy="$(cd "${1:?usage: make-clash.sh <copy> [<actor>]}" && pwd)"
+actor="${2:-claude-code/claude-fable-5-2-tester}"
+nd() { bun "$cli" "$@"; }
+tmp="$(mktemp -d)"
+
+cd "$copy"
+nd worktree create alpha >/dev/null
+nd worktree create beta >/dev/null
+alpha="$copy-worktrees/alpha"
+beta="$copy-worktrees/beta"
+
+# --- alpha: the first owner, made by novadev
+cd "$alpha"
+folder="$(nd features --new alpha-thing | sed -n 's|^created .novadev/knowledge/features/\(FEAT-[0-9]*-alpha-thing\)/feature.md$|\1|p')"
+id="${folder%-alpha-thing}"
+page=".novadev/knowledge/features/$folder/feature.md"
+sed -i -e 's|^description: .*|description: "What the alpha thing does, for the clash fixture."|' -e 's|^area: .*|area: work|' \
+  -e 's|^<the user-visible behaviour.*|The alpha thing.|' -e 's|^<design, key modules.*|Nothing: a fixture.|' -e 's|^<what is undecided.*|None.|' "$page"
+echo "{ \"events\": [ { \"path\": \"features/$folder/feature.md\", \"event\": \"create\", \"by\": \"$actor\", \"note\": \"The alpha thing: the first owner of $id in the clash fixture.\" } ] }" > "$tmp/alpha-log.json"
+nd knowledge log "$tmp/alpha-log.json" >/dev/null
+echo '{ "parts": [ { "slug": "alpha-work", "title": "The work on the alpha thing", "request": "Build the alpha thing (clash fixture)." } ] }' > "$tmp/alpha-todo.json"
+ref="$(nd file-todo file "$tmp/alpha-todo.json" | sed -n 's|.*"ref": "\(.*\)".*|\1|p')"
+batch="${ref%%/*}"
+number="${ref#*/}"; number="${number%%-*}"
+printf '# ai_completed — alpha-work\n\n**Date:** %s\n**Feature:** %s\n\n## What I did\nThe alpha thing (%s), for the clash fixture.\n\n## Placement\nnothing new placed\n' "$(date +%F)" "$id" "$id" > ".novadev/todos/$ref/ai_completed.md"
+nd sync >/dev/null
+git add -A && git commit -q -m "alpha: $id-alpha-thing and $ref"
+cd "$copy"
+git merge -q --no-edit alpha
+nd sync --after-merge >/dev/null
+
+# --- beta: the second owner of the same numbers, made by hand, before main is merged
+cd "$beta"
+mine=".novadev/knowledge/features/$id-beta-thing"
+mkdir -p "$mine"
+sed -e 's/alpha/beta/g' -e 's/Alpha/Beta/g' -e '/^generated: /d' -e '/^stale_after: /d' "$alpha/$page" > "$mine/feature.md"
+echo "{ \"events\": [ { \"path\": \"features/$id-beta-thing/feature.md\", \"event\": \"create\", \"by\": \"$actor\", \"note\": \"The beta thing: made by hand with the id $id, as a second clone would.\" } ] }" > "$tmp/beta-log.json"
+nd knowledge log "$tmp/beta-log.json" >/dev/null
+todo=".novadev/todos/$batch/$number-beta-work"
+mkdir -p "$todo"
+printf '# prompt — beta-work\n\n## The work on the beta thing\n\nBuild the beta thing (clash fixture). It is %s here.\n' "$id" > "$todo/prompt.md"
+printf '# ai_completed — beta-work\n\n**Date:** %s\n**Feature:** %s\n\n## What I did\nThe beta thing (%s), for the clash fixture. See `%s/%s` and `%s/%s-beta-work`.\n\n## Placement\nnothing new placed\n' "$(date +%F)" "$id" "$id" "$batch" "$number" "$batch" "$number" > "$todo/ai_completed.md"
+nd totest --new "$id" --todos "$batch/$number-beta-work" --scope "the beta thing" >/dev/null
+printf '# ai_needstest — beta-work\n\n**Date:** %s\n**Test:** %s-beta-thing\n**Feature:** %s\n**Built by:** %s\n\n## Why a tester is needed\nA fixture.\n' "$(date +%F)" "$id" "$id" "$actor" > "$todo/ai_needstest.md"
+nd sync >/dev/null || true
+git add -A && git commit -q -m "beta: $id-beta-thing and $batch/$number-beta-work, by hand"
+rm -rf "$tmp"
+echo "clash: id=$id batch=$batch number=$number alpha=$alpha beta=$beta"
