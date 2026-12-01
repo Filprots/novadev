@@ -1,0 +1,72 @@
+## Scenario 2 — Renumber a real feature, batch and todo: the tree stays whole, and no other page is re-stamped
+
+pass — as written, on a copy of this repository: the three renumberings are complete, the dry run names what the real run does, and no page but the renumbered feature got a new stamp. The stale page and the drifted page are listed exactly as before.
+
+What I ran (copy s2, CLI under test). Planted and committed first: `stale_after: 2026-06-01` on FEAT-0015 (it names FEAT-0009), and `repo:src/work.ts` as a source of FEAT-0020 (stamped 2026-11-12; it names FEAT-0009) — `sync` listed the first as past its stale_after and the second as drifted; `status` said "1 stale"; `knowledge --drifted` listed 1.
+- Step 2, dry run of `renumber feature FEAT-0009-todo-filing`: 49 ms, `git status --porcelain` empty.
+- Step 3, real run with `--by`: FEAT-0026-todo-filing, 25 files, 139 mentions, 70 ms. The dry run and the real run name the same folder, the same 25 paths with the same mention counts, the same 6 lines under `read`, the same 3 files under `outside` (checker, `compare`).
+  - `recorded` is ONE path: features/FEAT-0026-todo-filing/feature.md.
+  - The log gained ONE line: "* **Update**: [Filing a todo from chat](features/FEAT-0026-todo-filing/feature.md) — Renumbered: FEAT-0009-todo-filing is now FEAT-0026-todo-filing (`novadev renumber feature`). (claude-code/claude-fable-5-2-tester)". Nothing after the sentence; no "held twice".
+  - Stamps: `generated`, `verified` and `stale_after` of the 90 other concepts are byte for byte as in HEAD (checker, check 8). The four pages that named FEAT-0009 keep their author and dates; FEAT-0015 still has `stale_after: 2026-06-01`.
+  - After `sync`: no PROBLEMS, no "since the last commit" action; the two NEXT ACTIONS for the stale and the drifted page are there word for word; `status` still says "1 stale"; `knowledge --stale` and `--drifted` list the same page each.
+  - `read`: 6 lines — the `depends-on:` line of FEAT-0015, FEAT-0020, FEAT-0024 and FEAT-0025, one sentence of FEAT-0015, and line 109 of FEAT-0025's own page ("Rare forms: `FEAT-0026_x` and `FEAT-0026a` are rewritten …"). Each is on disk as answered and differs from HEAD; no other line of an authored knowledge page changed (checker, check 10). Line 109 is a line that meant something else (an example): it was rewritten, and `read` is where it is said — as the plan's "Out of scope" describes.
+  - By eye: a record (`**Feature:** FEAT-0009` → FEAT-0026), the feature's work.md (the same 11 rows), no old mention left but the log's new line; `FEAT-00090` untouched; nothing changed outside .novadev/.
+- Step 4, a batch of two todos filed with `--new-batch` (2026-12-01_5, the second waits for the first), committed, `renumber batch 2026-12-01_5 --by …` → 2026-12-01_6: `recorded` is absent, the log is byte for byte the same, `sync` asks for nothing, the "do after" link in todo.json follows. Checker: every check passed.
+- Step 5, `renumber batch 2026-12-01_4` (in todos/ when the copy was made): refused — "2026-12-01_4 is also on branch same-numbers, with the same todos (01-sync-held-heading-says-the-whole-grace-period): it is one batch, and renaming it here would split it. Renumber the todo that clashes instead: `novadev renumber todo 2026-12-01_4/<folder>`." Exit 1, `git status` empty. The same with `--dry-run`, with `--to`, and for the finished batch 2026-11-12_1. After `git branch -D same-numbers` the batch is renamed (2026-12-01_7); checker: every check passed.
+- Step 6, `renumber todo 2026-12-01_3/01-renumber-todo-the-default-branch-also-has --by …` → 02-…: the plan's `todos:`, the gate (it moved with the folder), `novadev totest`, work.md and three log lines name the new ref; nothing recorded; checker: every check passed.
+
+The checker (tests/tools/renumber-check.ts) was extended for this round and tested with planted faults before I trusted it: a re-stamped page, a hand-changed wiki line, a `read` line that did not change, an `unsure` line without the old number, an `unsure` line that was changed, and a tampered dry run — it failed each (part s2-05-toolcheck).
+
+Observation, not a defect of this round: on the default branch there is no branch point, so the batch runs also rewrote two archived result files of rev 1 that name "2026-12-01_5" and "2026-12-01_4" for other batches (the ones of the rev-1 tester's copy). Only `rewritten` shows them. This is the known limit the plan lists under "Out of scope", here for a batch that was minutes old.
+
+**Tested by:** claude-code/claude-fable-5-2-tester
+
+
+Attached: scenario-2-s2-evidence.txt
+
+pass — second pass, on PLANTED data and beyond the steps (copies s2b, s2c). The fixes hold; two small findings about `read`.
+
+Planted and committed first: a section in wiki/conventions.md (a page with two `verified` stamps, made stale: `stale_after: 2026-06-01`) that names FEAT-0009, batch 2026-11-12_1 and todo 2026-11-29_1/01-…; 45 lines that name FEAT-0009 in wiki/glossary.md; a memory with a `todo:` source and a sentence; three lines of decoys in a brief; FEAT-0015 stale, FEAT-0020 drifted.
+
+What I saw:
+- `renumber feature FEAT-0009 --by …`: `recorded` is the feature alone; ONE log line; the stamps of the 90 other concepts as in HEAD — conventions.md keeps `generated`, both `verified` stamps and its past `stale_after`, the memory keeps its stamps; `status` says "2 stale" before and after; the drifted list is the same; `sync` asks for no "update". `read` holds 40 lines and then "more lines changed than are listed here: see "rewritten" for every file" (54 lines changed). Checker: every check passed.
+- Decoys, feature: untouched — FEAT-00090, FEAT-00091-other, XFEAT-0009, feat-0009; rewritten — `FEAT-0009`, (FEAT-0009), and the rare forms FEAT-0009_x, FEAT-0009a (listed in the feature's open questions). Batch: untouched — 2026-11-12_10, 2026-11-12_11/01-x, 12026-11-12_1, x2026-11-12_1, shot-2026-11-12_1.png. Todo (`--to 7`): untouched — 2026-11-29_1/010, …/01-parallel-worktrees-same-numbers-two, 2026-11-29_1/1, 2026-11-29_1/01-parallel.
+- A page changed by HAND and by the renumbering in the same round is still listed by `sync` ("changed since the last commit, but its "generated" stamp did not") — both pages I edited. So the excuse for a renumbered number does not hide a hand edit. Putting one line back to the old number (the advice of `read`) asks for no entry.
+- Batch 2026-11-12_1 (after `git branch -D same-numbers`; before it: refused as shared) and todo 2026-11-29_1/01, the todo without `--by`: complete, no stamp changed, `sync` asks for nothing, checker passed.
+- Without `--by` the feature run leaves ONE action in `sync`: "… was renumbered since the last commit (it was FEAT-0009-todo-filing) — record it". A second renumbering before the commit (FEAT-0026 → FEAT-0030) keeps that one action; after `novadev knowledge log` it is gone and `sync --check` and `links` pass. `--to FEAT-0009` for another feature was refused: "FEAT-0009 is taken on branch same-numbers".
+
+FINDING 1 (small): only a FEATURE answers `read`. `renumber batch` and `renumber todo` change lines of wiki pages, memories and feature pages too — 11 and 9 lines here — and the answer has no `read` key (keys: kind, from, to, moved, rewritten, unsure, next). The playbook says of `read`: "lines of knowledge pages it changed — a page may have meant something else". On the default branch nothing else catches such a line.
+
+FINDING 2 (small): the 40 lines under `read` are taken in path order. In copy s2c a feature page (features/FEAT-0001-…) with 45 mentions took all 40; the one wiki line that held an OLD id ("| FEAT-0009 | the OLD id of a repository that was merged in |") was rewritten and is not under `read`. Only `rewritten` names its file (1 mention). One page with a long table hides every page after it.
+
+**Tested by:** claude-code/claude-fable-5-2-tester
+
+
+Attached: scenario-2-s2-second-pass-evidence.txt
+
+pass — step 7, the large real project of rev 1's third pass, on a throw-away copy (7,946 files under .novadev/, 622 concepts, a knowledge log of 3,974 lines; its names and text are written <…> in the evidence). The counts are the same before and after, the renumbered feature aside.
+
+What I ran: counted the concepts per `generated` author and the stale and drifted lists; planted two stale pages (the tree had none) and committed; `renumber feature FEAT-0001-<slug> --by …` (its most named feature: 18 authored knowledge pages); `sync`; counted again; the checker.
+
+What I saw:
+- Dry run 337 ms, `git status` empty; real run 435 ms: FEAT-0047-<slug>, 3 folders moved (the feature, its open test task, its archived rounds), 1,249 files. The dry run names the same folders, the same 1,249 paths with their mention counts, the same 41 entries under `read`, the same 21 under `outside`.
+- `recorded`: one path, the feature. The log gained one line.
+- Concepts per `generated` author: 14 authors before; after, one concept moved from its author to me — the renumbered feature — and every other count is the same (206, 92, 66, 64, 63→62, 46, 43, 42, 41, 23, 16, 10, 1, 1). Rev 1 saw 115 concepts re-stamped by the same kind of run.
+- Stale: 2 before, the same 2 after. Drifted: 211 before, the same 211 paths after (rev 1: 211 → 207).
+- Checker: the stamps of 730 concept files not under `recorded` are as in HEAD; `sync` lists no PROBLEMS and no "since the last commit" action; `sync --check`, `doctor`, `links`, `status`, `todo list`, `features`, `knowledge --stale`, `knowledge --drifted` say what they said before, the number aside. Every check passed (65 s).
+- `read`: 40 lines, then the line that says more changed (141 lines of authored knowledge pages changed). Among the 40 are all 8 lines of the two about.md pages that map the OLD feature ids of two repositories merged into the project (rev 1, finding 4, case 1: "FEAT-0047…0007", "| FEAT-0047 | [FEAT-0025] |" and so on). So the answer now says where to look, and `next` says "A page may have meant something else by it (an old id, an example): put that line back." They are listed here because the one page with 112 mentions comes last in path order; see finding 2 of the second pass.
+- Also, without `--by`: `renumber batch <a batch that 98 authored knowledge pages name>` — 217 files, 352 mentions; `sync` asks for no entry at all (0 "since the last commit" lines), no stamp changed, drifted still 211 (rev 1: 207 → 176). The 102 knowledge lines it changed are not listed anywhere to read (finding 1 of the second pass).
+
+`novadev sync` took 10.5 s on this tree after the feature run; I did not compare that with the default branch's CLI here (scenario 5 times the read-only commands).
+
+**Tested by:** claude-code/claude-fable-5-2-tester
+
+
+Attached: scenario-2-s2-large-real-project-evidence.txt
+
+pass — beyond the steps: 17 calls that must be refused, run where two features hold one id and two todos one number (copy s3d, worktree beta). Each answers `{ "error": … }` with exit 1, and `git status` stays empty: a bare id or a short ref that names two ("FEAT-0026 is 2 features here … Name the one to renumber by its folder", ""2026-12-01_5/01" names 2 todos"), the same id, a taken id, a bad id, a feature that is not there, `--by nobody`, `--dryrun`, a batch the default branch shares, an archived batch, a bad batch name, the same todo number, `--to x`, an archived todo, a missing todo, `clashes --to …`, `clashes extra`. `renumber nonsense` prints the usage, exit 2. Nothing new here; it shows the rewrite of the fixes did not loosen a refusal.
+
+**Tested by:** claude-code/claude-fable-5-2-tester
+
+
+Attached: scenario-2-s2-refusals-evidence.txt

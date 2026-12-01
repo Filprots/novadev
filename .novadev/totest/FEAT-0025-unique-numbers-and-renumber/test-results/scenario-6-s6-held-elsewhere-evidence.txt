@@ -1,0 +1,29 @@
+Scenario 6, beyond step 4 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01, round rev 2). Copy s6b.
+
+=================== s6-05-held-elsewhere
+===== beyond step 4 (copy s6b): the todo is in work in ANOTHER worktree, and a third checkout renumbers it
+  "ref": "2026-12-01_5/01-first-thing",
+  "taken": true,
+--- in worktree a: who holds it?
+2026-12-01_5/01-first-thing  (open)  The first thing — in work: claude-code/the-holder in <scratch>/s6b-worktrees/b (branch b)
+[renumber todo in a: exit 0]
+{
+ "from": "2026-12-01_5/01-first-thing",
+ "to": "2026-12-01_5/03-first-thing",
+ "next": [
+  "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+  "2026-12-01_5/01-first-thing is also on the default branch main, and keeps its old number there until this branch is merged: a lock on it there and the lock on it here do not see each other. Merge this branch soon, or renumber the todo on the default branch instead."
+ ]
+}
+02-second-thing
+03-first-thing
+--- in worktree a afterwards: the list, and work start on the new number by a second actor
+2026-12-01_5/03-first-thing  (open)  The first thing
+[work start in a: exit 0]
+  "ref": "2026-12-01_5/03-first-thing",
+  "taken": true,
+--- status on main:
+in work — 2 todo(s)
+  ◦ 2026-12-01_5/01-first-thing — WORKING in another worktree: <scratch>/s6b-worktrees/b (branch b) — claude-code/the-holder, last waypoint just now
+  ◦ 2026-12-01_5/03-first-thing — WORKING in another worktree: <scratch>/s6b-worktrees/a (branch a) — claude-code/a-second-actor, last waypoint just now
+

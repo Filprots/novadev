@@ -1,0 +1,23 @@
+## Scenario 5 — What the audit costs and says in a clone with many worktrees
+
+pass — in a copy with 40 worktrees and 62 branches the CLI under test adds about a tenth of a second to each command, a dry run answers in about 150 ms, and on the real clone the audit names four real duplicates, each once.
+
+What I ran:
+- Step 1: `tests/tools/copy-project.sh <this branch> s5 --worktrees 40 --branches 20` (41 checkouts, 62 branches; made in 2 s).
+- Step 2: `tests/tools/time-commands.ts`, 3 runs each, the CLI under test against the default branch's CLI (the main clone at 3bbec31). In worktree w07, medians: `sync --check` 312 ms against 202 (adds 110 ms); `doctor` 298 against 174 (adds 123 ms); `file-todo plan` 147 against 39 (adds 108 ms). In the copy's main checkout: adds 100, 106 and 97 ms. Rev 1 measured 92–125 ms. `renumber clashes --dry-run` in w07: 136–140 ms; `renumber feature FEAT-0009-todo-filing --dry-run`: 148–155 ms (25 files); `git status` empty afterwards.
+- Step 3, read-only on the real clone of the large project (40 worktrees): `bun tests/tools/audit-numbers.ts <its main checkout>` — "2 problem(s) and 2 action(s) in 40 worktree(s); 14.7 s in all", 306–425 ms per worktree (median 364). That is what the builder saw on 2026-12-01. I opened every folder it names (the names are written <…> in the evidence):
+  - action, in the main checkout: two todo folders with the number 01 in one open batch (4 folders, no completed.md) — real. Said once, not in the 39 other worktrees that carry the same two folders.
+  - action, in the main checkout: two todo folders with the number 05 in another open batch — real. Said once; 33 other worktrees carry both.
+  - PROBLEM, in one worktree: its batch holds 08-<todo>, and main's tip holds another 08-<todo> in the same batch — real.
+  - PROBLEM, in another worktree (last commit 2026-11-21): its todos/<batch>/ holds 06-<todo> with only a prompt.md; main has ARCHIVED that batch with another 06-<todo> — real: the audit looks into the default branch's archive too.
+
+Beyond the steps:
+- A second opinion with a tool that shares no code with the audit (tests/tools/numbers-crosscheck.ts, new; tested first on three copies where the answer is known): on the real clone it prints 76 lines — the "01" pair in 40 worktrees, the "05" pair in 34, and the two lines against main. Four duplicates in all, the same four the audit names; no feature id is held twice. So the audit misses none that this tool can see, and it does not repeat one per worktree.
+- One real clash in the copy with 40 worktrees (FEAT-0026 on main; another FEAT-0026 made by hand in w07; five siblings merged main and carry main's folder): the audit says ONE problem, in w07, and no action anywhere — not in the five siblings, not in main. `sync --check` in w07 then takes 393–430 ms.
+
+No stack trace, no clash between a folder and its own renamed self. The default branch's `doctor` exits 1 in the copy for another reason ("skills/novadev-work.md: differs from installed novadev"), not for a number.
+
+**Tested by:** claude-code/claude-fable-5-2-tester
+
+
+Attached: scenario-5-s5-evidence.txt

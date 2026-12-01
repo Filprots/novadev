@@ -1,0 +1,154 @@
+Scenario 5 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01, round rev 2). Copy s5 (tests/tools/copy-project.sh of the checkout under test at e188c49, --worktrees 40 --branches 20). nd = bun <checkout under test>/bin/novadev.ts; the other CLI = bun <the main clone>/bin/novadev.ts (the default branch at 3bbec31).
+
+=================== s5-01-timing
+===== step 1: a copy with 40 worktrees and 20 parked branches
+copy: <scratch>/s5  branch: main  worktrees: 41  branches: 62
+(made in 2 s)
+the default branch CLI: the main clone at 3bbec31 (Merge second-test-round: `novadev totest --round <task>` works on a t
+===== step 2: tests/tools/time-commands.ts in worktree w07 — the CLI under test against the default branch's CLI, 3 runs each
+in <scratch>/s5-wt/w07 — 3 run(s) each, milliseconds
+
+novadev sync --check
+  under test   312   319   307   median 312   (exit 0)
+  other        202   197   204   median 202   (exit 0)
+  the CLI under test adds 110 ms (median)
+
+novadev doctor
+  under test   298   289   312   median 298   (exit 0)
+  other        181   174   174   median 174   (exit 1)
+  the CLI under test adds 123 ms (median)
+
+novadev file-todo plan
+  under test   153   146   147   median 147   (exit 0)
+  other         39    40    38   median 39   (exit 0)
+  the CLI under test adds 108 ms (median)
+
+--- and in the main checkout of the copy
+in <scratch>/s5 — 3 run(s) each, milliseconds
+
+novadev sync --check
+  under test   303   296   292   median 296   (exit 0)
+  other        196   196   192   median 196   (exit 0)
+  the CLI under test adds 100 ms (median)
+
+novadev doctor
+  under test   272   270   271   median 271   (exit 0)
+  other        166   166   164   median 166   (exit 1)
+  the CLI under test adds 106 ms (median)
+
+novadev file-todo plan
+  under test   133   136   128   median 133   (exit 0)
+  other         36    36    35   median 36   (exit 0)
+  the CLI under test adds 97 ms (median)
+
+--- the dry runs, in worktree w07 (three times each, wall clock in ms)
+renumber clashes --dry-run: 139 ms (exit 0)
+renumber clashes --dry-run: 136 ms (exit 0)
+renumber clashes --dry-run: 140 ms (exit 0)
+{  "dryRun": true,  "note": "Nothing was changed: this is what would change.",  "renumbered": [],  "nothing": "No number of this branch is taken by something else on the default branch."}
+
+renumber feature FEAT-0009-todo-filing --dry-run: 151 ms (exit 0)
+renumber feature FEAT-0009-todo-filing --dry-run: 155 ms (exit 0)
+renumber feature FEAT-0009-todo-filing --dry-run: 148 ms (exit 0)
+  → FEAT-0026-todo-filing, 25 files, unsure 0, read 6
+0
+
+=================== s5-02-doctor-note
+(why the default branch's CLI exits 1 on doctor in the copy — not a number matter:)
+PROBLEMS (1):
+  ✗ skills/novadev-work.md: differs from installed novadev — run `novadev deploy`
+
+=================== s5-04-audit-real
+===== step 3: read-only, the real clone of the large project — bun tests/tools/audit-numbers.ts <its main checkout>
+(REDACTED: worktree folders, branches, batches and todo names of that project are written <…>; the counts and the wording of novadev are as printed.)
+[<branch 1>] <worktree 1> — 0 problem(s), 2 action(s), 306 ms
+  action  todos/<batch>: NN-<todo a> and NN-<todo b> share the number NN, so "<batch>/NN" names 2 todos — give one a number of its own: `novadev renumber todo <batch>/NN-<todo>`
+  action  todos/<batch>: NN-<todo a> and NN-<todo b> share the number NN, so "<batch>/NN" names 2 todos — give one a number of its own: `novadev renumber todo <batch>/NN-<todo>`
+[<branch 2>] <worktree 2> — 0 problem(s), 0 action(s), 333 ms
+[<branch 3>] <worktree 3> — 0 problem(s), 0 action(s), 327 ms
+[<branch 4>] <worktree 4> — 0 problem(s), 0 action(s), 348 ms
+[<branch 5>] <worktree 5> — 0 problem(s), 0 action(s), 355 ms
+[<branch 6>] <worktree 6> — 0 problem(s), 0 action(s), 363 ms
+[<branch 7>] <worktree 7> — 0 problem(s), 0 action(s), 351 ms
+[<branch 8>] <worktree 8> — 0 problem(s), 0 action(s), 365 ms
+[<branch 9>] <worktree 9> — 0 problem(s), 0 action(s), 354 ms
+[<branch 10>] <worktree 10> — 0 problem(s), 0 action(s), 346 ms
+[<branch 11>] <worktree 11> — 0 problem(s), 0 action(s), 351 ms
+[<branch 12>] <worktree 12> — 0 problem(s), 0 action(s), 384 ms
+[<branch 13>] <worktree 13> — 0 problem(s), 0 action(s), 375 ms
+[<branch 14>] <worktree 14> — 0 problem(s), 0 action(s), 400 ms
+[<branch 15>] <worktree 15> — 0 problem(s), 0 action(s), 403 ms
+[<branch 16>] <worktree 16> — 0 problem(s), 0 action(s), 404 ms
+[<branch 17>] <worktree 17> — 1 problem(s), 0 action(s), 417 ms
+  PROBLEM todos/<batch>/NN-<todo>: "<batch>/NN" is NN-<another todo> on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo <batch>/NN-<todo>` (`novadev renumber clashes` does every one)
+[<branch 18>] <worktree 18> — 0 problem(s), 0 action(s), 388 ms
+[<branch 19>] <worktree 19> — 0 problem(s), 0 action(s), 392 ms
+[<branch 20>] <worktree 20> — 0 problem(s), 0 action(s), 394 ms
+[<branch 21>] <worktree 21> — 0 problem(s), 0 action(s), 379 ms
+[<branch 22>] <worktree 22> — 1 problem(s), 0 action(s), 395 ms
+  PROBLEM todos/<batch>/NN-<todo>: "<batch>/NN" is NN-<another todo> on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo <batch>/NN-<todo>` (`novadev renumber clashes` does every one)
+[<branch 23>] <worktree 23> — 0 problem(s), 0 action(s), 404 ms
+[<branch 24>] <worktree 24> — 0 problem(s), 0 action(s), 379 ms
+[<branch 25>] <worktree 25> — 0 problem(s), 0 action(s), 383 ms
+[<branch 26>] <worktree 26> — 0 problem(s), 0 action(s), 398 ms
+[<branch 27>] <worktree 27> — 0 problem(s), 0 action(s), 364 ms
+[<branch 28>] <worktree 28> — 0 problem(s), 0 action(s), 349 ms
+[<branch 29>] <worktree 29> — 0 problem(s), 0 action(s), 360 ms
+[<branch 30>] <worktree 30> — 0 problem(s), 0 action(s), 365 ms
+[<branch 31>] <worktree 31> — 0 problem(s), 0 action(s), 363 ms
+[<branch 32>] <worktree 32> — 0 problem(s), 0 action(s), 362 ms
+[<branch 33>] <worktree 33> — 0 problem(s), 0 action(s), 369 ms
+[<branch 34>] <worktree 34> — 0 problem(s), 0 action(s), 336 ms
+[<branch 35>] <worktree 35> — 0 problem(s), 0 action(s), 393 ms
+[<branch 36>] <worktree 36> — 0 problem(s), 0 action(s), 425 ms
+[<branch 37>] <worktree 37> — 0 problem(s), 0 action(s), 348 ms
+[<branch 38>] <worktree 38> — 0 problem(s), 0 action(s), 328 ms
+[<branch 39>] <worktree 39> — 0 problem(s), 0 action(s), 350 ms
+[<branch 40>] <worktree 40> — 0 problem(s), 0 action(s), 317 ms
+
+2 problem(s) and 2 action(s) in 40 worktree(s); 14.7 s in all
+
+=================== s5-05-crosscheck-real
+===== a second opinion: bun tests/tools/numbers-crosscheck.ts <the main checkout of the large real project> — its own rules, none of the audit's exceptions (REDACTED like the part before)
+lines, grouped (count × kind):
+40 ×   here: <batch>/01 is 2 todos 
+34 ×   here: <batch>/05 is 2 todos 
+1 ×   against main: <batch>/08-<todo> (the batch: shared)
+1 ×   against main: <batch>/06-<todo> (the batch: shared, archived on main)
+76 line(s) in 40 worktree(s); the default branch: main
+
+read against the audit:
+- '<batch>/01 is 2 todos' in 40 of 40 worktrees and '<batch>/05 is 2 todos' in 34: both pairs are on the default branch itself (its main checkout: 2 folders with 01 in a batch of 4, 2 folders with 05; neither batch has completed.md). The audit says each ONCE, as an action in the main checkout, and nothing in the 39 and 33 other worktrees that only carry them.
+- 'against main: <batch>/08-<todo>' (the batch: shared): the audit's PROBLEM in that worktree. Its folder holds 08-<todo>; main's tip holds another 08-<todo> in the same batch (26 folders there, 8 on main).
+- 'against main: <batch>/06-<todo>' (shared, archived on main): the audit's other PROBLEM. The worktree (last commit 2026-11-21) holds 06-<todo> with only a prompt.md; main has ARCHIVED that batch with another 06-<todo>.
+- no feature id is held twice anywhere; the audit says none.
+So: 4 real duplicates, the audit names 4, each once; the cross-check finds no fifth.
+
+=================== s5-03-crosscheck-selftest
+--- the tool tested first where the answer is known: copy s3d (beta holds FEAT-0026 twice and 2026-12-01_5/01 twice after main was merged in), copy s3e (after the queue), copy s1 (no clash)
+  here: FEAT-0026 is 2 features — FEAT-0026-alpha-thing, FEAT-0026-beta-thing
+  here: 2026-12-01_5/01 is 2 todos — 01-alpha-work, 01-beta-work
+  against main: FEAT-0026-beta-thing — main has FEAT-0026-alpha-thing
+  against main: 2026-12-01_5/01-beta-work — main has 01-alpha-work (the batch: shared)
+4 line(s) in 3 worktree(s); the default branch: main
+  here: FEAT-0026 is 2 features — FEAT-0026-alpha-thing, FEAT-0026-beta-thing
+  here: 2026-12-01_5/01 is 2 todos — 01-alpha-work, 01-beta-work
+  against main: FEAT-0026-beta-thing — main has FEAT-0026-alpha-thing
+  against main: 2026-12-01_5/01-beta-work — main has 01-alpha-work (the batch: shared)
+4 line(s) in 3 worktree(s); the default branch: main
+0 line(s) in 4 worktree(s); the default branch: main
+
+=================== s5-06-clash-once-trim
+===== beyond: in the copy with 40 worktrees, one real clash — is it said once?
+(five siblings w01–w05 merged main and so carry FEAT-0026-on-main; w07 holds FEAT-0026-in-w07, made by hand; the 40 lines "0 problem(s), 0 action(s)" of the other checkouts are left out here)
+1 problem(s) and 0 action(s) in 41 worktree(s); 6.0 s in all
+[w07] <scratch>/s5-wt/w07 — 1 problem(s), 0 action(s), 134 ms
+  PROBLEM knowledge/features/FEAT-0026-in-w07: FEAT-0026 is FEAT-0026-on-main on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-in-w07` (`novadev renumber clashes` does every one)
+
+--- the cross-check on the same copy:
+  against main: FEAT-0026-in-w07 — main has FEAT-0026-on-main
+1 line(s) in 41 worktree(s); the default branch: main
+--- timing with the clash, in w07 (3 runs):
+sync --check: 430 ms (exit 1)
+sync --check: 416 ms (exit 1)
+sync --check: 393 ms (exit 1)

@@ -8,15 +8,15 @@ status: stable
 area: work
 created: 2026-12-01
 tags: [numbers, renumber, feature-id, batch-name, todo-number, worktree, parallel, clash, duplicate-id, merge, dry-run]
-touches: [src/numbers.ts, src/renumber.ts, tests/numbers.test.ts, tests/renumber.test.ts, tests/tools/renumber-check.ts, tests/tools/make-clash.sh, tests/tools/audit-numbers.ts]
+touches: [src/numbers.ts, src/renumber.ts, tests/numbers.test.ts, tests/renumber.test.ts, tests/tools/renumber-check.ts, tests/tools/make-clash.sh, tests/tools/audit-numbers.ts, tests/tools/numbers-crosscheck.ts]
 depends-on: [FEAT-0005, FEAT-0002, FEAT-0009]
 supersedes: []
 superseded-by: []
 conflicts-with: []
 sources:
   - resource: todo:2026-11-29_1/01-parallel-worktrees-same-numbers
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T18:14:19+01:00 }
-stale_after: 2027-12-01T18:14:19+01:00
+generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T18:51:19+01:00 }
+stale_after: 2027-12-01T18:51:19+01:00
 ---
 
 # FEAT-0025 — Unique numbers across worktrees, and novadev renumber
@@ -45,8 +45,9 @@ stale_after: 2027-12-01T18:14:19+01:00
   file under `.novadev/`. `--to` names the number (a taken one is refused), `--by <actor>` records
   a feature's renumbering (an "update" on the feature; a page that only mentions the number keeps
   its stamps), `--dry-run` changes nothing. The answer is JSON: `renumbered` with `moved`,
-  `rewritten`, `unsure`, `read`, `outside`, `recorded`, `next`.
-- A line that is older than the thing renumbered is left as it is and answered under `unsure`; a
+  `rewritten`, `unsure`, `next`, and for a feature also `read`, `outside` and `recorded`.
+- A line that is older than the thing renumbered is left as it is and answered under `unsure` —
+  where this checkout holds the number once (with two owners in one checkout: *Known limits*); a
   batch another place of the clone shares is not renamed (the todo that clashes is).
 - A todo the default branch also holds is renumbered on a task branch when asked, and the answer's
   `next` says that it keeps the old number there until the merge and that a lock does not reach
@@ -89,6 +90,7 @@ then make the folder".
 - 2026-12-01 — built: clone-wide numbers, the audit in `sync` and `doctor`, `novadev renumber` (`2026-11-29_1/01-parallel-worktrees-same-numbers`)
 - 2026-12-01 — test round rev 1, by a tester: passed with follow-ups. Every scenario passed as written; seven problems were found beyond the plan's steps and filed as batch `2026-12-01_2` (`2026-11-29_1/01-parallel-worktrees-same-numbers` confirmed). The tester's tools are in `tests/tools/` (`2026-12-01_1/01-test-tools-feat-0025`). The feature stays in-progress until `2026-12-01_2/01-clash-not-seen-after-default-branch-merged-in` lands.
 - 2026-12-01 — the seven findings of the first test round are fixed: a clash is still seen after the default branch is merged in; `--by` no longer re-stamps pages; attribution with two owners is stricter; older lines are left; a shared batch is not renamed (batch `2026-12-01_2`)
+- 2026-12-01 — test round rev 2, by a tester: passed with follow-ups. The seven fixes hold on real trees and in the real flows: in both orders of the steps the gate fails and `novadev worktree merge` and the merge queue land nothing; on a copy of a large real project (622 concepts) a feature renumbered with `--by` re-stamped no other page, and the stale and drifted lists stayed as they were. Five follow-ups beyond the plan, batch `2026-12-01_6` — the first: `renumber todo` takes no notice of who holds the todo (`2026-12-01_3/01-renumber-todo-the-default-branch-also-has` confirmed; the tester's tools: `2026-12-01_5/01-test-tools-feat-0025-round-2`)
 
 ## Known limits
 
@@ -101,6 +103,25 @@ is left is what a program cannot decide:
 - **Two owners of a number in one checkout:** only what is certain follows; read `unsure`.
 - A page changed by hand and by a renumbering in the same round is still listed by `novadev sync`
   as changed without a record.
+
+The second test round (rev 2) confirmed those fixes and found, beyond its plan, what is open now:
+
+- **A todo in work.** `renumber todo` does not look at who holds the todo. The holder may renumber
+  a todo the default branch also has: the answer's `next` says so, but on the default branch the
+  todo then reads "open" and `novadev work start` there is taken. And a checkout that does NOT hold
+  the lock may renumber a todo that is in work in another worktree and start it under the new
+  number (`2026-12-01_6/01-renumber-todo-takes-no-notice-of-locks`).
+- **Two owners in one checkout, older lines.** The renumbered feature's WHOLE folder name is
+  rewritten wherever it is written — also in a line that was there before the branch. Only where
+  the checkout holds the number once are older lines left
+  (`2026-12-01_6/02-renumber-two-owners-rewrites-older-lines`).
+- **`read`.** A batch or a todo answers no `read`, though they change lines of knowledge pages too;
+  and the 40 lines of a feature's `read` are taken in path order, so one page with many mentions
+  hides the pages after it — `rewritten` still names every file
+  (`2026-12-01_6/03-renumber-read-misses-changed-knowledge-lines`).
+- A worktree on a detached HEAD whose folder is gone is not looked at when a number is given out;
+  a dry run of `clashes` quotes an `unsure` line of a later renumbering as it was before the
+  earlier one (`2026-12-01_6/04-numbers-small-things-of-round-rev-2`).
 
 ## Open questions
 

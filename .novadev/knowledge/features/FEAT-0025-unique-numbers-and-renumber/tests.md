@@ -15,7 +15,7 @@ The human testing of [FEAT-0025 — Unique numbers across worktrees, and novadev
 
 ## Open round
 
-- `totest/FEAT-0025-unique-numbers-and-renumber` — rev 2, 6 scenario(s), awaiting the human
+- `totest/FEAT-0025-unique-numbers-and-renumber` — rev 2, 6 scenario(s), results in, ready for review
 
 ## Completed rounds
 

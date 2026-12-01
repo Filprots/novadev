@@ -1,0 +1,31 @@
+## Scenario 6 — A batch or a todo the default branch also has; locks follow what is renamed
+
+pass — every step did what the plan says: the shared batch is refused and the lock keeps guarding it, a batch of the worktree alone is renamed with its lock, and the shared todo is renumbered with one line in `next` about the default branch. My judgement on step 4, which the plan asks for, is below: for a todo that is IN WORK the word is not enough.
+
+What I ran (copy s6): on main two todos in batch 2026-12-01_5, committed; `worktree create w --todo 2026-12-01_5/01-first-thing`; in w `work start` on it and one waypoint.
+- Step 2, in w `renumber batch 2026-12-01_5`: refused, exit 1 — "2026-12-01_5 is also on the default branch main, with the same todos (01-first-thing, 02-second-thing): it is one batch, and renaming it here would split it. Renumber the todo that clashes instead: `novadev renumber todo 2026-12-01_5/<folder>`." The same with `--dry-run` and with `--to`. Nothing moved (`git status`: only the lock file). On main: `todo list` says "2026-12-01_5/01-first-thing (open) … — in work: claude-code/claude-fable-5-2-tester in <the worktree> (branch w)"; `status` says "in work — 1 todo(s) … WORKING in another worktree"; `work start` by another actor: refused, "is in work in another worktree … If that session is gone, pass --take."
+- Step 3, in w a batch of two todos filed there (2026-12-01_6), committed, `work start` on 01-third-thing, `renumber batch 2026-12-01_6` → 2026-12-01_7: the registry file is locks/2026-12-01_7.01-third-thing.json and the old one is gone; working.md moved with the folder; `status` in w and on main names 2026-12-01_7/01-third-thing and nothing under the old name; `worktree mr w` says "Todo: `2026-12-01_7/01-third-thing`"; a waypoint on the new ref is written (on the old ref: "No batch todos/2026-12-01_6"); `work stop` on the new ref: "released". `unsure` holds 4 lines of the archived results of rev 1 that name "2026-12-01_6" for other batches: left, with the note that they are older than the batch.
+- Step 4, in w `renumber todo 2026-12-01_5/01-first-thing` (main has it too; under the lock of step 1) → 03-first-thing. The lock followed: locks/2026-12-01_5.03-first-thing.json, working.md says `todo: 03-first-thing`, `status` in w names the new ref. `next` holds, besides the sync line, ONE line: "2026-12-01_5/01-first-thing is also on the default branch main, and keeps its old number there until this branch is merged: a lock on it there and the lock on it here do not see each other. Merge this branch soon, or renumber the todo on the default branch instead." The dry run says the same.
+
+What `main` shows for that todo after step 4:
+- `todo list`: "2026-12-01_5/01-first-thing (open) The first thing" — no holder any more (before step 4 the same line ended "— in work: … in <the worktree>").
+- `status`: "in work — 1 todo(s): ◦ 2026-12-01_5/03-first-thing — WORKING in another worktree …" — a ref that main's own tree does not have.
+- `work start 2026-12-01_5/01-first-thing --agent <another actor>` on main: TAKEN ("taken": true). `status` then says "in work — 2 todo(s)": one todo, two names, two holders.
+
+MY JUDGEMENT (step 4): the line in `next` is true and clear, and it is enough when nobody holds the todo. It is NOT enough for the case this step runs — a todo that is in work under a lock. The line reaches only the one who renumbers. The session on main never sees it: there the todo reads "open", and `work start` takes it without a word. I followed it to the end: the session on main committed an ai_progress.md under 01-first-thing, the worktree finished the todo as 03-first-thing, the gate passed, and `novadev worktree merge w --yes` stopped with "w would conflict with main — nothing merged" (`worktree sync w`: a conflict on 03-first-thing/ai_progress.md). Nothing wrong landed, but two sessions had worked one todo and found out at the merge — the thing the lock is there to prevent. And I found no case in which this renumbering is NEEDED: a todo the default branch holds under the same folder clashes with nothing (`renumber clashes` never picks it), and two todos with one number that are both on the default branch are cured there. So I would refuse it like the batch — at least while the todo is locked here or anywhere — with the same kind of message, and keep the word for an unlocked todo; or let the lock in the shared registry answer for the old name too until the merge. Filed as a follow-up for the owner's decision.
+
+**Tested by:** claude-code/claude-fable-5-2-tester
+
+
+Attached: scenario-6-s6-evidence.txt
+
+pass — a further run beyond step 4, for the judgement the plan asks for (copy s6b). It is a finding.
+
+FINDING 5: `renumber todo` does not look at who holds the todo. On main a batch with 01-first-thing; worktree b holds its lock (`todo list` in worktree a says "— in work: claude-code/the-holder in <worktree b> (branch b)"). In worktree a, which holds no lock: `novadev renumber todo 2026-12-01_5/01-first-thing` → exit 0, 03-first-thing. The answer's `next` has the line about the default branch and no word about the holder in worktree b. Afterwards in worktree a the todo reads "2026-12-01_5/03-first-thing (open)" with no holder, and `novadev work start 2026-12-01_5/03-first-thing --agent <a second actor>` is TAKEN. `status` on main then lists the one todo in work twice: as 01-first-thing in worktree b and as 03-first-thing in worktree a. So a renumbering is a way around a lock that `work start` itself refuses ("is in work in another worktree … pass --take").
+
+This is the same gap as in step 4, from the other side: there the holder renumbers and the others lose the guard; here somebody else renumbers and takes the todo. Both go away if `renumber todo` refuses a todo that is in work anywhere in the clone (the registry is shared, so the command can see it) unless the holder's own checkout runs it and no other place holds the folder.
+
+**Tested by:** claude-code/claude-fable-5-2-tester
+
+
+Attached: scenario-6-s6-held-elsewhere-evidence.txt

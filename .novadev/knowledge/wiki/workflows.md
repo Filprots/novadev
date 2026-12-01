@@ -13,8 +13,8 @@ sources:
   - resource: repo:src/sync.ts
   - resource: repo:src/deploy.ts
   - resource: repo:README.md
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T18:14:19+01:00 }
-stale_after: 2027-03-01T18:14:19+01:00
+generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T18:51:19+01:00 }
+stale_after: 2027-03-01T18:51:19+01:00
 ---
 
 # Workflows
@@ -59,27 +59,48 @@ There is no type-check, lint or format command (see [stack](stack.md)).
 Not tests: `bun test` does not run them. They drive what fixtures cannot show — the CLI on a copy
 of a real project, with real worktrees and real merges. Each prints its usage when it is run
 without arguments. In a copy, run the CLI under test as `bun <this checkout>/bin/novadev.ts …`,
-never the linked `novadev`. Built for round `FEAT-0025-unique-numbers-and-renumber` (2026-12-01).
+never the linked `novadev`. Built for round `FEAT-0025-unique-numbers-and-renumber` (rev 1 and
+rev 2, 2026-12-01).
 
 - `tests/tools/copy-project.sh <source checkout> <new folder> [--worktrees N] [--branches M] [--keep-default]`
   — a throw-away copy: `git clone --no-hardlinks`, the remote removed, branch `main` made and
   checked out, `novadev deploy` of this checkout's CLI (a fresh clone lacks the merge driver).
   `--worktrees` and `--branches` add plain git worktrees and parked branches.
-- `tests/tools/make-clash.sh <copy>` — the clash two clones would make: worktree `alpha` makes
-  a feature and a filed todo with novadev and is merged into `main`; worktree `beta` gets, by
-  hand, a feature with the same id, a todo with the same number in a batch of the same name, and
-  a test task.
+- `tests/tools/make-clash.sh <copy> [<actor>] [--new-batch] [--todo-only]` — the clash two clones
+  would make: worktree `alpha` makes a feature and a filed todo with novadev and is merged into
+  `main`; worktree `beta` gets, by hand, a feature with the same id, a todo with the same number in
+  a batch of the same name, and a test task. Without `--new-batch` alpha's `file-todo` reuses an
+  open batch of today when the copy has one, and the two todos sit in a batch both sides share (a
+  todo-number clash); with it the batches only share the name (a batch clash). `--todo-only`: two
+  recorded todos and no feature — with `--new-batch` a complete batch.
 - `bun tests/tools/renumber-check.ts baseline <project> <folder>` before a renumbering, then
   `bun tests/tools/renumber-check.ts check <project> <answer.json> [<folder>]` after it and after
   `novadev sync`, before the commit — is the renumbering complete, and did nothing else change?
   It compares the files with HEAD by its own token rules, and what `sync --check`, `doctor`,
-  `links`, `status`, `todo list` and `features` say with the baseline. What differs beyond the
-  number is printed to be read (stamps, log entries); exit 1 when a check fails. On a tree of
-  8,000 files it takes about 45 s.
+  `links`, `status`, `todo list`, `features`, `knowledge --stale` and `knowledge --drifted` say
+  with the baseline. Since round rev 2 it also checks the stamps (`generated`, `verified`,
+  `stale_after`) of every concept that is not under `recorded`, every line under `unsure` (on disk,
+  left, holds the old number) and under `read` (changed; every changed line of an authored
+  knowledge page listed, up to 40), and it knows two owners of one number and a cure (the
+  baseline's lines about the number are gone). What differs beyond the number is printed to be
+  read; exit 1 when a check fails. Two answers of one tree (a feature, then a todo) are checked
+  together when they are joined into one `{ "renumbered": [...] }`. On a tree of 8,000 files it
+  takes about 65 s.
+  `bun tests/tools/renumber-check.ts compare <dry-run.json> <answer.json>` — does the dry run name
+  what the real run did (folders, paths, mentions, `unsure`, `read`, `outside`)?
 - `bun tests/tools/time-commands.ts <folder> <another CLI's bin/novadev.ts> [runs]` — times
   `sync --check`, `doctor` and `file-todo plan` with this checkout's CLI and with another one.
 - `bun tests/tools/audit-numbers.ts <any checkout of a clone>` — what the numbers audit says in
   every worktree of that clone; read-only, so it may be pointed at a real project.
+- `bun tests/tools/numbers-crosscheck.ts <any checkout of a clone>` — a second opinion on that
+  audit, with no code of `src/numbers.ts`: every number held twice in a checkout and against the
+  default branch's tip (its archive too), without the audit's exceptions. Read-only. A line it
+  prints that the audit does not say, and that no exception explains, is a duplicate the audit
+  misses.
+
+Evidence from a copy of another real project goes into this repository's records with that
+project's names written `<…>` (worktrees, branches, batches, todos, actors, the host name): this
+repository has a remote.
 
 ## Debug
 

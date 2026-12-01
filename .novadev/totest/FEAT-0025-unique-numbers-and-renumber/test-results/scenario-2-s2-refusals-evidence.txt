@@ -1,0 +1,23 @@
+Scenario 2, beyond the steps — refusals (tester claude-code/claude-fable-5-2-tester, 2026-12-01, round rev 2). Copy s3d, worktree beta, after main was merged in: two features hold FEAT-0026 and two todos hold 2026-12-01_5/01 there.
+
+=================== s2-19-refusals
+===== beyond: refusals, again (each must answer { error } with exit 1 and change nothing)
+[exit 1] renumber feature FEAT-0026 → {  "error": "FEAT-0026 is 2 features here: FEAT-0026-alpha-thing, FEAT-0026-beta-thing. Name the one to renumber by its folder."}
+[exit 1] renumber feature FEAT-0026-beta-thing --to FEAT-0026 → {  "error": "FEAT-0026-beta-thing already has the id FEAT-0026."}
+[exit 1] renumber feature FEAT-0026-beta-thing --to FEAT-0025 → {  "error": "FEAT-0025 is taken here: FEAT-0025-unique-numbers-and-renumber. Leave --to out, and novadev takes the next free id."}
+[exit 1] renumber feature FEAT-0026-beta-thing --to FEAT-26 → {  "error": "--to must be a feature id like FEAT-0007 — not \"FEAT-26\"."}
+[exit 1] renumber feature FEAT-9999-nope → {  "error": "No feature \"FEAT-9999-nope\" in knowledge/features/ — name it by its folder, like FEAT-0007-magic-link."}
+[exit 1] renumber feature FEAT-0026-beta-thing --by nobody → {  "error": "\"nobody\" is not an actor — write human:<id>, or \"human\" for git's user.name, or an agent's actor (claude-code/<model>)."}
+[exit 1] renumber feature FEAT-0026-beta-thing --dryrun → {  "error": "Unknown option \"--dryrun\".\nusage: novadev renumber feature <FEAT-NNNN-slug> [--to <FEAT-MMMM>] [--by <actor>] [--dry-run]\n       novadev renumber batch <YYYY-MM-DD_N> [--to <YYYY-MM-DD_M>] [--by <actor>] [--dry-ru
+[exit 1] renumber batch 2026-12-01_5 → {  "error": "2026-12-01_5 is also on the default branch main, with the same todos (01-alpha-work): it is one batch, and renaming it here would split it. Renumber the todo that clashes instead: `novadev renumber todo 2026-12-01_5/<
+[exit 1] renumber batch 2026-11-10_2 → {  "error": "2026-11-10_2 is archived: an archived batch keeps its name. Renumber the batch that is still in todos/."}
+[exit 1] renumber batch nonsense → {  "error": "\"nonsense\" is not a batch name (YYYY-MM-DD_N)."}
+[exit 1] renumber todo 2026-12-01_5/01 → {  "error": "\"2026-12-01_5/01\" names 2 todos: 01-alpha-work, 01-beta-work. Name the one to renumber by its folder."}
+[exit 1] renumber todo 2026-12-01_5/01-beta-work --to 1 → {  "error": "2026-12-01_5/01-beta-work already has the number 01."}
+[exit 1] renumber todo 2026-12-01_5/01-beta-work --to x → {  "error": "--to must be a number, like 04 — not \"x\"."}
+[exit 1] renumber todo 2026-11-10_2/09-history-todo-filing → {  "error": "2026-11-10_2 is archived: an archived todo keeps its number."}
+[exit 1] renumber todo 2026-12-01_5/77-nope → {  "error": "No todo \"77-nope\" in todos/2026-12-01_5/."}
+[exit 1] renumber clashes --to FEAT-0100 → {  "error": "\"clashes\" takes no name and no --to: it renumbers every clash with the default branch.\nusage: novadev renumber feature <FEAT-NNNN-slug> [--to <FEAT-MMMM>] [--by <actor>] [--dry-run]\n       novadev renumber batch <
+[exit 1] renumber clashes extra → {  "error": "\"clashes\" takes no name and no --to: it renumbers every clash with the default branch.\nusage: novadev renumber feature <FEAT-NNNN-slug> [--to <FEAT-MMMM>] [--by <actor>] [--dry-run]\n       novadev renumber batch <
+git status lines before: 0, after: 0
+[exit 2] renumber nonsense → usage: novadev renumber feature <FEAT-NNNN-slug> [--to <FEAT-MMMM>] [--by <actor>] [--dry-run]

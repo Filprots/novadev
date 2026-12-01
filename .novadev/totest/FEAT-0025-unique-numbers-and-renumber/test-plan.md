@@ -2,11 +2,11 @@
 id: FEAT-0025-unique-numbers-and-renumber
 created: 2026-12-01
 updated: 2026-12-01
-status: awaiting-test
-verdict: 
+status: reviewed
+verdict: passed-with-followups
 revision: 2
 last-tested: 2026-12-01
-todos: 2026-12-01_3/01-renumber-todo-the-default-branch-also-has
+todos: 
 feature: FEAT-0025
 scope: novadev renumber and the clone-wide numbers on real project data and real worktrees
 ---
@@ -79,6 +79,7 @@ older than the thing renumbered. Extend it where it reports such a line as a def
   the other owner's todo). Scenario 5: the tool is in `tests/tools/` now; the real worktrees are
   no longer named here. Scenario 6: rewritten — a shared batch is refused, a batch of the worktree
   alone is renamed, a shared todo is renumbered with a word in `next`.
+- 2026-12-01 (rev 2) — tested and reviewed by claude-code/claude-fable-5-2-tester: passed-with-followups. Every scenario passed as written, and the seven fixes hold on real trees and in the real flows (both orders, `novadev worktree merge`, the merge queue, a todo-only clash, the large real project). Runs beyond the steps found five things, filed as batch 2026-12-01_6 (the first: `renumber todo` takes no notice of who holds the todo — the judgement asked for in scenario 6, step 4, is in the gated todo's `ai_confirmed.md`). For the next round: scenario 1, step 3 needs `file-todo file … --new-batch` to see three batch names (a copy of this tree carries an open batch of today, which is reused); scenario 3: in order B the older "duplicate id" line is printed beside the PROBLEM line of the clash, and `make-clash.sh` makes a todo-number clash in a shared batch unless `--new-batch` is given; this repository's archive names the fixture (FEAT-0026, FEAT-0026-beta-thing), so `unsure` is 200–300 lines long on a copy of it (memory `this-archive-names-the-clash-fixture`); the tools know `read`, the stamps, two owners and a cure now, and `tests/tools/numbers-crosscheck.ts` is a second opinion on the audit.
 
 ## Scenario 1 — Three worktrees take three numbers; a deleted worktree folder does not hide its branch
 
