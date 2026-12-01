@@ -6,20 +6,29 @@
 // that already has one, and `--round` opens a fresh testing round on the existing task,
 // reviving the plan from the newest archived round. The plan itself is revised by the
 // builder — stale scenarios rewritten or dropped — never accumulated.
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+//
+// A round its tester closed is archived by `novadev sync` on the default branch only, so on a task
+// branch it stays in totest/. `--round` then archives that one round itself (archive.ts) and opens the
+// next from it: fixes a tester asked for go back to a tester before the merge, with results on record.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { archiveRound } from './archive.ts';
+import { archivePlace } from './branch.ts';
+import { fileAtRef } from './git.ts';
 import { type RoundState, askLines, roundJson, roundState } from './test-queue.ts';
 import {
   TEST_PLAN_FILE,
   TEST_RESULTS_DIR,
   TEST_TASK_RE,
   type TestRound,
+  type TestTask,
   fail,
   featureIdsIn,
   listFeatures,
   listTestRounds,
   listTestTasks,
   novadevDir,
+  readFrontmatter,
   requireProjectRoot,
   setFrontmatter,
   todayStamp,
@@ -32,7 +41,7 @@ export function totest(args: string[]): void {
 
   const opts = parseArgs(args);
   if (opts.new) return scaffold(nd, opts);
-  if (opts.round) return newRound(nd, opts.round);
+  if (opts.round) return newRound(root, nd, opts.round);
 
   const tasks = listTestTasks(nd);
   const rounds = listTestRounds(nd);
@@ -53,13 +62,16 @@ export function totest(args: string[]): void {
     return;
   }
 
-  // A round closed (reviewed, or skipped by the owner) waits only for `novadev sync` to archive it.
+  // A round closed (reviewed, or skipped by the owner) waits only for `novadev sync` to archive it — on
+  // the default branch. On a task branch it stays until the merge, or until `--round` opens the next.
   const states = tasks.map(roundState);
   const closed = tasks.filter((t) => t.status === 'reviewed');
   const forTester = states.filter((r) => r.tester !== null);
   const asks = states.flatMap(askLines);
+  const place = closed.length > 0 ? archivePlace(root) : null;
+  const elsewhere = place !== null && !place.allowed ? (place.defaultBranch ?? 'the default branch') : null;
   console.log(`totest — ${tasks.length - closed.length} open round(s): ${forTester.length} for a tester, ${asks.length} ask(s) waiting on a person`);
-  for (const r of states) print(r);
+  for (const r of states) print(r, elsewhere);
   if (opts.all && rounds.length > 0) printRounds(rounds);
 
   if (forTester.length > 0) {
@@ -76,14 +88,22 @@ export function totest(args: string[]): void {
         '\n`/novadev-what-to-test` walks one with them and records what they found.',
     );
   }
-  if (closed.length > 0) console.log(`\n${closed.length} round(s) are closed — \`novadev sync\` archives them.`);
+  if (closed.length > 0) {
+    console.log(
+      elsewhere === null
+        ? `\n${closed.length} round(s) are closed — \`novadev sync\` archives them.`
+        : `\n${closed.length} round(s) are closed — ${elsewhere} archives them after the merge. To test fixes before it: \`novadev totest --round <task>\` opens the next round here.`,
+    );
+  }
 }
 
-function print(r: RoundState): void {
+/** One round of the list. `elsewhere` names the default branch when this checkout is not the one that archives. */
+function print(r: RoundState, elsewhere: string | null): void {
   const t = r.task;
   if (t.status === 'reviewed') {
     const skipped = Number(t.fm.skipped ?? '') || 0;
-    console.log(`  ✓ ${t.id}  — CLOSED (${(t.fm.verdict ?? '').trim() || 'reviewed'}${skipped > 0 ? `, ${skipped} scenario(s) skipped by the owner` : ''}), waiting for \`novadev sync\` to archive it`);
+    const waits = elsewhere === null ? 'waiting for `novadev sync` to archive it' : `${elsewhere} archives it after the merge`;
+    console.log(`  ✓ ${t.id}  — CLOSED (${(t.fm.verdict ?? '').trim() || 'reviewed'}${skipped > 0 ? `, ${skipped} scenario(s) skipped by the owner` : ''}), ${waits}`);
     return;
   }
   const state =
@@ -225,13 +245,22 @@ function scaffold(nd: string, opts: Options): void {
  * Open a new testing round. The task folder lives in totest/ only while a round is
  * open, so this either reopens one that is already there, or brings the plan back from
  * the newest archived round and revives it as the starting point for the new one.
+ *
+ * A round that is CLOSED (reviewed, or skipped by the owner) and still in totest/ is archived here
+ * first, on any branch: on a task branch nothing else will move it before the merge, and on the default
+ * branch it is the move the next `novadev sync` makes anyway. It then is the newest archived round, and
+ * the new one is revived from it like any other.
  */
-function newRound(nd: string, input: string): void {
+function newRound(root: string, nd: string, input: string): void {
   const { id } = resolveTaskName(nd, input);
   const today = todayStamp();
-  const open = listTestTasks(nd).find((t) => t.id === id);
+  const inQueue = listTestTasks(nd).find((t) => t.id === id);
+  if (inQueue !== undefined && inQueue.status === 'reviewed') refuseRoundTheDefaultBranchArchives(root, inQueue);
+  const closed = inQueue !== undefined && inQueue.status === 'reviewed' ? archiveRound(nd, inQueue) : null;
+  if (closed !== null) console.log(`archived the closed round first: ${closed.label}`);
+  const open = closed === null ? inQueue : undefined;
   const archived = listTestRounds(nd, id);
-  const latest = archived[archived.length - 1];
+  const latest = (closed !== null ? archived.find((round) => round.dir === closed.dest) : undefined) ?? archived[archived.length - 1];
 
   if (!open && !latest) {
     fail(`no test task or archived round named "${id}" — create it with \`novadev totest --new ${input}\``);
@@ -269,6 +298,10 @@ function newRound(nd: string, input: string): void {
   }
 
   const planPath = join(dir, TEST_PLAN_FILE);
+  // What the last round's close said about ITSELF does not follow the plan into the new round: a round
+  // the owner skipped would otherwise be listed as skipped again once the new one is really tested.
+  const carried = readFrontmatter(planPath) ?? {};
+  const cleared = Object.fromEntries(['skipped', 'skipped-by'].filter((key) => carried[key] !== undefined).map((key) => [key, '']));
   writeFileSync(
     planPath,
     setFrontmatter(readFileSync(planPath, 'utf8'), {
@@ -278,6 +311,7 @@ function newRound(nd: string, input: string): void {
       revision: String(revision),
       todos: '',
       verdict: '',
+      ...cleared,
     }),
   );
   console.log(
@@ -285,6 +319,28 @@ function newRound(nd: string, input: string): void {
       `Now REVISE ${TEST_PLAN_FILE} for what changed: rewrite scenarios whose expectations moved,\n` +
       'delete ones the change made irrelevant, add ones for the new behaviour, and log it under\n' +
       '"## Revisions" so the tester knows what is different since the last round.',
+  );
+}
+
+/**
+ * On a task branch a closed round is archived only when it was closed THERE. When the default branch
+ * holds the same closed round — the same revision, reviewed, still in its totest/ — its next
+ * `novadev sync` archives it too, and the same move made on both sides conflicts at the merge: the one
+ * thing "archive on the default branch only" exists to prevent. Git cannot tell → nothing is refused.
+ */
+function refuseRoundTheDefaultBranchArchives(root: string, task: TestTask): void {
+  const place = archivePlace(root);
+  if (place.allowed || place.defaultBranch === null) return;
+  const theirs = fileAtRef(root, place.defaultBranch, relative(root, task.planPath));
+  if (theirs === null) return;
+  const header = theirs.startsWith('---') ? theirs.slice(3, Math.max(3, theirs.indexOf('\n---', 3))) : '';
+  const reviewed = /^status:\s*reviewed\s*$/m.test(header);
+  const revision = Number(/^revision:\s*(\d+)\s*$/m.exec(header)?.[1] ?? '') || 0;
+  if (!reviewed || revision !== task.revision) return;
+  fail(
+    `totest/${task.id} is closed on ${place.defaultBranch} too (rev ${task.revision || 1}, reviewed), and ${place.defaultBranch} archives it at its next \`novadev sync\` —\n` +
+      '  archiving it on this branch as well would conflict at the merge.\n' +
+      `  Run \`novadev sync\` on ${place.defaultBranch}, merge ${place.defaultBranch} into this branch, then run this again.`,
   );
 }
 

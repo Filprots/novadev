@@ -177,7 +177,22 @@ export function auditLinks(root: string): Audit {
         `${t.todo.ref}: ${RECORD_NEEDSTEST} has no **Test:** ref — name the totest/ task it is waiting on`,
       );
     } else if (!taskById.has(t.testRef)) {
-      problems.push(`${t.todo.ref}: **Test:** ${t.testRef} does not exist in totest/`);
+      // The task is not in the queue. When its rounds are in the archive, the gate waits on a round that
+      // is over (a merge brought the gate in after the round was archived): say the way out.
+      const last = listTestRounds(nd, t.testRef).at(-1);
+      problems.push(
+        `${t.todo.ref}: **Test:** ${t.testRef} does not exist in totest/` +
+          (last ? ` — its last round (rev ${last.revision}) is in the archive: open a new one with \`novadev totest --round ${t.testRef}\` and list the todo in its "todos:"` : ''),
+      );
+    } else if (taskById.get(t.testRef)!.status === 'reviewed') {
+      // The round is closed, and still in totest/ (on a task branch the sweep leaves it there). A gate on
+      // it waits for a test nobody will run — and after the merge the default branch archives the round
+      // from under the gate. Caught here, `sync --check` fails on the branch, before the merge.
+      const task = taskById.get(t.testRef)!;
+      problems.push(
+        `${t.todo.ref}: **Test:** ${t.testRef} is a round that is closed already (reviewed, rev ${task.revision || 1}) — if this todo was tested in that round, close its gate (${RECORD_CONFIRMED}); ` +
+          `if it is new work, open a new round with \`novadev totest --round ${t.testRef}\` and list the todo in its "todos:"`,
+      );
     }
   }
 
