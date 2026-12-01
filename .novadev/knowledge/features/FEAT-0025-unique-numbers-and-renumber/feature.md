@@ -3,8 +3,8 @@ type: Feature
 id: FEAT-0025
 title: Unique numbers across worktrees, and novadev renumber
 description: "Parallel worktrees stop taking the same feature id, batch name or todo number (a new number looks at every worktree and local branch of the clone), `novadev sync` says when a number is held twice — a problem on a task branch when the default branch holds it — and `novadev renumber feature|batch|todo|clashes` gives it another number and rewrites every reference."
-feature-status: in-progress
-status: draft
+feature-status: shipped
+status: stable
 area: work
 created: 2026-12-01
 tags: [numbers, renumber, feature-id, batch-name, todo-number, worktree, parallel, clash, duplicate-id, merge, dry-run]
@@ -15,8 +15,8 @@ superseded-by: []
 conflicts-with: []
 sources:
   - resource: todo:2026-11-29_1/01-parallel-worktrees-same-numbers
-generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:47:33+01:00 }
-stale_after: 2027-12-01T16:47:33+01:00
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T17:02:11+01:00 }
+stale_after: 2027-12-01T17:02:11+01:00
 ---
 
 # FEAT-0025 — Unique numbers across worktrees, and novadev renumber
@@ -43,8 +43,13 @@ stale_after: 2027-12-01T16:47:33+01:00
 - **`novadev renumber feature <FEAT-NNNN-slug>` / `batch <batch>` / `todo <batch>/<NN-slug>`**
   moves the folders (a feature's test task and its archived rounds too) and rewrites every text
   file under `.novadev/`. `--to` names the number (a taken one is refused), `--by <actor>` records
-  an "update" for every concept whose text changed, `--dry-run` changes nothing. The answer is
-  JSON: `renumbered` with `moved`, `rewritten`, `unsure`, `outside`, `recorded`, `next`.
+  a feature's renumbering (an "update" on the feature; a page that only mentions the number keeps
+  its stamps), `--dry-run` changes nothing. The answer is JSON: `renumbered` with `moved`,
+  `rewritten`, `unsure`, `read`, `outside`, `recorded`, `next`.
+- A line that is older than the thing renumbered is left as it is and answered under `unsure`; a
+  batch another place of the clone shares is not renamed (the todo that clashes is).
+- Merging the default branch into the task branch does not hide a clash: with both owners in one
+  checkout it is still a PROBLEM, so `novadev worktree merge` does not land it.
 - **`novadev renumber clashes`** cures every clash with the default branch in one run; clashes
   with a sibling are answered under `left`, not decided.
 - The lock this worktree holds on the batch or todo follows it (`working.md` and the registry
@@ -63,11 +68,14 @@ is "this one" by containment, so a project below its repository's top works.
 `<batch>/02-x-two` another todo), then moves the folders and writes what changed. **When two
 owners of a number are already in one checkout**, a bare id cannot be told apart by its text:
 only what certainly belongs to the one named is rewritten — its folders, and for a feature the
-todos its `feature.md` names, its test plan lists, or whose gate names its test task — and every
-other line with the bare number is answered under `unsure`, untouched.
+todos its test plan lists or whose gate names its test task — and every other line with the bare
+number is answered under `unsure`, untouched. `olderLines` keeps the lines that already held the
+number where the branch left the default branch (`partedAt`), when the thing itself is newer.
 
 `src/knowledge.ts` (`unrecordedChanges`) reads a feature folder that moved to another id as
-renumbered, not deleted, and asks for the log entry of it until one is recorded.
+renumbered, not deleted, and asks for the log entry of it until one is recorded. It does not take
+a page for changed when its text before and after is the same once the numbers that were
+renumbered since the last commit are set equal (`renumberedSinceCommit` in `src/numbers.ts`).
 
 It cannot see another clone or a branch that is only on a remote; for those the audit is the net.
 Two allocations in the same instant can still take one number: there is no lock around "look,
@@ -77,40 +85,25 @@ then make the folder".
 
 - 2026-12-01 — built: clone-wide numbers, the audit in `sync` and `doctor`, `novadev renumber` (`2026-11-29_1/01-parallel-worktrees-same-numbers`)
 - 2026-12-01 — test round rev 1, by a tester: passed with follow-ups. Every scenario passed as written; seven problems were found beyond the plan's steps and filed as batch `2026-12-01_2` (`2026-11-29_1/01-parallel-worktrees-same-numbers` confirmed). The tester's tools are in `tests/tools/` (`2026-12-01_1/01-test-tools-feat-0025`). The feature stays in-progress until `2026-12-01_2/01-clash-not-seen-after-default-branch-merged-in` lands.
+- 2026-12-01 — the seven findings of the first test round are fixed: a clash is still seen after the default branch is merged in; `--by` no longer re-stamps pages; attribution with two owners is stricter; older lines are left; a shared batch is not renamed (batch `2026-12-01_2`)
 
 ## Known limits
 
-What the first test round saw, each with the todo that is to cure it. Until then:
+The first test round (rev 1) found seven defects. All seven are fixed in batch `2026-12-01_2`; what
+is left is what a program cannot decide:
 
-- **Check before you merge the default branch in.** Once a task branch has merged the default
-  branch (`novadev worktree sync`, `novadev worktree merge`, the merge queue), a todo number or a
-  batch name held twice is no longer a PROBLEM there, `novadev renumber clashes` finds nothing,
-  and the merge lands it. A feature id is still stopped, by the older "duplicate id" line, which
-  names no command. Run `novadev sync --check` on the branch BEFORE that merge
-  (`2026-12-01_2/01-clash-not-seen-after-default-branch-merged-in`).
-- **`--by` re-stamps.** Every concept that names the number gets a new `generated` and
-  `stale_after`: a stale or drifted page is no longer listed, though nobody re-read it
-  (`2026-12-01_2/02-renumber-by-restamps-pages-and-clears-stale-and`).
-- **With two owners, a todo the feature page merely names counts as its own**, and the other
-  owner's `**Feature:**` line is rewritten without a word
-  (`2026-12-01_2/03-renumber-takes-a-todo-the-feature-page-names-as`).
-- **With one owner, every bare mention is rewritten**, also a line that means something else (an
-  old id of a repository that was merged in, text from before the number existed), and none is
-  listed: read the pages under `recorded` after renumbering an old, widely named number
-  (`2026-12-01_2/04-renumber-changes-lines-that-mean-something-else`).
-- A worktree whose folder was deleted without `git worktree prune` hides its branch from the
-  allocation (`2026-12-01_2/05-free-number-misses-branch-of-a-deleted-worktree`).
-- The dry run of `clashes` names some files of a later clash at their path before the earlier
-  renumbering; the log note of a renumbered feature always says "was held twice"
-  (`2026-12-01_2/06-renumber-answers-dry-run-paths-and-held-twice-no`).
-- A batch the default branch also has, renumbered in a worktree: the lock follows the new name,
-  so in the other checkouts the same todo is free under the old name until the merge
-  (`2026-12-01_2/07-renumber-batch-the-default-branch-also-has`).
+- **A feature that is old itself, renumbered where no branch point helps** (on the default branch,
+  or a feature that was there before the branch): every bare mention is rewritten, also one that
+  meant something else (an old id of a repository that was merged in). Read the lines under `read`.
+- **Two owners of a number in one checkout:** only what is certain follows; read `unsure`.
+- A page changed by hand and by a renumbering in the same round is still listed by `novadev sync`
+  as changed without a record.
 
 ## Open questions
 
 - Remote-only branches and other clones are not looked at when a number is given out.
 - A todo or batch renumber does not tell which lines of a merged batch mean which todo beyond `<batch>/NN`: the folder name is rewritten everywhere, the short ref only when one todo held the number.
+- Rare forms: `FEAT-0009_x` and `FEAT-0009a` are rewritten (only a digit after the id stops the match); `<batch>/1` without the zero is not.
 
 ---
 

@@ -9,8 +9,8 @@ sources:
     resource: todo:2026-11-29_1/01-parallel-worktrees-same-numbers
     title: the design of the clone-wide numbers and of novadev renumber
   - resource: repo:src/numbers.ts
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T16:09:59+01:00 }
-stale_after: 2027-05-30T16:09:59+01:00
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T17:02:11+01:00 }
+stale_after: 2027-05-30T17:02:11+01:00
 ---
 The next feature id, batch name and todo number is "one past the highest" over what every
 worktree's checkout and every local branch HOLDS, read each time (`src/numbers.ts`). Nothing is
@@ -34,4 +34,13 @@ checked out.
   has such a batch must not stop syncing after an upgrade (one consumer project had two).
 - When two owners of a number are already in one checkout, `renumber` rewrites only what is
   certain and answers the rest as `unsure`. Do not "improve" that into guessing: a wrong
-  `**Feature:**` line is worse than one somebody is asked to read.
+  `**Feature:**` line is worse than one somebody is asked to read. The first test round showed it:
+  "the todos a feature page names" looked certain, and a page also names what it must not be
+  confused with.
+- "It was there where the branch left the default branch" means a RENAME only while this checkout
+  does not hold the other owner too. Once the default branch is merged in, the merge base is its
+  tip, and the same test would call every clash a rename — the gate then passed on the merged
+  result. Any rule that reads the merge base must be tried after `git merge <default>`.
+- A page that only mentions a renumbered number gets no new stamp. A stamp says somebody wrote or
+  re-read the page; a rewrite of a number is neither, and re-stamping 115 pages took their review
+  dates away. The audit instead reads off the folders what was renumbered since the last commit.

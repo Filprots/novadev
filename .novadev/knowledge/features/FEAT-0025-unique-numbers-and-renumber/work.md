@@ -17,11 +17,25 @@ The work that built [FEAT-0025 — Unique numbers across worktrees, and novadev 
 
 - `2026-11-29_1/01-parallel-worktrees-same-numbers` — confirmed · 2026-12-01
 - `2026-12-01_1/01-test-tools-feat-0025` — completed · 2026-12-01
+- `2026-12-01_2/01-clash-not-seen-after-default-branch-merged-in` — completed · 2026-12-01
+- `2026-12-01_2/02-renumber-by-restamps-pages-and-clears-stale-and` — completed · 2026-12-01
+- `2026-12-01_2/03-renumber-takes-a-todo-the-feature-page-names-as` — completed · 2026-12-01
+- `2026-12-01_2/04-renumber-changes-lines-that-mean-something-else` — completed · 2026-12-01
+- `2026-12-01_2/05-free-number-misses-branch-of-a-deleted-worktree` — completed · 2026-12-01
+- `2026-12-01_2/06-renumber-answers-dry-run-paths-and-held-twice-no` — completed · 2026-12-01
+- `2026-12-01_2/07-renumber-batch-the-default-branch-also-has` — completed · 2026-12-01
 
 ## Commits
 
 - `6a6e92b` — 2026-11-29_1/01-parallel-worktrees-same-numbers
 - `c0900b9` — 2026-12-01_1/01-test-tools-feat-0025
+- `1bd4644` — 2026-12-01_2/01-clash-not-seen-after-default-branch-merged-in
+- `1bd4644` — 2026-12-01_2/02-renumber-by-restamps-pages-and-clears-stale-and
+- `1bd4644` — 2026-12-01_2/03-renumber-takes-a-todo-the-feature-page-names-as
+- `1bd4644` — 2026-12-01_2/04-renumber-changes-lines-that-mean-something-else
+- `1bd4644` — 2026-12-01_2/05-free-number-misses-branch-of-a-deleted-worktree
+- `1bd4644` — 2026-12-01_2/06-renumber-answers-dry-run-paths-and-held-twice-no
+- `1bd4644` — 2026-12-01_2/07-renumber-batch-the-default-branch-also-has
 
 _Linked by `**Feature:** FEAT-0025` in each todo's record._
 <!-- novadev:work:end -->

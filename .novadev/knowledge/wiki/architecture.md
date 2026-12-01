@@ -12,8 +12,8 @@ sources:
   - resource: repo:src/knowledge.ts
   - resource: repo:src/links.ts
   - resource: repo:src/work.ts
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T16:09:59+01:00 }
-stale_after: 2027-03-01T16:09:59+01:00
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T17:02:11+01:00 }
+stale_after: 2027-03-01T17:02:11+01:00
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-26T13:38:06+01:00 }
 ---
@@ -58,8 +58,8 @@ walking up from the cwd to the folder that contains `.novadev/` (`requireProject
 | a todo's priority, its "do after" links, the lead | `src/todo-meta.ts`, `src/todo-links.ts`, `src/lead.ts` — none imports `todo.ts` |
 | a todo's recipient (`"recipient"` in todo.json, `"recipients"`, `todo recipient`, `todo list --for`) | `src/recipients.ts` (the names, who answers to one, the setting — imports no todo module), `src/todo-recipient.ts` (re-addressing, the refusal in `work start`, sync's list, the audit) |
 | area owners and required reviewers (`"owners"`, `owners …`) | `src/owners.ts` |
-| the numbers a project hands out (feature id, batch name, todo number): the next free one over every worktree and local branch of the clone, and who holds one twice | `src/numbers.ts` (`otherPlaces`, `freeFeatureId`/`freeBatchName`/`freeTodoNumber`, `numberClashes`, `auditNumbers`) — used by `features.ts`, `new.ts`, `todo-filing.ts`, `sync.ts`, `doctor.ts` |
-| `renumber feature\|batch\|todo\|clashes` | `src/renumber.ts` (moves the folders, rewrites every text file under `.novadev/`, carries this worktree's locks in the registry; `--by` records through `knowledge-log.ts`) |
+| the numbers a project hands out (feature id, batch name, todo number): the next free one over every worktree and local branch of the clone, and who holds one twice | `src/numbers.ts` (`otherPlaces`, `freeFeatureId`/`freeBatchName`/`freeTodoNumber`, `numberClashes`, `auditNumbers`; how a number is written — `featureToken`, `batchToken`, `todoRefToken`, `todoShortToken`; `partedAt`, `renumberedSinceCommit`) — used by `features.ts`, `new.ts`, `todo-filing.ts`, `sync.ts`, `doctor.ts`, `renumber.ts`, and by `knowledge.ts` (a page whose only change is a renumbered number is not an unrecorded change) |
+| `renumber feature\|batch\|todo\|clashes` | `src/renumber.ts` (moves the folders, rewrites every text file under `.novadev/` — leaving lines older than the thing renumbered — carries this worktree's locks in the registry; `--by` records a feature's renumbering through `knowledge-log.ts`) |
 | the work-in-progress limit (`"wipLimit"`, `"wipCountsPaused"`, `"wipExempt"`) | `src/wip.ts` (the settings, the count per holder, who is exempt; `work.ts` refuses, and leaves an exempt holder alone) |
 | git (read-only questions) | `src/git.ts` — but see *The git boundary* |
 
