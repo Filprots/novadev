@@ -12,8 +12,8 @@ sources:
   - resource: repo:src/debt-budget.ts
   - resource: repo:src/placement.ts
   - resource: repo:templates/skills/novadev-work.md
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T16:09:59+01:00 }
-stale_after: 2027-03-01T16:09:59+01:00
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T18:08:41+01:00 }
+stale_after: 2027-03-01T18:08:41+01:00
 ---
 
 # Glossary
@@ -85,7 +85,9 @@ wording for agents; this page maps each word to the code.
   `## Scenario` sections (Expect (pass) / Watch for (fail)) and `test-results/`. One
   *living* task per feature, revised in place.
 - **Round** — one pass of testing on a task (`revision`); a reviewed round archives as
-  `rev<N>-<date>`. Status `awaiting-test` → `reviewed`.
+  `rev<N>-<date>` (`roundDestination`, `src/archive.ts`). Status `awaiting-test` → `reviewed`. On a
+  task branch a reviewed round stays in `totest/` until the merge — or until `totest --round` archives
+  it there and opens the next (`archiveRound`).
 - **Scenario file / review** — `test-result write` appends to `scenario-<N>.txt`;
   `test-result review` appends a dated block to `review.md`. Never overwritten. Both carry
   `**Tested by:**` when the payload names `by`.

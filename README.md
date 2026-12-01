@@ -205,6 +205,13 @@ payload) file into a fresh batch instead of the one a conversation filed earlier
 the option nothing changes. `file-todo` now refuses an option it does not know (it passed one over
 in silence), and a `"batch"` in the payload that is not `"new"`.
 
+Also since 2026-12-01 (still 0.18.0; run `novadev deploy`): `novadev totest --round <task>` opens the
+next round on a task branch. It archives a round that is closed (reviewed) and still in `totest/`
+— where the default branch would have put it — and revives the next revision from it; before, it
+refused with "still holds unreviewed results". A todo whose `ai_needstest.md` names a closed round
+is now a problem in `sync` and `doctor`, with what to do. Rounds, records and locks keep their
+layout; on the default branch `sync` archives as before.
+
 ## The system
 
 ```
@@ -238,7 +245,9 @@ number.
 **Archiving happens on the default branch only.** A move of `todos/<batch>` made on a task
 branch conflicts with the same move made on the default branch when the two merge. So
 `novadev sync` on any other branch (or a detached HEAD) moves nothing and lists what the
-default branch will archive after the merge, and `novadev archive` refuses there. The
+default branch will archive after the merge, and `novadev archive` refuses there. (One move
+is made on any branch, when asked for by name: `novadev totest --round <task>` archives the
+round a tester closed on that branch — see *A second round before the merge*.) The
 default branch is `"defaultBranch"` in `.novadev/novadev.json` when you set it, else the
 remote's default (`origin/HEAD`), else the first of `init.defaultBranch`, `main` and
 `master` that exists. Outside git, or when none of those exists, archiving works anywhere.
@@ -284,6 +293,19 @@ deleting ones the change made irrelevant, adding ones for the new behaviour, and
 logging what changed under `## Revisions`. That rule exists because a scenario describing
 behaviour that no longer exists is worse than no scenario — the tester would run it, hit the
 old expectation, and report a failure that is really just a stale plan.
+
+**A second round before the merge.** On a task branch a round its tester closed stays in
+`totest/`: `novadev sync` archives on the default branch only. When the builder fixes what
+the tester found on that same branch, `novadev totest --round <task>` archives the closed
+round right there — into `archive/<year>/totest/<task>/rev<N>-<date>/`, the folder the
+default branch would have used, plan and results intact — and opens revision N+1 from its
+plan. The fixes go back to a tester and get their own results before the merge; after it the
+default branch has both rounds. A round that holds results nobody reviewed is still refused:
+its tester closes it first. So is a round the default branch holds closed too: the default
+branch archives that one, and the command says to sync there and merge first. And a todo
+whose `ai_needstest.md` names a closed round is a problem in `novadev sync` and `novadev
+doctor` (so `sync --check`, the worktree gate, fails on the branch): open the new round,
+then gate the todo on it.
 
 That gate is **not terminal**: `novadev sync` refuses to archive the batch while it is
 open, so a pending test cannot be forgotten. `novadev totest` (and `novadev status`) shows

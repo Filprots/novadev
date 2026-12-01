@@ -96,7 +96,8 @@ usage:
   novadev totest [--all] [--json]   the open test rounds: what a tester (an agent that did not build
                             the work) still has to run or close, and the asks it escalated to a
                             person (--json: as data); --new <slug> scaffolds a test task,
-                            --round <task> opens a new round from the archived one
+                            --round <task> opens a new round: from the archived one, or from a
+                            closed round still in totest/ (a task branch), which it archives first
   novadev file-todo …       the command half of /novadev-file-a-todo: "plan" says which batch
                             a chat request lands in, "file <payload.json>" writes the folders
                             (a part may carry "priority": urgent|high|normal|later, "after": the todos it waits for,

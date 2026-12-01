@@ -2,6 +2,10 @@
 //
 // Only on the project's default branch (src/branch.ts): on a task branch the sweep moves nothing and
 // says what the default branch will archive, so two branches never move the same folder.
+//
+// One move is made on any branch, and only when asked for by name: `novadev totest --round <task>`
+// archives the round its tester closed (`archiveRound`), because the next round cannot open while the
+// closed one sits in totest/ — and that round was closed on this branch, so no other branch moves it.
 import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { archivePlace, type ArchivePlace } from './branch.ts';
@@ -23,6 +27,7 @@ import {
   listTestTasks,
   novadevDir,
   requireProjectRoot,
+  type TestTask,
   todayStamp,
   todoState,
 } from './lib.ts';
@@ -41,6 +46,35 @@ function regenerateDerived(root: string, quiet = false): void {
 /** What one sweep did: what moved, what would have moved on the default branch, and where it ran. */
 export type Sweep = { moved: string[]; held: string[]; place: ArchivePlace };
 
+/** Where a closed round goes, and the line that says so: `totest/<task> → archive/<year>/totest/<task>/rev<N>-<date>`. */
+export type RoundMove = { round: string; year: string; dest: string; label: string };
+
+/**
+ * The archive folder of a closed (reviewed) round: `archive/<year>/totest/<task>/rev<N>-<date>/`, dated by
+ * the day it was last tested. The one place that names it — the sweep and `novadev totest --round` both
+ * ask here, so a round archived on a task branch lands exactly where the default branch would have put it.
+ */
+export function roundDestination(nd: string, task: TestTask): RoundMove {
+  const date = (task.lastTested || task.fm.updated || todayStamp()).slice(0, 10);
+  const year = date.slice(0, 4);
+  const round = `rev${task.revision || 1}-${date}`;
+  return {
+    round,
+    year,
+    dest: join(nd, 'archive', year, 'totest', task.id, round),
+    label: `totest/${task.id} → archive/${year}/totest/${task.id}/${round}`,
+  };
+}
+
+/** Move one closed round — its plan and every result — into the archive. Refuses to overwrite a round already there. */
+export function archiveRound(nd: string, task: TestTask): RoundMove {
+  const move = roundDestination(nd, task);
+  if (existsSync(move.dest)) fail(`archive already contains ${move.year}/totest/${task.id}/${move.round}`);
+  mkdirSync(join(move.dest, '..'), { recursive: true });
+  renameSync(task.dir, move.dest);
+  return move;
+}
+
 /**
  * The whole `--done` sweep as a callable unit: reviewed test rounds, then every
  * fully-recorded batch, then the derived-content regeneration the moves invalidate.
@@ -56,16 +90,7 @@ export function sweepDone(root: string, place: ArchivePlace = archivePlace(root)
 
   for (const task of listTestTasks(nd)) {
     if (task.status !== 'reviewed') continue;
-    const date = (task.lastTested || task.fm.updated || todayStamp()).slice(0, 10);
-    const year = date.slice(0, 4);
-    const round = `rev${task.revision || 1}-${date}`;
-    const dest = join(nd, 'archive', year, 'totest', task.id, round);
-    if (place.allowed) {
-      if (existsSync(dest)) fail(`archive already contains ${year}/totest/${task.id}/${round}`);
-      mkdirSync(join(dest, '..'), { recursive: true });
-      renameSync(task.dir, dest);
-    }
-    log(`totest/${task.id} → archive/${year}/totest/${task.id}/${round}`);
+    log((place.allowed ? archiveRound(nd, task) : roundDestination(nd, task)).label);
   }
 
   for (const line of sweepBatches(nd, place.allowed)) log(line);

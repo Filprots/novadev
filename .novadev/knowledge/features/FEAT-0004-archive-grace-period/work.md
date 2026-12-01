@@ -17,6 +17,7 @@ The work that built [FEAT-0004 — Archive with a grace period](feature.md).
 
 - `2026-11-10_1/04-archive-only-on-default-branch` — completed · 2026-11-10 · archived
 - `2026-11-10_2/04-history-archive-grace-period` — completed · 2026-11-10 · archived
+- `2026-11-29_1/02-second-test-round-on-a-task-branch` — completed · 2026-12-01
 
 ## Commits
 
@@ -24,6 +25,7 @@ The work that built [FEAT-0004 — Archive with a grace period](feature.md).
 - `bc17f04` — 2026-11-10_2/04-history-archive-grace-period
 - `72e0194` — 2026-11-10_2/04-history-archive-grace-period
 - `0910083` — 2026-11-10_2/04-history-archive-grace-period
+- `3237ba3` — 2026-11-29_1/02-second-test-round-on-a-task-branch
 
 _Linked by `**Feature:** FEAT-0004` in each todo's record._
 <!-- novadev:work:end -->

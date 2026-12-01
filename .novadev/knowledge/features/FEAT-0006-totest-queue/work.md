@@ -18,6 +18,7 @@ The work that built [FEAT-0006 — The testing queue (totest), walked by a teste
 - `2026-11-10_2/06-history-totest-queue` — completed · 2026-11-10 · archived
 - `2026-11-12_1/02-totest-skip-scenarios-and-close-round` — completed · 2026-11-12
 - `2026-11-24_3/01-tester-agent-testing` — completed · 2026-11-24 · archived
+- `2026-11-29_1/02-second-test-round-on-a-task-branch` — completed · 2026-12-01
 
 ## Commits
 
@@ -27,6 +28,7 @@ The work that built [FEAT-0006 — The testing queue (totest), walked by a teste
 - `fb0170f` — 2026-11-10_2/06-history-totest-queue
 - `d9caccd` — 2026-11-12_1/02-totest-skip-scenarios-and-close-round
 - `222ef48` — 2026-11-24_3/01-tester-agent-testing
+- `3237ba3` — 2026-11-29_1/02-second-test-round-on-a-task-branch
 
 _Linked by `**Feature:** FEAT-0006` in each todo's record._
 <!-- novadev:work:end -->

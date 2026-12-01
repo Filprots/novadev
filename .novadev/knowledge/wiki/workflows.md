@@ -1,7 +1,7 @@
 ---
 type: Wiki Page
 title: Workflows
-description: "Exact commands to install (bun link), run (bun bin/novadev.ts vs the linked novadev, which is this working tree), test (bun test, ~110–170 s, 852 tests; a tester's tools in tests/tools/), and release a version (the bump places, migrations, migrate-repo + deploy here and in consumer projects); no CI, no hooks, no secrets."
+description: "Exact commands to install (bun link), run (bun bin/novadev.ts vs the linked novadev, which is this working tree), test (bun test, ~110–170 s, 869 tests; a tester's tools in tests/tools/), and release a version (the bump places, migrations, migrate-repo + deploy here and in consumer projects); no CI, no hooks, no secrets."
 tags: [workflows, install, run, test, release, version, deploy, dogfooding]
 sources:
   - resource: repo:package.json
@@ -13,8 +13,8 @@ sources:
   - resource: repo:src/sync.ts
   - resource: repo:src/deploy.ts
   - resource: repo:README.md
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T17:02:11+01:00 }
-stale_after: 2027-03-01T17:02:11+01:00
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T18:08:41+01:00 }
+stale_after: 2027-03-01T18:08:41+01:00
 ---
 
 # Workflows
@@ -42,7 +42,7 @@ No build step, no install step: there are no dependencies. Bun >= 1.4 is require
 ## Test
 
 ```sh
-bun test                     # the whole suite: 852 tests in 45 files, ~110–170 s (verified 2026-12-01, branch same-numbers: 150 s)
+bun test                     # the whole suite: 869 tests in 46 files, ~110–170 s (verified 2026-12-01, branch same-numbers with master merged in: 167 s)
 bun test tests/work.test.ts  # one file
 bun test -t "novadev work stop"   # by test name
 ```
@@ -141,9 +141,12 @@ Two more changes sit on 0.18.0 without a bump: `"wipExempt"` (commit 1928bb0, 20
 0.18.0 …)" paragraph or setting row in the README; neither changes the layout or a derived file.
 So do the clone-wide numbers and `novadev renumber` (todo 2026-11-29_1/01, 2026-12-01): no layout
 change, but a task branch whose number the default branch gave to something else now fails
-`novadev sync --check` until `novadev renumber clashes` is run there. The first test round saw the
-limit of that: once the task branch has merged the default branch, a todo number or a batch name
-held twice passes the check (todo `2026-12-01_2/01-clash-not-seen-after-default-branch-merged-in`).
+`novadev sync --check` until `novadev renumber clashes` is run there — also after that branch has
+merged the default branch (the first test round found that case passing; fixed in batch
+`2026-12-01_2`, commit 1bd4644).
+So does `totest --round` on a task branch (todo 2026-11-29_1/02, 2026-12-01): no layout change, but
+`sync --check` now fails where a gate names a closed round — a consumer worktree in that state must
+open the new round before its gate passes again.
 
 ## Editing the playbooks
 

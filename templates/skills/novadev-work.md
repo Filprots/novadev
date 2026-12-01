@@ -649,6 +649,13 @@ One task per feature. Check both open and archived first — `novadev totest --a
 
 - **Tested before** → `novadev totest --round <task-id>` revives it from its newest
   archived round, bringing back the plan that was actually run, and bumps `revision:`.
+- **Tested on this branch, before the merge** → the same command. A round a tester closed
+  on a task branch is still in `totest/` (the sweep archives on the default branch only), so
+  `novadev totest --round <task-id>` archives that round where it is, on any branch — to
+  the folder the default branch would have used, with every result — and opens the next
+  revision from its plan. Revise the plan, gate the fixed todos on it, hand it to a tester:
+  the fixes are tested again before the merge, with results on record. Commit the move
+  together with the new round.
 - **First time** → `novadev totest --new FEAT-NNNN --todos <batch>/<todo> --scope "…"`.
   It refuses a second task for a feature that already has one; that refusal is the rule.
 
@@ -710,7 +717,10 @@ Then gate the todo — `ai_needstest.md` beside `ai_completed.md`:
 
 Add the todo's ref to the task's `todos:` list — both sides must name each other. While
 the gate exists the todo is NOT terminal and `novadev sync` will not archive its batch.
-Several todos can share one round; list them all.
+Several todos can share one round; list them all. A gate that names a closed round is a PROBLEM
+(`novadev sync`, and `sync --check` fails): the round was reviewed, nobody will run it again,
+and the default branch archives it after the merge. Open the new round first
+(`novadev totest --round`), then write the gate.
 
 **Then hand it over.** `novadev sync` lists the round under **WAITING ON A TESTER**. When
 your harness can start another agent — a sub-agent, a separate session — start the tester
@@ -794,7 +804,9 @@ round and links it into the feature's `tests.md`.
 
 **When the round comes back to you, the builder**: its follow-up todos are ordinary todos —
 take them through this loop like any other; a round that failed is tested again in a new
-round (`novadev totest --round`) once the fix lands.
+round (`novadev totest --round`) once the fix lands. On the task branch where the tester
+closed it, that works before the merge too: the command archives the closed round and opens
+the next (phase 5).
 
 **Skipped — the owner decided it will not be tested.** When the human says a round (or some
 scenarios) is not worth testing, never close it with `ai_confirmed.md`: nobody verified
@@ -1047,7 +1059,10 @@ rules into `.gitattributes`. If sync says this clone lacks the `novadev-derived`
 **Archiving happens on the default branch only.** On a task branch, sync moves nothing
 and lists what the default branch will archive after the merge ("not archived here"); that
 line is information, not a NEXT ACTION. Never archive by hand on a task branch: the same
-move made on both sides conflicts at the merge.
+move made on both sides conflicts at the merge. `novadev totest --round` is the one exception:
+it archives the round a tester closed on that branch, because the next round cannot open
+while the closed one is in `totest/` (phase 5). No other branch moves that round — and when
+the default branch holds the same closed round, the command refuses and says how to go on.
 
 **Act on your NEXT ACTIONS, then run `novadev sync` again — at most three passes.**
 That loop is the mechanism that stops work from silently rotting. If it is still not
