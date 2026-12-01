@@ -61,18 +61,29 @@ export type FiledTodo = {
   readonly suggestedOwner?: SuggestedOwner;
 };
 
-/** Who asked for the filing (`by` in the payload): recorded in each todo.json the filing writes. */
-export type FilingOptions = { readonly by?: string | null };
+/**
+ * Who asked for the filing (`by` in the payload): recorded in each todo.json the filing writes.
+ * `newBatch` starts a fresh batch even when an earlier one could be reused (`--new-batch`).
+ */
+export type FilingOptions = { readonly by?: string | null; readonly newBatch?: boolean };
 
 export type BatchPlan = { readonly batch: string; readonly reused: boolean; readonly nextNumber: number };
+
+/** What the payload's `batch` may say: the one word that asks for a fresh batch. */
+export const NEW_BATCH = 'new';
 
 /**
  * The batch to file into: reuse the most recent batch a conversation created while it is still
  * UNTOUCHED — no todo in it carries any ai_ record, and no agent holds its lock — so several things
  * filed in a row from a phone land together. The moment work starts on it, or if the newest batch
  * is human-authored, open a fresh one.
+ *
+ * `newBatch` skips the reuse: the todos are a piece of work of their own, and must not share a batch
+ * with what a conversation filed earlier — "run batch X" would start both together. The fresh batch
+ * carries the marker like any other, so the NEXT filing without the option lands in it.
  */
-export function planBatch(nd: string, today = todayStamp()): BatchPlan {
+export function planBatch(nd: string, today = todayStamp(), newBatch = false): BatchPlan {
+  if (newBatch) return { batch: nextBatchName(nd, today), reused: false, nextNumber: 1 };
   const todos = join(nd, 'todos');
   // Ordered by the batch NUMBER, not lexically — '_10' must come after '_9'.
   const reusable = listDirs(todos)
@@ -94,11 +105,11 @@ export function planBatch(nd: string, today = todayStamp()): BatchPlan {
 /** Create the folders, write the briefs, copy the attachments in; a part's priority, links and recipient go into its todo.json. */
 export function fileTodos(nd: string, parts: readonly TodoPart[], opts: FilingOptions = {}): readonly FiledTodo[] {
   if (parts.length === 0) throw new Error('Nothing to file.');
-  if (parts.length > MAX_PARTS) throw new Error(`At most ${MAX_PARTS} todos in one filing.`);
+  if (parts.length > MAX_PARTS) throw new Error(tooManyParts(parts.length, opts.newBatch === true));
   // Validate EVERY slug before touching the disk: a refusal must leave no half-made batch behind
   // (a stray empty batch is litter novadev then reports forever).
   const slugs = parts.map((part) => normalizeSlug(part.slug));
-  const target = planBatch(nd);
+  const target = planBatch(nd, todayStamp(), opts.newBatch === true);
   const folders = slugs.map((slug, index) => `${String(target.nextNumber + index).padStart(2, '0')}-${slug}`);
   // … and every "do after" link: a part that waits for a todo nobody has must not be filed half-linked.
   const links = resolveFiledLinks(nd, parts.map((part, index) => ({ ref: `${target.batch}/${folders[index]!}`, slug: slugs[index]!, after: part.after ?? [] })));
@@ -238,6 +249,17 @@ function nextBatchName(nd: string, today: string): string {
     if (match && name.startsWith(`${today}_`)) max = Math.max(max, Number(match[4]));
   }
   return `${today}_${max + 1}`;
+}
+
+/**
+ * The refusal of a filing over the limit. It says what to do with the rest, because the answer is not
+ * obvious: the second call must NOT ask for a new batch again, or the work is split over two batches.
+ */
+function tooManyParts(count: number, newBatch: boolean): string {
+  const rest = newBatch
+    ? 'then the rest in a second call that does not ask for a new batch (no `--new-batch`, no "batch" in its payload): it lands in the batch the first call made.'
+    : 'then the rest in a second call: it lands in the same batch.';
+  return `At most ${MAX_PARTS} todos in one filing — this one has ${count}. Nothing was filed. File the first ${MAX_PARTS}, ${rest}`;
 }
 
 /** A todo folder is "touched" once any novadev record sits in it (work started or finished). */

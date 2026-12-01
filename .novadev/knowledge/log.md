@@ -1,5 +1,14 @@
 # Knowledge log
 
+## 2026-12-01
+
+* **Update**: [Filing a todo from chat](features/FEAT-0009-todo-filing/feature.md) — `--new-batch` and `"batch": "new"` start a fresh batch; unknown options and any other `batch` value are refused; the refusal over 8 parts says how to file the rest. The open question now names what tests/file-todo.test.ts covers. (claude-code/claude-fable-5-2 · 2026-11-12_1/05-file-todo-new-batch)
+* **Update**: [Overview](wiki/overview.md) — Re-checked against README.md after commit 1928bb0 (wipExempt). The capability table gained the eight capabilities it lacked (priority and order, review and team mode, owners, worktree and merge queue, the work-in-progress limit, merge rules, sub-repos) and `file-todo --new-batch`; the layout's numbers are measured again (src ~18k lines in 45 modules, six playbooks, 43 test files with 810 tests, README ~108 KB). (claude-code/claude-fable-5-2 · 2026-11-12_1/05-file-todo-new-batch)
+* **Update**: [Architecture](wiki/architecture.md) — Re-checked against src/work.ts after commit 1928bb0: the work-in-progress row and the settings list now name `wipCountsPaused` and `wipExempt` (src/wip.ts decides who is exempt, work.ts leaves that holder alone). The file-todo row says where the new-batch choice and the limit of 8 parts live; lib.ts is ~1,100 lines; the playbooks are six. (claude-code/claude-fable-5-2 · 2026-11-12_1/05-file-todo-new-batch)
+* **Update**: [Glossary](wiki/glossary.md) — Re-checked against src/work.ts after commit 1928bb0 (one early return for an exempt holder: no term of this page moved). The `.filed-from-chat` entry now says how `--new-batch` / `"batch": "new"` skips the reuse, and names the limit `MAX_PARTS`. (claude-code/claude-fable-5-2 · 2026-11-12_1/05-file-todo-new-batch)
+* **Update**: [Conventions](wiki/conventions.md) — Re-checked against src/work.ts after commit 1928bb0 (no convention moved), and the claim about unknown subcommands by running `work`, `file-todo`, `test-result` and `todo` with one. Added: `work` and `file-todo` refuse an unknown option by name, as their JSON error. (claude-code/claude-fable-5-2 · 2026-11-12_1/05-file-todo-new-batch)
+* **Update**: [Workflows](wiki/workflows.md) — Re-checked against README.md after commit 1928bb0. The suite is 810 tests in 43 files (168 s on 2026-12-01); `wipExempt` and `file-todo --new-batch` are named as changes that sit on 0.18.0 without a bump. (claude-code/claude-fable-5-2 · 2026-11-12_1/05-file-todo-new-batch)
+
 ## 2026-11-27
 
 * **Update**: [Wip limit and express lane](features/FEAT-0023-wip-limit-and-express-lane/feature.md) — wipExempt: holders the limit does not hold (an actor or everything under <name>/); IRRISketch todo 2026-11-27_3/02 (hq/claude-opus-5-5)

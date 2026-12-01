@@ -12,8 +12,8 @@ sources:
   - resource: repo:src/knowledge.ts
   - resource: repo:src/links.ts
   - resource: repo:src/work.ts
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-26T14:08:01+01:00 }
-stale_after: 2027-02-24T14:08:01+01:00
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T15:27:55+01:00 }
+stale_after: 2027-03-01T15:27:55+01:00
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-26T13:38:06+01:00 }
 ---
@@ -30,7 +30,7 @@ walking up from the cwd to the folder that contains `.novadev/` (`requireProject
 
 | Command / concern | Module(s) |
 |---|---|
-| shared model: folder names, record names, todo states, batch/feature/test-task readers, markers, `Parsed<T>`, `fail()` | `src/lib.ts` (the hub: ~1,000 lines, imported by every module but `okf.ts` and `git.ts`) |
+| shared model: folder names, record names, todo states, batch/feature/test-task readers, markers, `Parsed<T>`, `fail()` | `src/lib.ts` (the hub: ~1,100 lines, imported by every module but `okf.ts` and `git.ts`) |
 | `deploy` | `src/deploy.ts` (+ `templates/`) |
 | `migrate-repo` | `src/migrations.ts` (ordered `MIGRATIONS` list); the 0.12.0 step in `src/knowledge-migration.ts` |
 | `new` | `src/new.ts` |
@@ -39,7 +39,7 @@ walking up from the cwd to the folder that contains `.novadev/` (`requireProject
 | `doctor` | `src/doctor.ts` — folder-shape checks + the same audits as sync |
 | `archive` (+ the sweep sync runs) | `src/archive.ts` (`sweepDone`, `sweepBatches`); where it may move things: `src/branch.ts` |
 | `work …` (the lock on a todo, or on a whole batch) | `src/work.ts` (also `auditWork`); the registry every worktree reads, and claims: `src/registry.ts` |
-| `file-todo …` | `src/file-todo.ts` (CLI) → `src/todo-filing.ts` (mechanics) |
+| `file-todo …` | `src/file-todo.ts` (CLI: the options, the payload's `batch`) → `src/todo-filing.ts` (mechanics: which batch — reused, or a new one on `--new-batch` — the numbers, the limit of 8 parts) |
 | `todo …` | `src/todo.ts` (reuses `todo-filing.ts` and the lock from `work.ts`) |
 | `totest` | `src/totest.ts`; who an open round waits on (tester / human): `src/test-queue.ts` |
 | `test-result …` | `src/test-result.ts` (CLI) → `src/test-results.ts` (mechanics, incl. `escalate`) |
@@ -58,7 +58,7 @@ walking up from the cwd to the folder that contains `.novadev/` (`requireProject
 | a todo's priority, its "do after" links, the lead | `src/todo-meta.ts`, `src/todo-links.ts`, `src/lead.ts` — none imports `todo.ts` |
 | a todo's recipient (`"recipient"` in todo.json, `"recipients"`, `todo recipient`, `todo list --for`) | `src/recipients.ts` (the names, who answers to one, the setting — imports no todo module), `src/todo-recipient.ts` (re-addressing, the refusal in `work start`, sync's list, the audit) |
 | area owners and required reviewers (`"owners"`, `owners …`) | `src/owners.ts` |
-| the work-in-progress limit (`"wipLimit"`) | `src/wip.ts` (counts; `work.ts` refuses) |
+| the work-in-progress limit (`"wipLimit"`, `"wipCountsPaused"`, `"wipExempt"`) | `src/wip.ts` (the settings, the count per holder, who is exempt; `work.ts` refuses, and leaves an exempt holder alone) |
 | git (read-only questions) | `src/git.ts` — but see *The git boundary* |
 
 Dependency direction: command modules → audits/mechanics → `lib.ts` → `okf.ts`. `okf.ts`
@@ -101,7 +101,7 @@ the fixes and reports them as "stale" instead of writing.
 
 | State | Where | Written by |
 |---|---|---|
-| version + settings (`archiveGraceDays`, `defaultBranch`, `subrepos`, `team`, `metrics`, `debtBudget`, `hubs`, `placementSince`, `knowledge`; read from the main checkout: `lead`, `owners`, `claims`, `protectedPaths`, `wipLimit`, `recipients`) | `.novadev/novadev.json` | `deploy`, `migrate-repo`, `sync` (budget raises); hand-edited settings |
+| version + settings (`archiveGraceDays`, `defaultBranch`, `subrepos`, `team`, `metrics`, `debtBudget`, `hubs`, `placementSince`, `knowledge`; read from the main checkout: `lead`, `owners`, `claims`, `protectedPaths`, `wipLimit`, `wipCountsPaused`, `wipExempt`, `recipients`) | `.novadev/novadev.json` | `deploy`, `migrate-repo`, `sync` (budget raises); hand-edited settings |
 | briefs and records | `.novadev/todos/<batch>/<todo>/` | human / agent / `file-todo`, `todo` |
 | the lock + waypoint trail | `.novadev/todos/<batch>/<todo>/working.md` (a todo); `.novadev/todos/<batch>/working.md` (the whole batch, and 0.17.0 locks) | `work` only |
 | finished marker | `.novadev/todos/<batch>/completed.md` | `sync` only |
@@ -138,7 +138,7 @@ wanted?
 
 ## Templates
 
-`templates/skills/*.md` are the five playbooks; `templates/readmes/*.md` the folder
+`templates/skills/*.md` are the six playbooks; `templates/readmes/*.md` the folder
 READMEs. `deploy` copies them (from `packageDir()`, the clone the CLI runs from) and
 generates the adapters from `SKILLS` in `src/lib.ts`. Every managed file carries
 "managed by `novadev deploy`"; a README without that line is the project's own and is kept.

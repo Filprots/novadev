@@ -7,8 +7,8 @@ feature-status: shipped
 status: stable
 area: work
 created: 2026-11-10
-tags: [file-todo, chat, intake, prompt-md, attachments, screenshots, filed-from-chat, batch-reuse]
-touches: [src/file-todo.ts, src/todo-filing.ts, templates/skills/novadev-file-a-todo.md]
+tags: [file-todo, chat, intake, prompt-md, attachments, screenshots, filed-from-chat, batch-reuse, new-batch, max-parts]
+touches: [src/file-todo.ts, src/todo-filing.ts, templates/skills/novadev-file-a-todo.md, tests/file-todo.test.ts]
 depends-on: []
 supersedes: []
 superseded-by: []
@@ -17,8 +17,9 @@ sources:
   - resource: commit:5c9f453
   - resource: commit:dc73f7e
   - resource: commit:6655fee
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-24T13:06:51+01:00 }
-stale_after: 2027-11-24T13:06:51+01:00
+  - resource: todo:2026-11-12_1/05-file-todo-new-batch
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T15:27:55+01:00 }
+stale_after: 2027-12-01T15:27:55+01:00
 ---
 
 # FEAT-0009 — Filing a todo from chat
@@ -37,6 +38,14 @@ stale_after: 2027-11-24T13:06:51+01:00
   context?, attachments? } ] }`, at most 8 parts — creates the folders, writes each
   `prompt.md` brief, copies attachments in (never over a name novadev owns), and answers
   JSON (with `missingAttachments` when a file was not there).
+- `--new-batch` on `plan` and on `file`, or `"batch": "new"` beside `parts`, files into a
+  fresh batch even when one could be reused: for todos that are a piece of work of their
+  own, which must not share a batch with what is already there. The new batch carries the
+  marker, so the next filing without the option lands in it. Any other `"batch"` value and
+  any option the command does not know are refused, and nothing is filed.
+- A filing of more than 8 parts is refused with what to do: file the first 8, then the
+  rest in a second call, which lands in the same batch (with `--new-batch` in the first
+  call only). `/novadev-file-a-todo` names the limit and says when to ask for a new batch.
 
 ## How it works
 
@@ -52,10 +61,11 @@ copying.
 - 2026-09-09 — landed in 0.9.0 (commit dc73f7e): `novadev file-todo` and `/novadev-file-a-todo`
 - 2026-10-25 — 0.14.0 (commit 6655fee): never files into a batch someone holds the lock of
 - 2026-11-24 — a part may carry `recipient`, and `file-todo plan` answers the project's `recipients` ([FEAT-0024](../FEAT-0024-todo-recipients/feature.md); `2026-11-24_1/01-todo-recipient`)
+- 2026-12-01 — `--new-batch` / `"batch": "new"` start a fresh batch; unknown options are refused; the 8-part limit is in the playbook and its refusal says how to file the rest (`2026-11-12_1/05-file-todo-new-batch`)
 
 ## Open questions
 
-- Only batch reuse versus the lock is tested (`tests/work.test.ts`); defanging, numbering, attachments and `MAX_PARTS` have no automated test.
+- Batch reuse versus the lock is tested in `tests/work.test.ts` and `tests/todo-locks.test.ts`; the new batch, the numbering after the archive, unknown options and `MAX_PARTS` in `tests/file-todo.test.ts`. Defanging and the placement of attachments have no automated test.
 
 ---
 
