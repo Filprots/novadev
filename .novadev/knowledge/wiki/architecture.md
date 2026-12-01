@@ -12,8 +12,8 @@ sources:
   - resource: repo:src/knowledge.ts
   - resource: repo:src/links.ts
   - resource: repo:src/work.ts
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T15:27:55+01:00 }
-stale_after: 2027-03-01T15:27:55+01:00
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T15:58:56+01:00 }
+stale_after: 2027-03-01T15:58:56+01:00
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-26T13:38:06+01:00 }
 ---
@@ -37,7 +37,7 @@ walking up from the cwd to the folder that contains `.novadev/` (`requireProject
 | `status [--json]` | `src/status.ts` |
 | `sync [--check]` | `src/sync.ts` — orchestration only; the logic lives in the audits below |
 | `doctor` | `src/doctor.ts` — folder-shape checks + the same audits as sync |
-| `archive` (+ the sweep sync runs) | `src/archive.ts` (`sweepDone`, `sweepBatches`); where it may move things: `src/branch.ts` |
+| `archive` (+ the sweep sync runs) | `src/archive.ts` (`sweepDone`, `sweepBatches`; `roundDestination` and `archiveRound`, one closed test round — also what `totest --round` calls); where it may move things: `src/branch.ts` |
 | `work …` (the lock on a todo, or on a whole batch) | `src/work.ts` (also `auditWork`); the registry every worktree reads, and claims: `src/registry.ts` |
 | `file-todo …` | `src/file-todo.ts` (CLI: the options, the payload's `batch`) → `src/todo-filing.ts` (mechanics: which batch — reused, or a new one on `--new-batch` — the numbers, the limit of 8 parts) |
 | `todo …` | `src/todo.ts` (reuses `todo-filing.ts` and the lock from `work.ts`) |
@@ -88,6 +88,8 @@ the fixes and reports them as "stale" instead of writing.
    finished batches get `completed.md` and move to `archive/<year>/todos/` once the grace
    period passes — on the default branch only (`archivePlace`, `src/branch.ts`); on any
    other branch the moves are listed as "not archived here". Skipped under `--check`.
+   (The one move made on any branch is not sync's: `novadev totest --round` archives the round
+   a tester closed on a task branch, so the next round can open before the merge.)
 5. **Validate** — links and knowledge are audited again on the moved tree; `auditWork`
    reads the locks. Prints PROBLEMS, *in work*, batches held for grace.
 6. **Lists** — NEXT ACTIONS (locks, knowledge, todos without records, link notes,
@@ -125,7 +127,7 @@ what it regenerated in `.novadev/` (both in `src/merge-rules.ts`); `novadev work
 removes worktrees and branches and merges them (`src/worktree.ts`). Everything else is
 read-only and answers `null` when git cannot tell, and callers then fall back to
 the working tree. `src/git.ts` is the shared home of those questions (`lastCommitDate`,
-`headSummary`, `dirtyPaths`, `fileAtHead`, `unchangedSinceHead`, `commitPaths`, and the drift
+`headSummary`, `dirtyPaths`, `fileAtHead`, `fileAtRef`, `unchangedSinceHead`, `commitPaths`, and the drift
 check's `lastCommit`, `lastCommitBetween`, `filesAtCommits`, `renamedFrom`).
 `lastCommitDate` and the drift check's questions ask the repository that *holds* the path
 (possibly one nested in the project) and strip `GIT_DIR`-style variables to do so; most of
