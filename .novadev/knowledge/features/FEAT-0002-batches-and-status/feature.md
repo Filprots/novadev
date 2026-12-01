@@ -17,8 +17,8 @@ sources:
   - resource: commit:bc17f04
   - resource: commit:5c9f453
   - resource: commit:fb0170f
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-10T15:38:47+01:00 }
-stale_after: 2027-11-10T15:38:47+01:00
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T16:09:59+01:00 }
+stale_after: 2027-12-01T16:09:59+01:00
 ---
 
 # FEAT-0002 — Batches and the stock-take: novadev new and novadev status
@@ -48,6 +48,7 @@ builds the JSON view; the lock lines come from `src/work.ts`.
 - 2026-10-25 — 0.14.0 (commit 6655fee): status opens with whether a work cycle is on
 - 2026-10-25 — 0.15.0 (commit fb0170f): `status --json`
 - 2026-11-10 — `status` lists the repository's worktrees with each one's branch and batches in work; `status --json` has `worktrees` (`2026-11-10_1/01-worktree-visible-locks`)
+- 2026-12-01 — `novadev new` takes the next batch name nobody in the clone holds — every worktree and local branch, not only this checkout ([FEAT-0025](../FEAT-0025-unique-numbers-and-renumber/feature.md); `2026-11-29_1/01-parallel-worktrees-same-numbers`)
 
 ## Open questions
 

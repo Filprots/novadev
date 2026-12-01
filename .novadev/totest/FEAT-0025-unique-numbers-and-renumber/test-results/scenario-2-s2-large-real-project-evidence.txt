@@ -1,0 +1,158 @@
+Scenario 2, step 7 — evidence from a throw-away copy of the LARGE REAL PROJECT of rev 1's third pass (tester claude-code/claude-fable-5-2-tester, 2026-12-01, round rev 2). Copy made with tests/tools/copy-project.sh <its main checkout> <scratch>/irs --keep-default; the real project was only read. REDACTED: names and text of that project are written <…>, its actors author-NN; the numbers are as measured.
+
+=================== s2-13-large
+===== step 7: the large real project (a throw-away copy of its main checkout; names and text of that project are written <…>)
+files under .novadev/: 7946; concepts: 622; knowledge log: 3974 lines; features: 46; batches in todos/: 152
+--- planted and committed first: stale_after set to 2026-06-01 on two pages that name FEAT-0001 (the tree had no stale page)
+planted: 2
+concepts per generated author (the project's own actors are written as author-NN; the counts are as measured):
+    206 author-01
+     92 process:novadev-sync
+     66 author-02
+     64 author-03
+     63 author-04
+     46 author-05
+     43 author-06
+     42 author-07
+     41 author-08
+     23 author-09
+     16 author-10
+     10 author-11
+      1 author-12
+      1 author-13
+stale: 2   drifted: 211   (novadev says: knowledge — 2 of 622 match (stale); knowledge — 211 of 622 match (drifted))
+(baseline: 30 s)
+dry run: exit 0 (337 ms); git status lines: 0
+real run: exit 0 (435 ms)
+
+feature FEAT-0001-<slug> → FEAT-0047-<slug>
+ok   moved: 3 in the dry run, 3 in the real run, the same
+ok   rewritten (path and mentions): 1249 in the dry run, 1249 in the real run, the same
+ok   unsure: 0 in the dry run, 0 in the real run, the same
+ok   read: 41 in the dry run, 41 in the real run, the same
+ok   outside: 21 in the dry run, 21 in the real run, the same
+
+renumber-check compare: the dry run names what the real run did
+sync: exit 0 (10496 ms); 0 'since the last commit' line(s); PROBLEMS heading: 0; derived: regenerated 3 file(s)
+concepts per generated author (the project's own actors are written as author-NN; the counts are as measured):
+    206 author-01
+     92 process:novadev-sync
+     66 author-02
+     64 author-03
+     62 author-04
+     46 author-05
+     43 author-06
+     42 author-07
+     41 author-08
+     23 author-09
+     16 author-10
+     10 author-11
+      1 claude-code/claude-fable-5-2-tester
+      1 author-12
+      1 author-13
+stale: 2   drifted: 211   (novadev says: knowledge — 2 of 622 match (stale); knowledge — 211 of 622 match (drifted))
+--- the lists, before against after (paths; the renumbered feature's folder set equal):
+stale: the same 2 path(s)
+drifted: the same 211 path(s)
+
+=================== s2-14-large-check
+checker (the large project, the feature run): exit 0 (65 s)
+ok   moved: .novadev/knowledge/features/FEAT-0001-<slug> → .novadev/knowledge/features/FEAT-0047-<slug>
+ok   moved: .novadev/totest/FEAT-0001-<slug> → .novadev/totest/FEAT-0047-<slug>
+ok   moved: .novadev/archive/2026/totest/FEAT-0001-<slug> → .novadev/archive/2026/totest/FEAT-0047-<slug>
+info 5 line(s) name the old number in files renumber leaves alone by design (skills/, metrics/, novadev.json) or in a derived index line written from them
+ok   feature FEAT-0001-<slug>: 0 line(s) still name the old number outside "unsure" (0 line(s) under "unsure")
+ok   0 tracked file(s) of .novadev/ are gone without a move
+info the text of 1248 file(s) differs from HEAD; the lines below are every difference that is NOT old → new — read them:
+ok   0 changed file(s) the answer's "rewritten" does not name (derived files and the log aside)
+ok   0 file(s) under "rewritten" that are the same as in HEAD
+ok   0 "verified" stamp(s) lost
+ok   the log gained 1 "Update" entr(ies) for 1 recorded concept(s)
+ok   the stamps (generated, verified, stale_after) of 730 concept(s) not under "recorded" are as in HEAD (1 recorded: features/FEAT-0047-<slug>/feature.md)
+info the log's new lines, verbatim (1):
+ok   feature FEAT-0001-<slug>: the 40 line(s) under "read" are on disk and differ from HEAD (and one line says more changed)
+ok   141 changed line(s) of authored knowledge pages; "read" lists 40 and says more changed (the limit is 40); not listed, by the limit: 101
+ok   0 change(s) outside .novadev/
+info work.md of 46 feature(s) compared with HEAD (todos and commits)
+ok   `novadev sync` lists no PROBLEMS
+ok   `novadev sync` has no "since the last commit" action
+ok   `novadev sync --check` says what it said before, the number aside (exit 0)
+ok   `novadev doctor` says what it said before, the number aside (exit 1)
+ok   `novadev links` says what it said before, the number aside (exit 0)
+ok   `novadev status` says what it said before, the number aside (exit 0)
+ok   `novadev todo list --json` says what it said before, the number aside (exit 0)
+ok   `novadev features` says what it said before, the number aside (exit 0)
+ok   `novadev knowledge --stale` says what it said before, the number aside (exit 0)
+ok   `novadev knowledge --drifted` says what it said before, the number aside (exit 0)
+renumber-check: every check passed
+
+=================== s2-15-large-read
+read: 41 entries (40 lines, then the line that says more changed). Per file, in the order answered — and how many mentions "rewritten" counts for that file:
+    5 line(s) listed ·    5 mention(s) · .novadev/knowledge/<folder of a merged-in repository A>/about.md
+    1 line(s) listed ·    1 mention(s) · .novadev/knowledge/features/FEAT-0003-<slug>/feature.md
+    1 line(s) listed ·    1 mention(s) · .novadev/knowledge/features/FEAT-0011-<slug>/feature.md
+    1 line(s) listed ·    1 mention(s) · .novadev/knowledge/features/FEAT-0012-<slug>/feature.md
+    1 line(s) listed ·    1 mention(s) · .novadev/knowledge/features/FEAT-0014-<slug>/feature.md
+    1 line(s) listed ·    1 mention(s) · .novadev/knowledge/features/FEAT-0018-<slug>/feature.md
+    1 line(s) listed ·    1 mention(s) · .novadev/knowledge/features/FEAT-0019-<slug>/feature.md
+    1 line(s) listed ·    1 mention(s) · .novadev/knowledge/features/FEAT-0020-<slug>/feature.md
+    1 line(s) listed ·    1 mention(s) · .novadev/knowledge/features/FEAT-0021-<slug>/feature.md
+    1 line(s) listed ·    1 mention(s) · .novadev/knowledge/features/FEAT-0022-<slug>/feature.md
+    1 line(s) listed ·    1 mention(s) · .novadev/knowledge/features/FEAT-0024-<slug>/feature.md
+    2 line(s) listed ·    2 mention(s) · .novadev/knowledge/features/FEAT-0025-<slug>/feature.md
+    1 line(s) listed ·    1 mention(s) · .novadev/knowledge/features/FEAT-0034-<slug>/feature.md
+    6 line(s) listed ·    6 mention(s) · .novadev/knowledge/memories/<page 2>.md
+    1 line(s) listed ·    1 mention(s) · .novadev/knowledge/memories/<page 3>.md
+    1 line(s) listed ·    1 mention(s) · .novadev/knowledge/memories/<page 4>.md
+    3 line(s) listed ·    3 mention(s) · .novadev/knowledge/<folder of a merged-in repository B>/about.md
+   11 line(s) listed ·  112 mention(s) · .novadev/knowledge/wiki/<page 6>.md
+    1 line(s) listed ·      mention(s) · … more lines changed than are listed here: see "rewritten" for every file
+
+The lines of the two about.md pages that map the OLD feature ids of two repositories merged into the project (rev 1, finding 4, case 1) — every one is under "read". Shown: only the ids of each line, the words left out:
+  .novadev/knowledge/<folder of a merged-in repository A>/about.md:4:  FEAT-0047…0007
+  .novadev/knowledge/<folder of a merged-in repository A>/about.md:30:  | totest FEAT-0047 FEAT-0006 | FEAT-0025 FEAT-0030 |
+  .novadev/knowledge/<folder of a merged-in repository A>/about.md:39:  | FEAT-0047 | FEAT-0025 FEAT-0025 | |
+  .novadev/knowledge/<folder of a merged-in repository A>/about.md:47:  FEAT-0047…0007
+  .novadev/knowledge/<folder of a merged-in repository A>/about.md:48:  FEAT-0047
+  .novadev/knowledge/<folder of a merged-in repository B>/about.md:4:  FEAT-0047…0011
+  .novadev/knowledge/<folder of a merged-in repository B>/about.md:30:  | FEAT-0047…0011 | FEAT-0035…0045 |
+  .novadev/knowledge/<folder of a merged-in repository B>/about.md:44:  | FEAT-0047 | FEAT-0035 FEAT-0035 | |
+
+git diff --stat of the two pages:
+ .novadev/knowledge/<folder>/about.md          | 10 +++++-----
+ .novadev/knowledge/<folder>/about.md |  6 +++---
+ 2 files changed, 8 insertions(+), 8 deletions(-)
+
+=================== s2-17-large-batch
+committed the feature run
+===== the large project: a batch that many knowledge pages name, WITHOUT --by
+batch: <a batch of 2026-09> — named by 98 authored knowledge page(s)
+real run: exit 0 (378 ms)
+{"kind":"batch","keys":["kind","from","to","moved","rewritten","unsure","next"],"rewritten":"217 files, 352 mentions","unsure":0,"recorded":null,"next":["Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md)."]}
+sync: exit 0; 'since the last commit' lines: 0; PROBLEMS heading: 0
+checker: exit 0
+ok   moved: .novadev/todos/<batch> → .novadev/todos/<batch>
+ok   batch <batch>: 0 line(s) still name the old number outside "unsure" (0 line(s) under "unsure")
+ok   0 tracked file(s) of .novadev/ are gone without a move
+info the text of 217 file(s) differs from HEAD; the lines below are every difference that is NOT old → new — read them:
+ok   0 changed file(s) the answer's "rewritten" does not name (derived files and the log aside)
+ok   0 file(s) under "rewritten" that are the same as in HEAD
+ok   0 "verified" stamp(s) lost
+ok   the log gained 0 "Update" entr(ies) for 0 recorded concept(s)
+ok   the stamps (generated, verified, stale_after) of 731 concept(s) not under "recorded" are as in HEAD (0 recorded: none)
+info the log's new lines, verbatim (0):
+info a batch or a todo answers no "read": 102 line(s) of authored knowledge pages changed — read them:
+ok   0 change(s) outside .novadev/
+info work.md of 46 feature(s) compared with HEAD (todos and commits)
+ok   `novadev sync` lists no PROBLEMS
+ok   `novadev sync` has no "since the last commit" action
+ok   `novadev sync --check` says what it said before, the number aside (exit 0)
+ok   `novadev doctor` says what it said before, the number aside (exit 1)
+ok   `novadev links` says what it said before, the number aside (exit 0)
+ok   `novadev status` says what it said before, the number aside (exit 0)
+ok   `novadev todo list --json` says what it said before, the number aside (exit 0)
+ok   `novadev features` says what it said before, the number aside (exit 0)
+ok   `novadev knowledge --stale` says what it said before, the number aside (exit 0)
+ok   `novadev knowledge --drifted` says what it said before, the number aside (exit 0)
+renumber-check: every check passed
+stale: 2   drifted: 211   (novadev says: knowledge — 2 of 622 match (stale); knowledge — 211 of 622 match (drifted))

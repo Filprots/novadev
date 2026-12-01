@@ -12,8 +12,8 @@ sources:
   - resource: repo:tests/helpers.ts
   - resource: repo:tests/docs.test.ts
   - resource: repo:tests/migrations.test.ts
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T15:27:55+01:00 }
-stale_after: 2027-03-01T15:27:55+01:00
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T16:09:59+01:00 }
+stale_after: 2027-03-01T16:09:59+01:00
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-12T08:15:41+01:00 }
   - { by: claude-code/claude-fable-5-2, at: 2026-11-24T13:07:11+01:00 }
@@ -48,14 +48,14 @@ verified:
 
 - **Human-facing commands** stop with `fail(message)` from `src/lib.ts`: `novadev: …` on
   stderr, exit 1. Unknown options are refused by name, with the usage line.
-- **Agent-facing commands** (`file-todo`, `test-result`, `todo`, `work`, `knowledge log`)
+- **Agent-facing commands** (`file-todo`, `test-result`, `todo`, `work`, `knowledge log`, `renumber`)
   take their input as a **JSON payload file, never shell arguments** (a backtick in a note
   would run a command), answer **JSON on stdout**, and report errors as `{ "error": … }`
   with exit 1. Internally they `throw new Error(…)` and one top-level `try/catch` turns
   it into that JSON. (An unknown subcommand prints the usage to stderr and exits 2 in
-  `file-todo`, `work` and `test-result`; `todo` answers it as JSON with exit 1.) An option
-  the command does not know is refused by name with the usage, as that JSON, in `work` and
-  `file-todo` (`Unknown option "--x".`) — never passed over: a mistyped option must not
+  `file-todo`, `work`, `test-result` and `renumber`; `todo` answers it as JSON with exit 1.) An option
+  the command does not know is refused by name with the usage, as that JSON, in `work`,
+  `file-todo` and `renumber` (`Unknown option "--x".`) — never passed over: a mistyped option must not
   quietly do the default.
 - **Parsing settings or command output** returns `Parsed<T>` (`{ ok: true, value } |
   { ok: false, error }`) built with `refuse(error)` — it never throws and never exits

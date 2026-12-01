@@ -18,8 +18,8 @@ sources:
   - resource: commit:dc73f7e
   - resource: commit:6655fee
   - resource: todo:2026-11-12_1/05-file-todo-new-batch
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T15:27:55+01:00 }
-stale_after: 2027-12-01T15:27:55+01:00
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T16:09:59+01:00 }
+stale_after: 2027-12-01T16:09:59+01:00
 ---
 
 # FEAT-0009 — Filing a todo from chat
@@ -62,6 +62,7 @@ copying.
 - 2026-10-25 — 0.14.0 (commit 6655fee): never files into a batch someone holds the lock of
 - 2026-11-24 — a part may carry `recipient`, and `file-todo plan` answers the project's `recipients` ([FEAT-0024](../FEAT-0024-todo-recipients/feature.md); `2026-11-24_1/01-todo-recipient`)
 - 2026-12-01 — `--new-batch` / `"batch": "new"` start a fresh batch; unknown options are refused; the 8-part limit is in the playbook and its refusal says how to file the rest (`2026-11-12_1/05-file-todo-new-batch`)
+- 2026-12-01 — the batch name and the todo number come from the whole clone (every worktree and local branch); a todo's number is one past the highest of its batch, not a count of its folders ([FEAT-0025](../FEAT-0025-unique-numbers-and-renumber/feature.md); `2026-11-29_1/01-parallel-worktrees-same-numbers`)
 
 ## Open questions
 

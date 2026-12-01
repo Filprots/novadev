@@ -1,8 +1,9 @@
 // `novadev features` — search the feature registry; `--hubs` groups it by hub (feature-hubs.ts);
 // `--new` scaffolds an entry.
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { printHubReport } from './feature-hubs.ts';
+import { freeFeatureId } from './numbers.ts';
 import { yamlFlowList, yamlString } from './okf.ts';
 import {
   FEATURE_DOC,
@@ -15,7 +16,6 @@ import {
   featureStatusMark,
   featuresDir,
   listFeatures,
-  nextFeatureId,
   novadevDir,
   pathsOverlap,
   requireProjectRoot,
@@ -184,7 +184,9 @@ function scaffold(nd: string, opts: Options): void {
   const dir = featuresDir(nd);
   mkdirSync(dir, { recursive: true });
 
-  const id = nextFeatureId(nd);
+  // One past the highest id in every worktree and local branch of the clone, not only in this checkout:
+  // parallel worktrees would each take the same number (numbers.ts).
+  const id = freeFeatureId(dirname(nd));
   const title = opts.title ?? slug.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
   const today = todayStamp();
   const folder = `${id}-${slug}`;

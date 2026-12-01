@@ -1,0 +1,30 @@
+## Scenario 4 — The clash already merged: what is certain is rewritten, the rest is listed
+
+pass — with two owners in one checkout, only what is certainly beta's was rewritten; the rest was listed, and nothing of alpha's was changed.
+
+What I ran: the clash of scenario 3 (tests/tools/make-clash.sh), then `git merge beta` on main with the clash not cured (no conflict). `sync`: exit 1, "✗ knowledge/features/FEAT-0026-beta-thing: duplicate id FEAT-0026 (also FEAT-0026-alpha-thing)" and the action "01-alpha-work and 01-beta-work share the number 01". I committed that state so my checker has a before. Then `renumber feature FEAT-0026-beta-thing --by …`, `sync`, commit, `renumber todo 2026-12-01_1/01-beta-work --by …`, `sync`.
+
+The feature run (→ FEAT-0027-beta-thing): moved beta's feature folder and its test task totest/FEAT-0026-beta-thing. Rewritten: beta's folders; beta's todo records (`**Feature:** FEAT-0027`, `**Test:** FEAT-0027-beta-thing`, "It is FEAT-0027 here.") — certain, because its plan lists that todo and its gate names the task; the link of beta's creation entry in the log; and the folder name where derived files named it. `unsure`: 5 lines, each holds a bare FEAT-0026 — alpha's creation entry and beta's creation entry in the log (the note text), alpha's record lines 4 and 7 (`**Feature:** FEAT-0026`, "The alpha thing (FEAT-0026)"), and the prose line of the FEAT-0025 test plan. No derived file is under `unsure`. I read every changed line (file 05-feature-changed-lines): none is a line that could mean either. Alpha's feature folder and alpha's record are byte for byte as before. After `sync`: exit 0, the "duplicate id" problem is gone, and each feature's work.md lists only its own todo (before, both listed both).
+
+The todo run (→ 2026-12-01_1/02-beta-work): rewritten — the full ref in beta's record, in the test plan's `todos:` and in beta's work.md. `unsure`: 1 line, beta's record line 7: "See `2026-12-01_1/01` and …". The dry runs of both named the same files, mentions and unsure lines as the real runs and left `git status` empty.
+
+Step 3: I read the six lines in their files. Five mean alpha, history or an example: left. One is beta's (the short ref in its own record): I changed it by hand to 2026-12-01_1/02. Then `sync`: exit 0, no PROBLEMS; `sync --check`: 0 lines with PROBLEMS, duplicate id or share the number; `doctor` exit 0; `todo show 2026-12-01_1/01` names 01-alpha-work and `/02` names 02-beta-work.
+
+Also seen: the bare forms are refused when they name two — `renumber feature FEAT-0026`: "FEAT-0026 is 2 features here: … Name the one to renumber by its folder."; `renumber todo 2026-12-01_1/01`: "names 2 todos: 01-alpha-work, 01-beta-work".
+
+Choice I made: the plan does not say to commit between the steps. I committed after the first sync and after the feature run, so that the checker compares each run with HEAD.
+
+**Tested by:** claude-code/claude-fable-5-2-tester
+
+
+Attached: scenario-4-scenario-4-evidence.txt
+
+partial — off-script variation: one of alpha's records WAS rewritten when beta's feature page merely names alpha's todo. The scenario as written passed (first result); this is a further run.
+
+V2 (copy s4b, both features with FEAT-0026 in one checkout): I added one sentence to beta's feature.md: "Not to be confused with the alpha thing of `2026-12-01_1/01-alpha-work`." and committed. `renumber feature FEAT-0026-beta-thing --dry-run` then lists .novadev/todos/2026-12-01_1/01-alpha-work/ai_completed.md (2 mentions) under `rewritten`, and alpha's two lines are no longer under `unsure` (3 lines instead of 5). The real run (`--by …`, exit 0) changed alpha's record: `**Feature:** FEAT-0026` → `**Feature:** FEAT-0027` and "The alpha thing (FEAT-0026)" → "(FEAT-0027)". After `sync` there is no PROBLEM line; alpha's work.md lists no todo any more and beta's lists both 01-alpha-work and 01-beta-work.
+
+This is the rule as feature.md states it ("the todos its feature.md names" are certainly its own), but a feature page also names todos that are not its own: a wrong `**Feature:**` line is written without a word, which is what the decision memory says must not happen.
+
+Evidence: the same file as the further result of scenario 3 (scenario-3-4-variations-evidence), part 04-v2.
+
+**Tested by:** claude-code/claude-fable-5-2-tester

@@ -1,0 +1,21 @@
+## Scenario 6 — Locks and the worktree's own records follow a renumbered batch
+
+pass — the lock, the registry entries and the merge request text follow the renumbered batch; the waypoint and the stop work on the new ref. One off-script observation about the main checkout.
+
+What I ran: a copy; `file-todo file` with two todos (2026-12-01_1/01-first-thing, 02-second-thing), committed on main; `worktree create w --todo 2026-12-01_1/01-first-thing`; in w `work start 2026-12-01_1/01-first-thing --agent claude-code/claude-fable-5-2-tester` and one waypoint. Then in w `renumber batch 2026-12-01_1` → 2026-12-01_2.
+
+What I saw:
+- The answer names one moved folder and one rewritten file (the lock, working.md).
+- The registry in the common git dir: locks/2026-12-01_1.01-first-thing.json is gone, locks/2026-12-01_2.01-first-thing.json is there with "batch": "2026-12-01_2"; worktrees/w.json has "todos": ["2026-12-01_2/01-first-thing"].
+- `status` in w: "● 2026-12-01_2/01-first-thing — WORKING: claude-code/claude-fable-5-2-tester …" and "2026-12-01_2 [in work]". `status` in the main checkout: "◦ 2026-12-01_2/01-first-thing — WORKING in another worktree: …/s6-worktrees/w (branch w)". Neither shows a lock under 2026-12-01_1.
+- `worktree mr w`: "Todo: `2026-12-01_2/01-first-thing` — The first thing (open)" and "Todos in work there: 2026-12-01_2/01-first-thing".
+- `work waypoint 2026-12-01_2/01-first-thing`: waypoint 2, and the main checkout's status shows its note at once. The old ref is refused: "No batch todos/2026-12-01_1."
+- `work stop 2026-12-01_2/01-first-thing`: "state": "released"; both checkouts then say "in work — none"; the registry holds no lock file.
+- Extra: the same with `renumber todo 2026-12-01_2/01-first-thing` while locked (→ 03-first-thing): the lock file, the worktree entry, both status outputs, the merge request text, a waypoint and the stop all use 2026-12-01_2/03-first-thing.
+
+OBSERVATION (off-script, file 04-lock-guard): in this scenario's own setup the batch is also on main, under the old name, until w is merged. After the renumbering the lock guards the new name only. In the main checkout `todo list` shows "2026-12-01_1/01-first-thing (open)", and `work start 2026-12-01_1/01-first-thing --agent claude-code/claude-opus-5-5` there is taken while w holds the same todo as 2026-12-01_2/01-first-thing; `status` then says "in work — 2 todo(s)". For comparison, a worktree that has the batch under the new name is refused: "Todo 2026-12-01_2/01-first-thing is in work in another worktree". `renumber batch` says nothing about a batch that the default branch also carries.
+
+**Tested by:** claude-code/claude-fable-5-2-tester
+
+
+Attached: scenario-6-scenario-6-evidence.txt

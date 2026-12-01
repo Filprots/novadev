@@ -1,0 +1,24 @@
+## Scenario 4 — The clash already merged: only what is certain follows, also when a page names the other owner's todo
+
+pass — with the clash already on main, only what is certainly beta's follows; alpha's folders and records stay byte for byte the same, also when beta's page names alpha's todo.
+
+What I ran (copy s4: make-clash.sh, then `git merge beta` on main without renumbering):
+- `novadev sync` on main: exit 1, "✗ knowledge/features/FEAT-0026-beta-thing: duplicate id FEAT-0026 (also FEAT-0026-alpha-thing)" and the action "02-alpha-work and 02-beta-work share the number 02 … `novadev renumber todo 2026-12-01_4/02-beta-work`".
+- `renumber feature FEAT-0026-beta-thing --by …` → FEAT-0027-beta-thing: its feature folder and its test task moved; its three records (ai_completed, ai_needstest, prompt of 02-beta-work — the todo its plan lists and whose gate names its task) carry FEAT-0027; `recorded` is the feature alone. `renumber todo 2026-12-01_4/02-beta-work --by …` → 03-beta-work. Each dry run names what its real run did (checker `compare`).
+- Step 3, `unsure`: 211 lines for the feature, 1 for the todo. I read them. 195 are in the archived results of round rev 1 (that evidence uses FEAT-0026 as its example); none is a derived file. The other 16: the log's two creation entries (alpha's, and beta's "made by hand with the id FEAT-0026"), old records and briefs that speak of FEAT-0026 as an example, this test plan's two lines, and alpha's record — line 4 "**Feature:** FEAT-0026" and line 7 "The alpha thing (FEAT-0026) …". Every one holds a bare FEAT-0026 that the text alone cannot give to one of the two. The todo's one line is beta's own record: "See `2026-12-01_4/02` and `2026-12-01_4/03-beta-work`" — the short ref could be either todo.
+- Alpha: sha256 of every file of its feature folder and its todo folder before and after — feature.md, ai_completed.md and prompt.md are the same; only its derived work.md and tests.md differ (they listed beta's todo and test task while the id was shared; `sync` wrote them with alpha's own).
+- Checker on both answers: every check passed (no old mention outside `unsure`, the 212 `unsure` lines on disk and unchanged, the stamps of 96 concepts as in HEAD, one log line, nothing outside .novadev/).
+- After `sync`: no PROBLEMS, no "duplicate id", no "share the number" — already before I touched an `unsure` line. I then corrected the one line that was beta's (`2026-12-01_4/02` → `/03`); `sync --check` exit 0; `todo show 2026-12-01_4/02` and `/03` each name one todo; `totest` lists FEAT-0027-beta-thing with 03-beta-work.
+
+Step 4 (copy s4b): the sentence "Not to be confused with the alpha thing of `2026-12-01_4/02-alpha-work`." added to beta's feature.md and committed. Dry run and real run: alpha's ai_completed.md is NOT under `rewritten`; its two lines are under `unsure`; its `**Feature:** FEAT-0026` line is untouched; sha256 of alpha's authored files the same. Rev 1 saw this very record rewritten.
+
+Beyond the step, in s4b: a second todo of beta whose record only says `**Feature:** FEAT-0026` (no gate, in no plan). It is not certain, and it was treated so: left, and listed under `unsure`. Until somebody corrects that line, alpha's work.md lists it (the record says FEAT-0026, which is alpha now) and `sync` says nothing — as designed: "read `unsure`".
+
+Notes, no defect of this scenario:
+- As in scenario 3 (finding 3), the lines of the archive that hold the whole name "FEAT-0026-beta-thing" were rewritten here too (five archived result files of rev 1, two briefs). On the default branch there is no branch point, and the plan lists that limit under "Out of scope".
+- `unsure` is long (211) only because this repository's archive names FEAT-0026 so often.
+
+**Tested by:** claude-code/claude-fable-5-2-tester
+
+
+Attached: scenario-4-s4-evidence.txt

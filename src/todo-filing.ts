@@ -7,6 +7,7 @@
 import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { BATCH_RE, batchLockFiles, listDirs, todayStamp } from './lib.ts';
+import { freeBatchName, freeTodoNumber } from './numbers.ts';
 import { batchesInWorkElsewhere } from './registry.ts';
 import { type SuggestedOwner, ownerSuggester } from './owners.ts';
 import { RECIPIENT_FORMAT, parseRecipient, resolveRecipient } from './recipients.ts';
@@ -83,7 +84,7 @@ export const NEW_BATCH = 'new';
  * carries the marker like any other, so the NEXT filing without the option lands in it.
  */
 export function planBatch(nd: string, today = todayStamp(), newBatch = false): BatchPlan {
-  if (newBatch) return { batch: nextBatchName(nd, today), reused: false, nextNumber: 1 };
+  if (newBatch) return { batch: freeBatchName(dirname(nd), today), reused: false, nextNumber: 1 };
   const todos = join(nd, 'todos');
   // Ordered by the batch NUMBER, not lexically — '_10' must come after '_9'.
   const reusable = listDirs(todos)
@@ -97,9 +98,11 @@ export function planBatch(nd: string, today = todayStamp(), newBatch = false): B
     if (elsewhere.has(batch)) break; // … in another worktree of this repository
     const folders = listDirs(dir);
     if (folders.some((folder) => isTouched(join(dir, folder)))) break;
-    return { batch, reused: true, nextNumber: folders.length + 1 };
+    // One past the highest number in the batch — here, and wherever else in the clone this batch exists: two
+    // worktrees that both file into it must not both make `02-…` (numbers.ts).
+    return { batch, reused: true, nextNumber: freeTodoNumber(dirname(nd), batch) };
   }
-  return { batch: nextBatchName(nd, today), reused: false, nextNumber: 1 };
+  return { batch: freeBatchName(dirname(nd), today), reused: false, nextNumber: 1 };
 }
 
 /** Create the folders, write the briefs, copy the attachments in; a part's priority, links and recipient go into its todo.json. */
@@ -229,26 +232,6 @@ export function normalizeSlug(raw: string): string {
     .replace(/-+$/g, '');
   if (!SLUG.test(slug)) throw new Error(`Cannot use '${raw}' as a folder name.`);
   return slug;
-}
-
-/**
- * `YYYY-MM-DD_N` with N one past the highest same-day batch — counting the ARCHIVE, exactly like
- * `novadev new` does. An archived batch still owns its number; reusing it would make the new batch
- * un-archivable later.
- */
-function nextBatchName(nd: string, today: string): string {
-  const year = today.slice(0, 4);
-  const candidates = [
-    ...listDirs(join(nd, 'todos')),
-    ...listDirs(join(nd, 'archive', year, 'todos')),
-    ...listDirs(join(nd, 'archive', year)), // pre-0.6.0: batches sat directly under the year
-  ];
-  let max = 0;
-  for (const name of candidates) {
-    const match = BATCH_RE.exec(name);
-    if (match && name.startsWith(`${today}_`)) max = Math.max(max, Number(match[4]));
-  }
-  return `${today}_${max + 1}`;
 }
 
 /**

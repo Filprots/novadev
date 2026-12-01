@@ -332,16 +332,6 @@ export function listFeatures(nd: string): Feature[] {
   return out.sort((a, b) => a.id.localeCompare(b.id));
 }
 
-/** Next free feature ID, one past the highest currently on disk. */
-export function nextFeatureId(nd: string): string {
-  let max = 0;
-  for (const f of listFeatures(nd)) {
-    const m = f.id.match(/^FEAT-(\d{4})$/);
-    if (m) max = Math.max(max, Number(m[1]));
-  }
-  return `FEAT-${String(max + 1).padStart(4, '0')}`;
-}
-
 // ---------------------------------------------------------------------------
 // totest — the testing queue: a tester agent walks it; a person only what the tester escalates
 // ---------------------------------------------------------------------------

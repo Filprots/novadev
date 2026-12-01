@@ -30,6 +30,7 @@ import { auditLinks } from './links.ts';
 import { auditMetrics } from './metrics-audit.ts';
 import { auditPlacement } from './placement.ts';
 import { auditTodoLinks } from './todo-links.ts';
+import { auditNumbers } from './numbers.ts';
 import { auditTodoRecipients } from './todo-recipient.ts';
 import { auditTodoMeta } from './todo-meta.ts';
 import { auditLead } from './lead.ts';
@@ -138,6 +139,10 @@ export function doctor(): void {
   const recipients = auditTodoRecipients(nd);
   problems.push(...recipients.problems);
   notes.push(...recipients.actions);
+  // --- numbers held twice: two todos of one batch, or a number another branch or worktree also took ---
+  const numbers = auditNumbers(root);
+  problems.push(...numbers.problems);
+  notes.push(...numbers.actions);
 
   // --- archive: year grouping + naming ---
   const archiveDir = join(nd, 'archive');

@@ -8,8 +8,8 @@ sources:
   - resource: repo:package.json
   - resource: repo:bin/novadev.ts
   - resource: repo:templates/skills/novadev-work.md
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T15:58:56+01:00 }
-stale_after: 2027-03-01T15:58:56+01:00
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T18:14:19+01:00 }
+stale_after: 2027-03-01T18:14:19+01:00
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-26T13:38:06+01:00 }
 ---
@@ -70,6 +70,7 @@ templates, never the copies.
 | A work-in-progress limit per holder, with an express lane for urgent todos | `"wipLimit"`, `"wipCountsPaused"`, `"wipExempt"` (in `work start`) |
 | Parallel branches merge without conflicts in derived files and the knowledge log | `.gitattributes` block from `deploy`, `sync --after-merge` |
 | Sub-repos: a record names a nested repository's commit as `name@hash` | `"subrepos"`, `**Repos:**` |
+| Numbers that parallel worktrees do not take twice; a number held twice is said, and renumbered with every reference | inside `features --new`, `new`, `file-todo`, `sync`/`doctor`; `renumber feature/batch/todo/clashes` |
 | Testing queue, one living task per feature, walked by a tester agent; a second round on a task branch before the merge | `totest`, `totest --round` |
 | Record test results (append-only, with who tested); the tester's asks to a person | `test-result tasks/write/review/escalate/skip` |
 | Features registry + record↔feature↔commit link graph | `features`, `links` |
@@ -81,11 +82,11 @@ templates, never the copies.
 
 ```
 bin/novadev.ts     the CLI entry: HELP text + one switch that lazy-imports a src/ module per command
-src/               ~18k lines of TypeScript in 45 modules, one per command or concern (see architecture)
+src/               ~19k lines of TypeScript in 47 modules, one per command or concern (see architecture)
 templates/skills/  the six canonical playbooks deploy copies into a project's .novadev/skills/
 templates/readmes/ the self-describing READMEs deploy writes into .novadev/ and its work folders
-tests/             bun:test suites on throw-away fixture projects (~14k lines, 44 files, 827 tests)
-README.md          the user manual (~108 KB); tests/docs.test.ts keeps it true to the code
+tests/             bun:test suites on throw-away fixture projects (~15k lines, 46 files, 870 tests)
+README.md          the user manual (~113 KB); tests/docs.test.ts keeps it true to the code
 .novadev/          this repo's own novadev tree (todos, knowledge, …) — bookkeeping, not source
 .claude/, .cursor/, AGENTS.md, CLAUDE.md   adapters written by `novadev deploy`
 ```

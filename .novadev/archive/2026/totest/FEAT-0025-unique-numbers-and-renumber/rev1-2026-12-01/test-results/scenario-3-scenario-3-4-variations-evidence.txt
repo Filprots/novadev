@@ -1,0 +1,156 @@
+Scenarios 3 and 4, off-script variations — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01). Copies: tester25/s4b (feature + batch clash, tests/tools/make-clash.sh), s4c and s4d (a todo-only clash: alpha files 2026-12-01_1/01-alpha-work with novadev and is merged into main; beta gets 2026-12-01_1/01-beta-work by hand).
+
+=================== 01-v1-merge-main-first.txt
+## V1 — beta merges main FIRST (as 'worktree sync' would), then cures the clash on the branch
+$ git merge main (in beta)
+ create mode 100644 .novadev/todos/2026-12-01_1/01-alpha-work/ai_completed.md
+ create mode 100644 .novadev/todos/2026-12-01_1/01-alpha-work/prompt.md
+ create mode 100644 .novadev/todos/2026-12-01_1/completed.md
+conflicts: []
+$ novadev sync --after-merge
+derived: regenerated 5 file(s)
+PROBLEMS (1):
+  ✗ knowledge/features/FEAT-0026-beta-thing: duplicate id FEAT-0026 (also FEAT-0026-alpha-thing)
+complete, held in todos/ for 3 more day(s) so recent work stays visible:
+  ✓ 2026-11-12_1 — done 2026-12-01, archives 2026-12-04
+NEXT ACTIONS — you (5):
+  → 2026-11-29_1/02-second-test-round-on-a-task-branch has no record yet — do the work, then record it
+  → knowledge/features/FEAT-0026-alpha-thing: feature-status "planned" but completed work links to it — advance it (loop phase 7)
+  → knowledge/features/FEAT-0026-beta-thing: feature-status "planned" but completed work links to it — advance it (loop phase 7)
+  → postponed/tests-md-wording.md: check its trigger — "the next version bump (consumer worktrees re-sync then anyway), or a quiet moment with few open consumer worktrees"
+  → todos/2026-12-01_1: 01-alpha-work and 01-beta-work share the number 01, so "2026-12-01_1/01" names 2 todos — give one a number of its own: `novadev renumber todo 2026-12-01_1/01-beta-work`
+WAITING ON A TESTER — an agent that did not build it runs `/novadev-test` (2):
+  ◎ totest/FEAT-0025-unique-numbers-and-renumber — 6 scenario(s) to test for 2026-11-29_1/01-parallel-worktrees-same-numbers
+  ◎ totest/FEAT-0026-beta-thing — 2 scenario(s) to test for 2026-12-01_1/01-beta-work
+$ novadev sync --check
+PROBLEMS (1):
+  ✗ knowledge/features/FEAT-0026-beta-thing: duplicate id FEAT-0026 (also FEAT-0026-alpha-thing)
+
+complete, held in todos/ for 3 more day(s) so recent work stays visible:
+  ✓ 2026-11-12_1 — done 2026-12-01, archives 2026-12-04
+exit=1
+status: []
+$ novadev renumber clashes --dry-run
+{
+  "dryRun": true,
+  "note": "Nothing was changed: this is what would change.",
+  "renumbered": [],
+  "nothing": "No number of this branch is taken by something else on the default branch."
+}
+
+=================== 02-v3-todo-clash-merge-main-first.txt
+## V3 — a batch/todo clash only (no feature). beta BEFORE merging main:
+$ novadev sync --check
+PROBLEMS (1):
+  ✗ todos/2026-12-01_1: there is another batch of this name on the default branch main (01-alpha-work) — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber batch 2026-12-01_1` (`novadev renumber clashes` does every one)
+
+exit=1
+$ novadev worktree gate beta
+✗ gate FAILED for beta
+  - project: `novadev sync --check` failed:
+
+## beta merges main (what 'novadev worktree sync' and the merge queue do), then:
+ create mode 100644 .novadev/todos/2026-12-01_1/01-alpha-work/prompt.md
+$ novadev sync --check
+
+complete, held in todos/ for 3 more day(s) so recent work stays visible:
+  ✓ 2026-11-12_1 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_1 — done 2026-12-01, archives 2026-12-04
+
+NEXT ACTIONS — you (2):
+  → 2026-11-29_1/02-second-test-round-on-a-task-branch has no record yet — do the work, then record it
+  → postponed/tests-md-wording.md: check its trigger — "the next version bump (consumer worktrees re-sync then anyway), or a quiet moment with few open consumer worktrees"
+
+WAITING ON A TESTER — an agent that did not build it runs `/novadev-test` (1):
+  ◎ totest/FEAT-0025-unique-numbers-and-renumber — 6 scenario(s) to test for 2026-11-29_1/01-parallel-worktrees-same-numbers
+exit=0
+$ novadev worktree gate beta
+✓ gate passed for beta
+  ran:
+    project: novadev sync --check → ok
+exit=0
+$ novadev renumber clashes --dry-run
+{
+  "dryRun": true,
+  "note": "Nothing was changed: this is what would change.",
+  "renumbered": [],
+  "nothing": "No number of this branch is taken by something else on the default branch."
+}
+todos/2026-12-01_1 in beta: 01-alpha-work 01-beta-work completed.md 
+$ novadev todo show 2026-12-01_1/01
+{
+  "error": "\"2026-12-01_1/01\" matches 2 todos: 2026-12-01_1/01-alpha-work, 2026-12-01_1/01-beta-work"
+}
+
+=================== 03-v4-worktree-merge.txt
+## V4 — the same todo-only clash, landed by the lead's commands
+$ (beta) novadev worktree gate beta
+✗ gate FAILED for beta
+  - project: `novadev sync --check` failed:
+
+$ (main) novadev worktree merge beta --yes
+✓ on the newest default branch — project: up to date with main
+  novadev sync --after-merge: committed 1 file(s) of .novadev/ as 75a4d02
+✓ the gate passed on the merged result
+✓ merged beta into project main
+  novadev sync --after-merge: nothing in .novadev/ needed regenerating — no commit
+Next: novadev worktree remove beta. Pushing is not novadev's.
+exit=0
+
+main after: todos/2026-12-01_1: 01-alpha-work 01-beta-work completed.md 
+c8171d3 Merge beta (worktree beta)
+75a4d02 novadev sync after merge — 1 file(s) in .novadev/ regenerated
+15f4366 Merge branch 'main' into beta
+
+=================== 04-v2-beta-page-names-alpha-todo.txt
+## V1 continued — in beta, with main merged in (two owners on the task branch)
+$ novadev worktree gate beta
+✗ gate FAILED for beta
+  - project: `novadev sync --check` failed:
+      WAITING ON A TESTER — an agent that did not build it runs `/novadev-test` (2):
+        ◎ totest/FEAT-0025-unique-numbers-and-renumber — 6 scenario(s) to test for 2026-11-29_1/01-parallel-worktrees-same-numbers
+        ◎ totest/FEAT-0026-beta-thing — 2 scenario(s) to test for 2026-12-01_1/01-beta-work
+      
+      sync --check: ✗ 1 problem(s)
+  ran:
+    project: novadev sync --check → FAILED (exit 1)
+
+## V2 — beta's feature page names ALPHA's todo in a sentence; then a dry run of the feature renumbering
+24:The beta thing. Not to be confused with the alpha thing of `2026-12-01_1/01-alpha-work`.
+rewritten:
+   .novadev/knowledge/features/FEAT-0026-alpha-thing/tests.md (1)
+   .novadev/knowledge/features/FEAT-0027-beta-thing/feature.md (2)
+   .novadev/knowledge/features/FEAT-0027-beta-thing/tests.md (5)
+   .novadev/knowledge/features/FEAT-0027-beta-thing/work.md (4)
+   .novadev/knowledge/features/index.md (1)
+   .novadev/knowledge/log.md (1)
+   .novadev/todos/2026-12-01_1/01-alpha-work/ai_completed.md (2)
+   .novadev/todos/2026-12-01_1/01-beta-work/ai_completed.md (2)
+   .novadev/todos/2026-12-01_1/01-beta-work/ai_needstest.md (2)
+   .novadev/todos/2026-12-01_1/01-beta-work/prompt.md (1)
+   .novadev/totest/FEAT-0027-beta-thing/test-plan.md (3)
+   .novadev/totest/FEAT-0027-beta-thing/test-results/README.md (2)
+unsure:
+   .novadev/knowledge/log.md:22 | * **Creation**: [Beta thing](features/FEAT-0027-beta-thing/feature.md) — The beta thing: made by hand with the
+   .novadev/knowledge/log.md:23 | * **Creation**: [Alpha thing](features/FEAT-0026-alpha-thing/feature.md) — The alpha thing: the first owner of
+   .novadev/totest/FEAT-0025-unique-numbers-and-renumber/test-plan.md:72 | **Expect (pass):** four different feature ids, each one past the last (FEAT-0026, 0027, 0028,
+
+alpha's record now (a dry run changes nothing):
+**Feature:** FEAT-0026
+The alpha thing (FEAT-0026), for the clash fixture.
+$ novadev renumber feature FEAT-0026-beta-thing --by claude-code/claude-fable-5-2-tester   (the real run)
+exit=0
+alpha's record after the real run:
+**Feature:** FEAT-0027
+The alpha thing (FEAT-0027), for the clash fixture.
+--- a/.novadev/todos/2026-12-01_1/01-alpha-work/ai_completed.md
++++ b/.novadev/todos/2026-12-01_1/01-alpha-work/ai_completed.md
+-**Feature:** FEAT-0026
++**Feature:** FEAT-0027
+-The alpha thing (FEAT-0026), for the clash fixture.
++The alpha thing (FEAT-0027), for the clash fixture.
+work.md of alpha now lists:
+(end)
+work.md of beta now lists:
+- `2026-12-01_1/01-alpha-work` — completed · 2026-12-01
+- `2026-12-01_1/01-beta-work` — needstest · 2026-12-01

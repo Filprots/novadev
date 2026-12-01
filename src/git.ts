@@ -346,6 +346,36 @@ export function worktreeList(root: string): Worktree[] | null {
   return list;
 }
 
+/** The local branches of the repository at `root`, by name. Null outside a repository. */
+export function localBranches(root: string): string[] | null {
+  const out = git(root, ['for-each-ref', '--format=%(refname:short)', 'refs/heads']);
+  return out === null ? null : out.split('\n').map((line) => line.trim()).filter(Boolean);
+}
+
+/**
+ * The folders under `paths` in the tree of `ref`, every level of them, as paths relative to `root` (the
+ * project root, which may sit below the repository's top). Null when git cannot tell: not a repository, or
+ * a ref it does not know. A path the ref does not have gives no line.
+ */
+export function foldersAtRef(root: string, ref: string, paths: readonly string[]): string[] | null {
+  const out = git(root, ['ls-tree', '-r', '-d', '--name-only', '-z', ref, '--', ...paths]);
+  return out === null ? null : out.split('\0').filter(Boolean);
+}
+
+/**
+ * The tracked files under `root` that hold `text`, as paths relative to it, without those under `except`.
+ * Empty when none does — and when git cannot tell (not a repository).
+ */
+export function filesMentioning(root: string, text: string, except: string): string[] {
+  const out = git(root, ['grep', '-l', '-z', '-F', '-e', text, '--', '.', `:(exclude)${except}`]);
+  return out === null ? [] : out.split('\0').filter(Boolean);
+}
+
+/** The newest commit both `a` and `b` have in their history. Null when git cannot tell, or they share none. */
+export function mergeBase(root: string, a: string, b: string): string | null {
+  return git(root, ['merge-base', a, b])?.trim() || null;
+}
+
 /**
  * What is not committed, as `git status --porcelain` prints it — two status letters, a space, the
  * path — one line per entry, untracked files included, folders of untracked files collapsed.

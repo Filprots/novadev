@@ -1,0 +1,18 @@
+## Scenario 5 — What the audit costs and says in a clone with many worktrees
+
+pass — about 0.1 s more per command with 41 worktrees and 62 branches, and on the real clone the audit names exactly the real clashes.
+
+Step 1: tests/tools/copy-project.sh … --worktrees 40 --branches 20 made the copy in 1.7 s: 41 worktrees, 62 branches.
+
+Step 2 (tests/tools/time-commands.ts, in worktree w07, three runs each after one warm-up, median): `sync --check` 407 ms with the CLI under test, 287 ms with the default branch's CLI (/home/fil/_work/novadev at ed076a5, which has no src/numbers.ts): +120 ms. `doctor` 340 vs 215: +125 ms. `file-todo plan` 164 vs 58: +105 ms. In the copy's main checkout: +106, +101, +92 ms. Again after I gave each of the 40 worktrees one more feature folder and one batch of today: +114, +106, +100 ms; `file-todo plan` on main then answered 2026-12-01_41 and `features --new` took FEAT-0071, one past the highest of all worktrees. (The default branch's `doctor` exits 1 in the copy for "skills/novadev-work.md: differs from installed novadev" — the playbooks of this branch; not about numbers.)
+
+Step 3, read-only on /home/fil/_work/irrisketch (38 worktrees), tests/tools/audit-numbers.ts: 2 problems and 2 actions, 12.9 s for all 38 worktrees, about 330 ms each. HEAD, the worktree and branch counts and the index time of the real clone are the same before and after. The 2 problems: worktree <worktree 1> — its todo <batch 3>/08-… has the number that another todo 08-… has on main; worktree <worktree 2> — its todo <batch 4>/06-… has the number that another todo 06-… has on main (in main's archive). (The todo names of that project are left out here and replaced by <todo A> … <todo H> in the evidence file.) The 2 actions, on main: todos/<batch 1> has two todos 01-…, todos/<batch 2> has two todos 05-…. These are the 2 problems and 2 notes the builder saw.
+
+I opened each folder (file 04-folders-opened): all four are real, and neither number was at the merge base of its branch. I also listed every same number in the clone with a script of my own (folder listings and `git ls-tree main`, no code of src/): it finds the same 2 clashes with main and the same 2 batches on main, no feature id held twice, no clash between two siblings — so nothing real is left unreported. The two batches of main show again in the checkout of the other worktrees (68 lines in my listing); the audit says them once, on main.
+
+In the copy (file 06-audit-copy) I made four cases: a clash with main (w01), an id two siblings hold (w02 and w03), a batch name two siblings hold (w06 and w08), and a folder renamed in w04. The audit over all 41 worktrees: 1 problem in w01; one action in each of w02, w03, w06, w08, naming the other; nothing in w04 and nothing in the other 35 worktrees.
+
+**Tested by:** claude-code/claude-fable-5-2-tester
+
+
+Attached: scenario-5-scenario-5-evidence.txt

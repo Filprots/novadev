@@ -29,8 +29,10 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { filesAtCommits, lastCommit, lastCommitBetween, renamedFrom } from './git.ts';
+import { type Rewrite, renumberedSinceCommit } from './numbers.ts';
 import {
   FEATURE_DIR_RE,
+  FEATURE_DOC,
   FEATURE_STATUS_KEY,
   FEATURE_STATUSES,
   KNOWLEDGE_DIR,
@@ -1272,6 +1274,12 @@ function unrecordedChanges(root: string, nd: string, log: LogRead | null): strin
   const committedLog = git(root, ['show', `HEAD:./${prefix}${LOG_FILE}`]);
   const entriesThen = committedLog === null ? new Map<string, number>() : entryCounts(parseLog(committedLog));
   const out: string[] = [];
+  // What `novadev renumber` changed since the last commit, read off the folders — asked once, and only when a page changed.
+  let rewrites: Rewrite[] | undefined;
+  const renumbered = (text: string): string => {
+    rewrites ??= renumberedSinceCommit(root);
+    return rewrites.reduce((now, rewrite) => now.replace(rewrite.from, rewrite.to), text);
+  };
   const fields = diff.split('\0').filter((field) => field !== '');
   for (let i = 0; i + 1 < fields.length; i += 2) {
     const code = fields[i]!;
@@ -1281,6 +1289,15 @@ function unrecordedChanges(root: string, nd: string, log: LogRead | null): strin
     if (isReserved(path) || !path.toLowerCase().endsWith('.md') || roleOf(path).derived) continue;
     const file = join(knowledgeDir(nd), path);
     if (code.startsWith('D')) {
+      // A feature that `novadev renumber` gave another id is not deleted: its folder moved, and the log's
+      // entries about it moved with it. What is still owed is the entry that says so.
+      const renumbered = existsSync(file) ? null : renumberedTo(root, nd, path, mentions);
+      if (renumbered !== null) {
+        if ((entriesNow.get(renumbered) ?? 0) <= (entriesThen.get(path) ?? 0)) {
+          out.push(`${where(renumbered)} was renumbered since the last commit (it was ${path.split('/')[1]}) — record it: \`novadev knowledge log\`, event "update", with a note that says why`);
+        }
+        continue;
+      }
       if (!existsSync(file) && mentions.get(path)?.kind?.toLowerCase() !== 'removal') {
         out.push(`${where(path)} was deleted since the last commit — ${removalAdvice(path)}`);
       }
@@ -1294,6 +1311,9 @@ function unrecordedChanges(root: string, nd: string, log: LogRead | null): strin
     const stampAfter = readFrontmatterText(after);
     if (stampBefore.state !== 'ok' || stampAfter.state !== 'ok') continue;
     const sameStamp = JSON.stringify(stampBefore.data.generated ?? null) === JSON.stringify(stampAfter.data.generated ?? null);
+    // A page whose only change is a number `novadev renumber` changed was not rewritten by anybody: it
+    // needs no entry, and must not get a stamp that says somebody re-read it.
+    if (sameStamp && authoredContent(before) !== authoredContent(after) && authoredContent(renumbered(before)) === authoredContent(renumbered(after))) continue;
     if (sameStamp && authoredContent(before) !== authoredContent(after)) {
       out.push(
         `${where(path)} changed since the last commit, but its "generated" stamp did not — record the change (\`novadev knowledge log\`, event "update"; by human:<id> when a person made it)`,
@@ -1306,6 +1326,25 @@ function unrecordedChanges(root: string, nd: string, log: LogRead | null): strin
     }
   }
   return out;
+}
+
+/**
+ * Where a feature's file went when its folder was renumbered (`novadev renumber feature`): the same slug
+ * under another id, in a folder the last commit does not have, while the log no longer speaks of the old
+ * one (its entries moved with the folder). Null for any other path, and for a feature that is simply gone.
+ */
+function renumberedTo(root: string, nd: string, path: string, mentions: ReadonlyMap<string, unknown>): string | null {
+  const [folder, name, file, ...more] = path.split('/');
+  const match = name === undefined ? null : FEATURE_DIR_RE.exec(name);
+  if (folder !== FEATURES_DIR || match === null || file !== FEATURE_DOC || more.length > 0 || mentions.has(path)) return null;
+  const slug = name!.slice(match[1]!.length);
+  const prefix = `${ROOT_DIR_NAME}/${KNOWLEDGE_DIR}/`;
+  for (const other of listDirs(join(knowledgeDir(nd), FEATURES_DIR))) {
+    if (other === name || !FEATURE_DIR_RE.test(other) || other.slice(FEATURE_DIR_RE.exec(other)![1]!.length) !== slug) continue;
+    const moved = `${FEATURES_DIR}/${other}/${FEATURE_DOC}`;
+    if (existsSync(join(knowledgeDir(nd), moved)) && git(root, ['cat-file', '-e', `HEAD:./${prefix}${moved}`]) === null) return moved;
+  }
+  return null;
 }
 
 // ---------------------------------------------------------------------------

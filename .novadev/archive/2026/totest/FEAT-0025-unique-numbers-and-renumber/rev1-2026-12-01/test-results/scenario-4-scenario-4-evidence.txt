@@ -1,0 +1,620 @@
+Scenario 4 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01). Copy: tester25/s4, clash built by tests/tools/make-clash.sh, then 'git merge beta' on main without renumbering. CLI under test: bun /home/fil/_work/novadev-wt/same-numbers/bin/novadev.ts at 2c6aefe.
+
+=================== 00-make-clash.txt
+clash: id=FEAT-0026 batch=2026-12-01_1 number=01 alpha=<scratch>/s4-worktrees/alpha beta=<scratch>/s4-worktrees/beta
+
+=================== 01-merge-and-sync.txt
+$ git merge beta (on main, the clash NOT cured)
+Auto-merging .novadev/knowledge/features/index.md
+Auto-merging .novadev/knowledge/log.md
+Merge made by the 'ort' strategy.
+ .../features/FEAT-0026-beta-thing/feature.md       | 41 +++++++++++++++
+ .../features/FEAT-0026-beta-thing/tests.md         | 25 ++++++++++
+ .../features/FEAT-0026-beta-thing/work.md          | 25 ++++++++++
+ .novadev/knowledge/log.md                          |  1 +
+ .../2026-12-01_1/01-beta-work/ai_completed.md      | 10 ++++
+conflicts: []
+
+$ novadev sync
+derived: regenerated 5 file(s)
+
+PROBLEMS (1):
+  ✗ knowledge/features/FEAT-0026-beta-thing: duplicate id FEAT-0026 (also FEAT-0026-alpha-thing)
+
+complete, held in todos/ for 3 more day(s) so recent work stays visible:
+  ✓ 2026-11-12_1 — done 2026-12-01, archives 2026-12-04
+
+NEXT ACTIONS — you (5):
+  → 2026-11-29_1/02-second-test-round-on-a-task-branch has no record yet — do the work, then record it
+  → knowledge/features/FEAT-0026-alpha-thing: feature-status "planned" but completed work links to it — advance it (loop phase 7)
+  → knowledge/features/FEAT-0026-beta-thing: feature-status "planned" but completed work links to it — advance it (loop phase 7)
+  → postponed/tests-md-wording.md: check its trigger — "the next version bump (consumer worktrees re-sync then anyway), or a quiet moment with few open consumer worktrees"
+  → todos/2026-12-01_1: 01-alpha-work and 01-beta-work share the number 01, so "2026-12-01_1/01" names 2 todos — give one a number of its own: `novadev renumber todo 2026-12-01_1/01-beta-work`
+
+WAITING ON A TESTER — an agent that did not build it runs `/novadev-test` (2):
+  ◎ totest/FEAT-0025-unique-numbers-and-renumber — 6 scenario(s) to test for 2026-11-29_1/01-parallel-worktrees-same-numbers
+  ◎ totest/FEAT-0026-beta-thing — 2 scenario(s) to test for 2026-12-01_1/01-beta-work
+sync exit=1
+
+=================== 02-before-feat-lines.txt
+# before: every line under .novadev/ that names FEAT-0026 (not followed by a digit)
+.novadev/totest/FEAT-0026-beta-thing/test-plan.md:2:id: FEAT-0026-beta-thing
+.novadev/totest/FEAT-0026-beta-thing/test-plan.md:9:feature: FEAT-0026
+.novadev/totest/FEAT-0026-beta-thing/test-plan.md:13:# Test plan — FEAT-0026-beta-thing
+.novadev/todos/2026-12-01_1/01-alpha-work/ai_completed.md:4:**Feature:** FEAT-0026
+.novadev/todos/2026-12-01_1/01-alpha-work/ai_completed.md:7:The alpha thing (FEAT-0026), for the clash fixture.
+.novadev/totest/FEAT-0025-unique-numbers-and-renumber/test-plan.md:72:**Expect (pass):** four different feature ids, each one past the last (FEAT-0026, 0027, 0028,
+.novadev/knowledge/features/FEAT-0026-alpha-thing/feature.md:3:id: FEAT-0026
+.novadev/knowledge/features/FEAT-0026-alpha-thing/feature.md:20:# FEAT-0026 — Alpha thing
+.novadev/knowledge/features/FEAT-0026-alpha-thing/tests.md:3:title: FEAT-0026 — test history
+.novadev/knowledge/features/FEAT-0026-alpha-thing/tests.md:4:description: "The human test rounds of FEAT-0026 (Alpha thing): the open one, and every completed round with its verdict."
+.novadev/knowledge/features/FEAT-0026-alpha-thing/tests.md:14:The human testing of [FEAT-0026 — Alpha thing](feature.md).
+.novadev/knowledge/features/FEAT-0026-alpha-thing/tests.md:18:- `totest/FEAT-0026-beta-thing` — rev 1, 2 scenario(s), awaiting the human
+.novadev/knowledge/features/FEAT-0026-alpha-thing/tests.md:24:_Rounds are matched to this feature by `FEAT-0026`._
+.novadev/knowledge/log.md:22:* **Creation**: [Alpha thing](features/FEAT-0026-alpha-thing/feature.md) — The alpha thing: the first owner of FEAT-0026 in the clash fixture. (claude-code/claude-fable-5-2-tester)
+.novadev/knowledge/log.md:23:* **Creation**: [Beta thing](features/FEAT-0026-beta-thing/feature.md) — The beta thing: made by hand with the id FEAT-0026, as a second clone would. (claude-code/claude-fable-5-2-tester)
+.novadev/todos/2026-12-01_1/01-beta-work/prompt.md:5:Build the beta thing (clash fixture). It is FEAT-0026 here.
+.novadev/totest/FEAT-0026-beta-thing/test-results/README.md:1:# How to record results — FEAT-0026-beta-thing
+.novadev/totest/FEAT-0026-beta-thing/test-results/README.md:34:round — plan and results — is then archived to `archive/<year>/totest/FEAT-0026-beta-thing/rev<N>-<date>/`,
+.novadev/knowledge/features/FEAT-0026-beta-thing/tests.md:3:title: FEAT-0026 — test history
+.novadev/knowledge/features/FEAT-0026-beta-thing/tests.md:4:description: "The human test rounds of FEAT-0026 (Beta thing): the open one, and every completed round with its verdict."
+.novadev/knowledge/features/FEAT-0026-beta-thing/tests.md:14:The human testing of [FEAT-0026 — Beta thing](feature.md).
+.novadev/knowledge/features/FEAT-0026-beta-thing/tests.md:18:- `totest/FEAT-0026-beta-thing` — rev 1, 2 scenario(s), awaiting the human
+.novadev/knowledge/features/FEAT-0026-beta-thing/tests.md:24:_Rounds are matched to this feature by `FEAT-0026`._
+.novadev/knowledge/features/FEAT-0026-beta-thing/work.md:3:title: FEAT-0026 — work history
+.novadev/knowledge/features/FEAT-0026-beta-thing/work.md:4:description: Every todo, record and commit that built FEAT-0026 (Beta thing).
+.novadev/knowledge/features/FEAT-0026-beta-thing/work.md:14:The work that built [FEAT-0026 — Beta thing](feature.md).
+.novadev/knowledge/features/FEAT-0026-beta-thing/work.md:25:_Linked by `**Feature:** FEAT-0026` in each todo's record._
+.novadev/todos/2026-12-01_1/01-beta-work/ai_completed.md:4:**Feature:** FEAT-0026
+.novadev/todos/2026-12-01_1/01-beta-work/ai_completed.md:7:The beta thing (FEAT-0026), for the clash fixture. See `2026-12-01_1/01` and `2026-12-01_1/01-beta-work`.
+.novadev/todos/2026-12-01_1/01-beta-work/ai_needstest.md:4:**Test:** FEAT-0026-beta-thing
+.novadev/todos/2026-12-01_1/01-beta-work/ai_needstest.md:5:**Feature:** FEAT-0026
+.novadev/knowledge/features/FEAT-0026-alpha-thing/work.md:3:title: FEAT-0026 — work history
+.novadev/knowledge/features/FEAT-0026-alpha-thing/work.md:4:description: Every todo, record and commit that built FEAT-0026 (Alpha thing).
+.novadev/knowledge/features/FEAT-0026-alpha-thing/work.md:14:The work that built [FEAT-0026 — Alpha thing](feature.md).
+.novadev/knowledge/features/FEAT-0026-alpha-thing/work.md:25:_Linked by `**Feature:** FEAT-0026` in each todo's record._
+.novadev/knowledge/features/index.md:51:* [○ FEAT-0026 — Alpha thing](FEAT-0026-alpha-thing/feature.md) - planned · What the alpha thing does, for the clash fixture.
+.novadev/knowledge/features/index.md:52:* [○ FEAT-0026 — Beta thing](FEAT-0026-beta-thing/feature.md) - planned · What the beta thing does, for the clash fixture.
+.novadev/knowledge/features/FEAT-0026-beta-thing/feature.md:3:id: FEAT-0026
+.novadev/knowledge/features/FEAT-0026-beta-thing/feature.md:20:# FEAT-0026 — Beta thing
+
+=================== 03-bare-id-refused.txt
+{
+  "error": "FEAT-0026 is 2 features here: FEAT-0026-alpha-thing, FEAT-0026-beta-thing. Name the one to renumber by its folder."
+}
+
+=================== 04-feature-real.json
+{
+  "renumbered": [
+    {
+      "kind": "feature",
+      "from": "FEAT-0026-beta-thing",
+      "to": "FEAT-0027-beta-thing",
+      "moved": [
+        {
+          "from": ".novadev/knowledge/features/FEAT-0026-beta-thing",
+          "to": ".novadev/knowledge/features/FEAT-0027-beta-thing"
+        },
+        {
+          "from": ".novadev/totest/FEAT-0026-beta-thing",
+          "to": ".novadev/totest/FEAT-0027-beta-thing"
+        }
+      ],
+      "rewritten": [
+        {
+          "path": ".novadev/knowledge/features/FEAT-0026-alpha-thing/tests.md",
+          "mentions": 1
+        },
+        {
+          "path": ".novadev/knowledge/features/FEAT-0027-beta-thing/feature.md",
+          "mentions": 2
+        },
+        {
+          "path": ".novadev/knowledge/features/FEAT-0027-beta-thing/tests.md",
+          "mentions": 5
+        },
+        {
+          "path": ".novadev/knowledge/features/FEAT-0027-beta-thing/work.md",
+          "mentions": 4
+        },
+        {
+          "path": ".novadev/knowledge/features/index.md",
+          "mentions": 1
+        },
+        {
+          "path": ".novadev/knowledge/log.md",
+          "mentions": 1
+        },
+        {
+          "path": ".novadev/todos/2026-12-01_1/01-beta-work/ai_completed.md",
+          "mentions": 2
+        },
+        {
+          "path": ".novadev/todos/2026-12-01_1/01-beta-work/ai_needstest.md",
+          "mentions": 2
+        },
+        {
+          "path": ".novadev/todos/2026-12-01_1/01-beta-work/prompt.md",
+          "mentions": 1
+        },
+        {
+          "path": ".novadev/totest/FEAT-0027-beta-thing/test-plan.md",
+          "mentions": 3
+        },
+        {
+          "path": ".novadev/totest/FEAT-0027-beta-thing/test-results/README.md",
+          "mentions": 2
+        }
+      ],
+      "unsure": [
+        {
+          "path": ".novadev/knowledge/log.md",
+          "line": 22,
+          "text": "* **Creation**: [Alpha thing](features/FEAT-0026-alpha-thing/feature.md) — The alpha thing: the first owner of FEAT-0026 in the clash fixture. (claude-code/claude-fable-5-2-tester)"
+        },
+        {
+          "path": ".novadev/knowledge/log.md",
+          "line": 23,
+          "text": "* **Creation**: [Beta thing](features/FEAT-0027-beta-thing/feature.md) — The beta thing: made by hand with the id FEAT-0026, as a second clone would. (claude-code/claude-fable-5-2-tester)"
+        },
+        {
+          "path": ".novadev/todos/2026-12-01_1/01-alpha-work/ai_completed.md",
+          "line": 4,
+          "text": "**Feature:** FEAT-0026"
+        },
+        {
+          "path": ".novadev/todos/2026-12-01_1/01-alpha-work/ai_completed.md",
+          "line": 7,
+          "text": "The alpha thing (FEAT-0026), for the clash fixture."
+        },
+        {
+          "path": ".novadev/totest/FEAT-0025-unique-numbers-and-renumber/test-plan.md",
+          "line": 72,
+          "text": "**Expect (pass):** four different feature ids, each one past the last (FEAT-0026, 0027, 0028,"
+        }
+      ],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+        "Read the lines under \"unsure\": each names FEAT-0026 where novadev could not tell which feature is meant (FEAT-0026-alpha-thing has that id too). Change the ones that mean FEAT-0027-beta-thing."
+      ],
+      "recorded": [
+        "features/FEAT-0027-beta-thing/feature.md"
+      ]
+    }
+  ]
+}
+
+=================== 04-dry-vs-real.txt
+dry run and real run name the same folders, files, mentions and unsure lines: true
+
+=================== 05-feature-changed-lines.txt
+# every changed line of the feature run, before sync (git diff -U0, the renamed folders aside):
+-- `totest/FEAT-0026-beta-thing` — rev 1, 2 scenario(s), awaiting the human
++- `totest/FEAT-0027-beta-thing` — rev 1, 2 scenario(s), awaiting the human
+-type: Feature
+-id: FEAT-0026
+-title: Beta thing
+-description: "What the beta thing does, for the clash fixture."
+-feature-status: planned
+-status: draft
+-area: work
+-created: 2026-12-01
+-tags: []
+-touches: []
+-depends-on: []
+-supersedes: []
+-superseded-by: []
+-conflicts-with: []
+-generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:25:11+01:00 }
+-stale_after: 2027-12-01T16:25:11+01:00
+-
+-# FEAT-0026 — Beta thing
+-
+-## What it does
+-
+-The beta thing.
+-
+-## How it works
+-
+-Nothing: a fixture.
+-
+-## Progress
+-
+-- 2026-12-01 — planned
+-
+-## Open questions
+-
+-None.
+-
+-
+-The work that built it and the human test rounds that checked it: [work.md](work.md) ·
+-[tests.md](tests.md) — both derived by `novadev sync`.
+-type: Test History
+-title: FEAT-0026 — test history
+-description: "The human test rounds of FEAT-0026 (Beta thing): the open one, and every completed round with its verdict."
+-generated: { by: process:novadev-sync }
+-
+-# Human test rounds
+-
+-<!-- DERIVED by `novadev sync` from the todo records and archived test rounds.
+-     Do not hand-edit inside the markers; anything outside them is preserved. -->
+-
+-<!-- novadev:tests:begin -->
+-The human testing of [FEAT-0026 — Beta thing](feature.md).
+-
+-## Open round
+-
+-- `totest/FEAT-0026-beta-thing` — rev 1, 2 scenario(s), awaiting the human
+-
+-## Completed rounds
+-
+-(no human testing has been completed for this feature yet)
+-
+-_Rounds are matched to this feature by `FEAT-0026`._
+-<!-- novadev:tests:end -->
+-type: Work History
+-title: FEAT-0026 — work history
+-description: Every todo, record and commit that built FEAT-0026 (Beta thing).
+-generated: { by: process:novadev-sync }
+-
+-# Work
+-
+-<!-- DERIVED by `novadev sync` from the todo records and archived test rounds.
+-     Do not hand-edit inside the markers; anything outside them is preserved. -->
+-
+-<!-- novadev:work:begin -->
+-The work that built [FEAT-0026 — Beta thing](feature.md).
+-
+-## Todos
+-
+-- `2026-12-01_1/01-alpha-work` — completed · 2026-12-01
+-- `2026-12-01_1/01-beta-work` — needstest · 2026-12-01
+-
+-## Commits
+-
+-(no linked commits yet)
+-
+-_Linked by `**Feature:** FEAT-0026` in each todo's record._
+-<!-- novadev:work:end -->
+-* [○ FEAT-0026 — Beta thing](FEAT-0026-beta-thing/feature.md) - planned · What the beta thing does, for the clash fixture.
++* [○ FEAT-0026 — Beta thing](FEAT-0027-beta-thing/feature.md) - planned · What the beta thing does, for the clash fixture.
+-* **Creation**: [Beta thing](features/FEAT-0026-beta-thing/feature.md) — The beta thing: made by hand with the id FEAT-0026, as a second clone would. (claude-code/claude-fable-5-2-tester)
++* **Creation**: [Beta thing](features/FEAT-0027-beta-thing/feature.md) — The beta thing: made by hand with the id FEAT-0026, as a second clone would. (claude-code/claude-fable-5-2-tester)
++* **Update**: [Beta thing](features/FEAT-0027-beta-thing/feature.md) — Renumbered: FEAT-0026-beta-thing is now FEAT-0027-beta-thing (`novadev renumber feature`). FEAT-0026 was held twice. (claude-code/claude-fable-5-2-tester)
+-**Feature:** FEAT-0026
++**Feature:** FEAT-0027
+-The beta thing (FEAT-0026), for the clash fixture. See `2026-12-01_1/01` and `2026-12-01_1/01-beta-work`.
++The beta thing (FEAT-0027), for the clash fixture. See `2026-12-01_1/01` and `2026-12-01_1/01-beta-work`.
+-**Test:** FEAT-0026-beta-thing
+-**Feature:** FEAT-0026
++**Test:** FEAT-0027-beta-thing
++**Feature:** FEAT-0027
+-Build the beta thing (clash fixture). It is FEAT-0026 here.
++Build the beta thing (clash fixture). It is FEAT-0027 here.
+-id: FEAT-0026-beta-thing
+-created: 2026-12-01
+-updated: 2026-12-01
+-status: awaiting-test
+-revision: 1
+-last-tested:
+-todos: 2026-12-01_1/01-beta-work
+-feature: FEAT-0026
+-scope: the beta thing
+-
+-# Test plan — FEAT-0026-beta-thing
+-
+-<!-- LIVING document: one per feature. When new work changes this feature, REVISE the
+-     scenarios below (rewrite what moved, delete what no longer applies) and log it under
+-     "## Revisions" — never leave a scenario describing behaviour that no longer exists. -->
+-
+-**Why this needs a tester:** <what your own tests in the todo could NOT show — the
+-real app end to end, a browser or a device, a service, timing, what is on the screen>
+-
+-**Already verified automatically:** <tests/build/typecheck that DID pass, so the
+-tester does not redo machine work>
+-
+-**Setup:** <exact preconditions — branch, build/start command, URL, account, seed data,
+-device/browser matrix>
+-
+-**Tools:** <what the tester drives it with: the project's test harness, scripts, fixtures,
+-a browser driver — and what is MISSING, which the tester builds before it runs the plan>
+-
+-## Revisions
+-
+-- 2026-12-01 (rev 1) — first plan.
+-
+-## Scenario 1 — <short name>
+-
+-**Priority:** critical
+-**Steps:**
+-1. <one concrete action per line — no "verify it works" hand-waving>
+-2. <…>
+-
+-**Expect (pass):** <the observable good outcome — what should be on screen/in the
+-response/in the output, in enough detail that "looks fine" is not a judgement call>
+-**Watch for (fail):** <the specific bad outcomes that mean broken: the wrong state,
+-the visual glitch, the slow path, the error copy>
+-
+-## Scenario 2 — <short name>
+-
+-**Priority:** normal
+-**Steps:**
+-1. <…>
+-
+-**Expect (pass):** <…>
+-**Watch for (fail):** <…>
+-
+-## Out of scope
+-
+-<what this round deliberately does NOT cover, so nobody assumes it was checked>
+-# How to record results — FEAT-0026-beta-thing
+-
+-<!-- Seeded by novadev. Leave this file; add your own files next to it. -->
+-
+-A TESTER — an agent that did not build this work — runs the scenarios in
+-`../test-plan.md` (`/novadev-test`) and records what actually happened, one
+-scenario at a time, with `novadev test-result write` — never by hand: the command appends,
+-so a second run never erases the first. Evidence goes beside it: logs, screenshots, the
+-output of the tools it built.
+-
+-Check `## Revisions` at the top of the plan first — it says what changed since the last
+-round, so you know which scenarios are new or have different expectations this time.
+-
+-A scenario the tester cannot run itself — a real device, a login only a person holds, a
+-judgement of how something feels — is escalated with `novadev test-result escalate`: the
+-smallest thing a person must do, in `needs-human.md` here. That is the only part of a
+-round that waits on a person. They answer through `/novadev-what-to-test`, or give the
+-tester what it was missing so it can run the scenario itself.
+-
+-Per scenario, a result reads:
+-
+-```markdown
+-## Scenario 1 — <name>
+-pass | fail | partial — <what actually happened>
+-**Tested by:** <actor>
+-```
+-
+-Write down what the plan did not ask about but you noticed anyway — that off-script
+-observation is usually the most valuable thing in the folder.
+-
+-When every scenario has a result (or is skipped by the owner), the tester reviews the
+-round: judges each scenario against its expected outcome, writes `ai_confirmed.md` on the
+-originating todo(s), files follow-up todos for whatever failed, and closes the plan. The
+-round — plan and results — is then archived to `archive/<year>/totest/FEAT-0026-beta-thing/rev<N>-<date>/`,
+-and the feature's `tests.md` links to it. So this folder is always just the round in
+-front of you.
+
+# git status:
+ M .novadev/knowledge/features/FEAT-0026-alpha-thing/tests.md
+ D .novadev/knowledge/features/FEAT-0026-beta-thing/feature.md
+ D .novadev/knowledge/features/FEAT-0026-beta-thing/tests.md
+ D .novadev/knowledge/features/FEAT-0026-beta-thing/work.md
+ M .novadev/knowledge/features/index.md
+ M .novadev/knowledge/log.md
+ M .novadev/todos/2026-12-01_1/01-beta-work/ai_completed.md
+ M .novadev/todos/2026-12-01_1/01-beta-work/ai_needstest.md
+ M .novadev/todos/2026-12-01_1/01-beta-work/prompt.md
+ D .novadev/totest/FEAT-0026-beta-thing/test-plan.md
+ D .novadev/totest/FEAT-0026-beta-thing/test-results/README.md
+?? .novadev/knowledge/features/FEAT-0027-beta-thing/
+?? .novadev/totest/FEAT-0027-beta-thing/
+
+=================== 06-feature-sync.txt
+derived: regenerated 4 file(s)
+
+complete, held in todos/ for 3 more day(s) so recent work stays visible:
+  ✓ 2026-11-12_1 — done 2026-12-01, archives 2026-12-04
+
+NEXT ACTIONS — you (4):
+  → 2026-11-29_1/02-second-test-round-on-a-task-branch has no record yet — do the work, then record it
+  → knowledge/features/FEAT-0026-alpha-thing: feature-status "planned" but completed work links to it — advance it (loop phase 7)
+  → postponed/tests-md-wording.md: check its trigger — "the next version bump (consumer worktrees re-sync then anyway), or a quiet moment with few open consumer worktrees"
+  → todos/2026-12-01_1: 01-alpha-work and 01-beta-work share the number 01, so "2026-12-01_1/01" names 2 todos — give one a number of its own: `novadev renumber todo 2026-12-01_1/01-beta-work`
+
+WAITING ON A TESTER — an agent that did not build it runs `/novadev-test` (2):
+  ◎ totest/FEAT-0025-unique-numbers-and-renumber — 6 scenario(s) to test for 2026-11-29_1/01-parallel-worktrees-same-numbers
+  ◎ totest/FEAT-0027-beta-thing — 2 scenario(s) to test for 2026-12-01_1/01-beta-work
+
+=================== 07-feature-check.txt
+ok   moved: .novadev/knowledge/features/FEAT-0026-beta-thing → .novadev/knowledge/features/FEAT-0027-beta-thing
+ok   moved: .novadev/totest/FEAT-0026-beta-thing → .novadev/totest/FEAT-0027-beta-thing
+info FEAT-0026 has another owner here (FEAT-0026-alpha-thing): its own folders and the lines that name its folder are left out of the next check
+ok   feature FEAT-0026-beta-thing: 0 line(s) still name the old number outside "unsure" (5 line(s) under "unsure")
+ok   0 tracked file(s) of .novadev/ are gone without a move
+info the text of 12 file(s) differs from HEAD; the lines below are every difference that is NOT old → new — read them:
+       .novadev/knowledge/features/FEAT-0026-alpha-thing/tests.md: 1 line(s) are new or differ beyond the number, 1 line(s) of HEAD are gone (26 → 26 lines)
+         - - `totest/FEAT-0026-beta-thing` — rev 1, 2 scenario(s), awaiting the human
+         + (none — nothing is waiting on a human right now)
+       .novadev/knowledge/features/FEAT-0026-alpha-thing/work.md: 0 line(s) are new or differ beyond the number, 1 line(s) of HEAD are gone (27 → 26 lines)
+         - - `2026-12-01_1/01-beta-work` — needstest · 2026-12-01
+       .novadev/knowledge/features/FEAT-0027-beta-thing/feature.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (42 → 42 lines)
+         - generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:25:11+01:00 }
+         - stale_after: 2027-12-01T16:25:11+01:00
+         + generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:25:29+01:00 }
+         + stale_after: 2027-12-01T16:25:29+01:00
+       .novadev/knowledge/features/FEAT-0027-beta-thing/work.md: 0 line(s) are new or differ beyond the number, 1 line(s) of HEAD are gone (27 → 26 lines)
+         - - `2026-12-01_1/01-alpha-work` — completed · 2026-12-01
+       .novadev/knowledge/log.md: 1 line(s) are new or differ beyond the number, 0 line(s) of HEAD are gone (146 → 147 lines)
+         + * **Update**: [Beta thing](features/FEAT-0027-beta-thing/feature.md) — Renumbered: FEAT-0026-beta-thing is now FEAT-0027-beta-thing (`novadev renumber feature`). FEAT-0026 was held twice. (claude-code/claude-fable-5-2-tester)
+ok   0 changed file(s) the answer's "rewritten" does not name (derived files and the log aside)
+ok   0 file(s) under "rewritten" that are the same as in HEAD
+ok   0 "verified" stamp(s) lost
+ok   the log gained 1 "Update" entr(ies) for 1 recorded concept(s)
+ok   0 change(s) outside .novadev/
+FAIL .novadev/knowledge/features/FEAT-0026-alpha-thing/work.md: its todos and commits changed
+       before: - `2026-12-01_1/01-alpha-work` — completed · 2026-12-01 | - `2026-12-01_1/01-beta-work` — needstest · 2026-12-01
+       after:  - `2026-12-01_1/01-alpha-work` — completed · 2026-12-01
+FAIL .novadev/knowledge/features/FEAT-0027-beta-thing/work.md: its todos and commits changed
+       before: - `2026-12-01_1/01-alpha-work` — completed · 2026-12-01 | - `2026-12-01_1/01-beta-work` — needstest · 2026-12-01
+       after:  - `2026-12-01_1/01-beta-work` — needstest · 2026-12-01
+info work.md of 27 feature(s) compared with HEAD (todos and commits)
+ok   `novadev sync` lists no PROBLEMS
+ok   `novadev sync` has no "since the last commit" action
+
+renumber-check: 2 check(s) FAILED
+
+=================== 08-before-todo-lines.txt
+# before the todo run: every line under .novadev/ that names 2026-12-01_1/01
+.novadev/totest/FEAT-0027-beta-thing/test-plan.md:8:todos: 2026-12-01_1/01-beta-work
+.novadev/todos/2026-12-01_1/01-beta-work/ai_completed.md:7:The beta thing (FEAT-0027), for the clash fixture. See `2026-12-01_1/01` and `2026-12-01_1/01-beta-work`.
+.novadev/knowledge/features/FEAT-0027-beta-thing/work.md:18:- `2026-12-01_1/01-beta-work` — needstest · 2026-12-01
+.novadev/knowledge/features/FEAT-0026-alpha-thing/work.md:18:- `2026-12-01_1/01-alpha-work` — completed · 2026-12-01
+
+=================== 09-short-ref-refused.txt
+{
+  "error": "\"2026-12-01_1/01\" names 2 todos: 01-alpha-work, 01-beta-work. Name the one to renumber by its folder."
+}
+
+=================== 10-todo-real.json
+{
+  "renumbered": [
+    {
+      "kind": "todo",
+      "from": "2026-12-01_1/01-beta-work",
+      "to": "2026-12-01_1/02-beta-work",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-01_1/01-beta-work",
+          "to": ".novadev/todos/2026-12-01_1/02-beta-work"
+        }
+      ],
+      "rewritten": [
+        {
+          "path": ".novadev/knowledge/features/FEAT-0027-beta-thing/work.md",
+          "mentions": 1
+        },
+        {
+          "path": ".novadev/todos/2026-12-01_1/02-beta-work/ai_completed.md",
+          "mentions": 1
+        },
+        {
+          "path": ".novadev/totest/FEAT-0027-beta-thing/test-plan.md",
+          "mentions": 1
+        }
+      ],
+      "unsure": [
+        {
+          "path": ".novadev/todos/2026-12-01_1/02-beta-work/ai_completed.md",
+          "line": 7,
+          "text": "The beta thing (FEAT-0027), for the clash fixture. See `2026-12-01_1/01` and `2026-12-01_1/02-beta-work`."
+        }
+      ],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+        "Read the lines under \"unsure\": each says \"2026-12-01_1/01\", which named 2 todos (01-beta-work, 01-alpha-work). Change the ones that mean 02-beta-work to \"2026-12-01_1/02\"."
+      ],
+      "recorded": []
+    }
+  ]
+}
+
+=================== 10-dry-vs-real.txt
+dry run and real run name the same folders, files, mentions and unsure lines: true
+
+=================== 11-todo-changed-lines.txt
+# every changed line of the todo run, before sync:
+-- `2026-12-01_1/01-beta-work` — needstest · 2026-12-01
++- `2026-12-01_1/02-beta-work` — needstest · 2026-12-01
+-# ai_completed — beta-work
+-
+-**Date:** 2026-12-01
+-**Feature:** FEAT-0027
+-
+-## What I did
+-The beta thing (FEAT-0027), for the clash fixture. See `2026-12-01_1/01` and `2026-12-01_1/01-beta-work`.
+-
+-## Placement
+-nothing new placed
+-# ai_needstest — beta-work
+-
+-**Date:** 2026-12-01
+-**Test:** FEAT-0027-beta-thing
+-**Feature:** FEAT-0027
+-**Built by:** claude-code/claude-fable-5-2-tester
+-
+-## Why a tester is needed
+-A fixture.
+-# prompt — beta-work
+-
+-## The work on the beta thing
+-
+-Build the beta thing (clash fixture). It is FEAT-0027 here.
+-todos: 2026-12-01_1/01-beta-work
++todos: 2026-12-01_1/02-beta-work
+ M .novadev/knowledge/features/FEAT-0027-beta-thing/work.md
+ D .novadev/todos/2026-12-01_1/01-beta-work/ai_completed.md
+ D .novadev/todos/2026-12-01_1/01-beta-work/ai_needstest.md
+ D .novadev/todos/2026-12-01_1/01-beta-work/prompt.md
+ M .novadev/totest/FEAT-0027-beta-thing/test-plan.md
+?? .novadev/todos/2026-12-01_1/02-beta-work/
+
+=================== 12-todo-sync.txt
+
+complete, held in todos/ for 3 more day(s) so recent work stays visible:
+  ✓ 2026-11-12_1 — done 2026-12-01, archives 2026-12-04
+
+NEXT ACTIONS — you (3):
+  → 2026-11-29_1/02-second-test-round-on-a-task-branch has no record yet — do the work, then record it
+  → knowledge/features/FEAT-0026-alpha-thing: feature-status "planned" but completed work links to it — advance it (loop phase 7)
+  → postponed/tests-md-wording.md: check its trigger — "the next version bump (consumer worktrees re-sync then anyway), or a quiet moment with few open consumer worktrees"
+
+WAITING ON A TESTER — an agent that did not build it runs `/novadev-test` (2):
+  ◎ totest/FEAT-0025-unique-numbers-and-renumber — 6 scenario(s) to test for 2026-11-29_1/01-parallel-worktrees-same-numbers
+  ◎ totest/FEAT-0027-beta-thing — 2 scenario(s) to test for 2026-12-01_1/02-beta-work
+
+=================== 13-todo-check.txt
+ok   moved: .novadev/todos/2026-12-01_1/01-beta-work → .novadev/todos/2026-12-01_1/02-beta-work
+ok   todo 2026-12-01_1/01-beta-work: 0 line(s) still name the old number outside "unsure" (1 line(s) under "unsure")
+ok   0 tracked file(s) of .novadev/ are gone without a move
+info the text of 3 file(s) differs from HEAD; the lines below are every difference that is NOT old → new — read them:
+ok   0 changed file(s) the answer's "rewritten" does not name (derived files and the log aside)
+ok   0 file(s) under "rewritten" that are the same as in HEAD
+ok   0 "verified" stamp(s) lost
+ok   the log gained 0 "Update" entr(ies) for 0 recorded concept(s)
+ok   0 change(s) outside .novadev/
+info work.md of 27 feature(s) compared with HEAD (todos and commits)
+ok   `novadev sync` lists no PROBLEMS
+ok   `novadev sync` has no "since the last commit" action
+
+renumber-check: every check passed
+
+=================== 14-unsure-read.txt
+## the six lines under "unsure" (five from the feature run, one from the todo run), as they are in the files now:
+* **Creation**: [Alpha thing](features/FEAT-0026-alpha-thing/feature.md) — The alpha thing: the first owner of FEAT-0026 in the clash fixture. (claude-code/claude-fable-5-2-tester)
+* **Creation**: [Beta thing](features/FEAT-0027-beta-thing/feature.md) — The beta thing: made by hand with the id FEAT-0026, as a second clone would. (claude-code/claude-fable-5-2-tester)
+* **Update**: [Beta thing](features/FEAT-0027-beta-thing/feature.md) — Renumbered: FEAT-0026-beta-thing is now FEAT-0027-beta-thing (`novadev renumber feature`). FEAT-0026 was held twice. (claude-code/claude-fable-5-2-tester)
+**Feature:** FEAT-0026
+The alpha thing (FEAT-0026), for the clash fixture.
+**Expect (pass):** four different feature ids, each one past the last (FEAT-0026, 0027, 0028,
+The beta thing (FEAT-0027), for the clash fixture. See `2026-12-01_1/01` and `2026-12-01_1/02-beta-work`.
+
+=================== 15-after-correction.txt
+$ novadev sync (after the one hand correction)
+
+complete, held in todos/ for 3 more day(s) so recent work stays visible:
+  ✓ 2026-11-12_1 — done 2026-12-01, archives 2026-12-04
+
+NEXT ACTIONS — you (3):
+  → 2026-11-29_1/02-second-test-round-on-a-task-branch has no record yet — do the work, then record it
+  → knowledge/features/FEAT-0026-alpha-thing: feature-status "planned" but completed work links to it — advance it (loop phase 7)
+  → postponed/tests-md-wording.md: check its trigger — "the next version bump (consumer worktrees re-sync then anyway), or a quiet moment with few open consumer worktrees"
+
+WAITING ON A TESTER — an agent that did not build it runs `/novadev-test` (2):
+  ◎ totest/FEAT-0025-unique-numbers-and-renumber — 6 scenario(s) to test for 2026-11-29_1/01-parallel-worktrees-same-numbers
+  ◎ totest/FEAT-0027-beta-thing — 2 scenario(s) to test for 2026-12-01_1/02-beta-work
+exit=0
+$ novadev sync --check
+0
+$ novadev doctor
+notes (3):
+  · totest/FEAT-0025-unique-numbers-and-renumber: rev 1, waiting on a tester (6 scenario(s)) — /novadev-test
+  · totest/FEAT-0027-beta-thing: rev 1, waiting on a tester (2 scenario(s)) — /novadev-test
+  · knowledge/features/FEAT-0026-alpha-thing: feature-status "planned" but completed work links to it — advance it
+exit=0
+--- todo show 2026-12-01_1/01 and /02:
+  "ref": "2026-12-01_1/01-alpha-work",
+  "ref": "2026-12-01_1/02-beta-work",
+--- alpha's record:
+**Feature:** FEAT-0026
+The alpha thing (FEAT-0026), for the clash fixture.
+--- features: FEAT-0026-alpha-thing FEAT-0027-beta-thing   test tasks: FEAT-0025-unique-numbers-and-renumber FEAT-0027-beta-thing README.md 

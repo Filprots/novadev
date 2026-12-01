@@ -1,0 +1,173 @@
+Scenario 5 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01). Copy: tester25/s5 with 40 worktrees and 20 parked branches (tests/tools/copy-project.sh --worktrees 40 --branches 20). Timer: tests/tools/time-commands.ts. Audit printer: tests/tools/audit-numbers.ts. The real clone /home/fil/_work/irrisketch was read only.
+REDACTED: the todo names of the real project are replaced by <todo A> … <todo H>, and its 36 worktrees without a finding are counted, not named, because this file is kept in novadev's own repository.
+
+=================== 01-copy.txt
+copy: <scratch>/s5  branch: main  worktrees: 41  branches: 62
+copy with 40 worktrees and 20 branches made in 1.70 s
+
+=================== 02-timing.txt
+default branch CLI: /home/fil/_work/novadev/bin/novadev.ts at ed076a5 (master); has src/numbers.ts: no
+in <scratch>/s5-wt/w07 — 3 run(s) each, milliseconds
+
+novadev sync --check
+  under test   399   407   527   median 407   (exit 0)
+  other        312   287   224   median 287   (exit 0)
+  the CLI under test adds 120 ms (median)
+
+novadev doctor
+  under test   376   340   323   median 340   (exit 0)
+  other        234   203   215   median 215   (exit 1)
+  the CLI under test adds 125 ms (median)
+
+novadev file-todo plan
+  under test   172   161   164   median 164   (exit 0)
+  other         58    62    56   median 58   (exit 0)
+  the CLI under test adds 105 ms (median)
+--- the same in the main checkout of the copy
+in <scratch>/s5 — 3 run(s) each, milliseconds
+
+novadev sync --check
+  under test   321   320   365   median 321   (exit 0)
+  other        215   229   207   median 215   (exit 0)
+  the CLI under test adds 106 ms (median)
+
+novadev doctor
+  under test   295   297   291   median 295   (exit 0)
+  other        192   194   226   median 194   (exit 1)
+  the CLI under test adds 101 ms (median)
+
+novadev file-todo plan
+  under test   147   153   150   median 150   (exit 0)
+  other         52    59    57   median 57   (exit 0)
+  the CLI under test adds 92 ms (median)
+--- why the default branch's doctor exits 1 in the copy (not about numbers):
+  ✗ skills/novadev-work.md: differs from installed novadev — run `novadev deploy`
+--- what the CLI under test says about numbers in w07 (sync --check, doctor):
+0
+0
+
+--- extra: each of the 40 worktrees now holds one more feature folder (FEAT-0031 … FEAT-0070) and one batch of today (2026-12-01_1 … _40), uncommitted
+main: file-todo plan → {"batch":"2026-12-01_41","reused":false,"nextNumber":1}
+main: features --new x → created .novadev/knowledge/features/FEAT-0071-after-forty/feature.md
+in <scratch>/s5-wt/w07 — 3 run(s) each, milliseconds
+
+novadev sync --check
+  under test   327   322   326   median 326   (exit 0)
+  other        212   211   221   median 212   (exit 0)
+  the CLI under test adds 114 ms (median)
+
+novadev doctor
+  under test   318   312   307   median 312   (exit 0)
+  other        206   191   210   median 206   (exit 1)
+  the CLI under test adds 106 ms (median)
+
+novadev file-todo plan
+  under test   192   160   160   median 160   (exit 0)
+  other         60    59    65   median 60   (exit 0)
+  the CLI under test adds 100 ms (median)
+
+=================== 03-audit-irrisketch.txt   (bun tests/tools/audit-numbers.ts /home/fil/_work/irrisketch)
+[main] /home/fil/_work/irrisketch — 0 problem(s), 2 action(s), 326 ms
+  action  todos/<batch 1>: 01-<todo A> and 01-<todo B> share the number 01, so "<batch 1>/01" names 2 todos — give one a number of its own: `novadev renumber todo <batch 1>/01-<todo B>`
+  action  todos/<batch 2>: 05-<todo C> and 05-<todo D> share the number 05, so "<batch 2>/05" names 2 todos — give one a number of its own: `novadev renumber todo <batch 2>/05-<todo D>`
+[<worktree 1>] /home/fil/_work/irrisketch-wt/<worktree 1> — 1 problem(s), 0 action(s), 336 ms
+  PROBLEM todos/<batch 3>/08-<todo E>: "<batch 3>/08" is 08-<todo F> on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo <batch 3>/08-<todo E>` (`novadev renumber clashes` does every one)
+[<worktree 2>] /home/fil/_work/irrisketch-wt/<worktree 2> — 1 problem(s), 0 action(s), 339 ms
+  PROBLEM todos/<batch 4>/06-<todo G>: "<batch 4>/06" is 06-<todo H> on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo <batch 4>/06-<todo G>` (`novadev renumber clashes` does every one)
+
+2 problem(s) and 2 action(s) in 38 worktree(s); 12.9 s in all
+the real clone is as before (HEAD, worktrees, branches, index mtime)
+(35 other worktrees: 0 problem(s), 0 action(s) each, 309-411 ms each)
+
+=================== 04-folders-opened.txt
+## the folders the audit names, opened (read-only)
+--- main, todos/<batch 1>:
+01-<todo A>
+01-<todo B>
+--- main, todos/<batch 2>:
+05-<todo C>
+05-<todo D>
+--- worktree <worktree 1>, todos/<batch 3> (number 08):
+08-<todo E>
+    on main's tip (git ls-tree main):
+.novadev/todos/<batch 3>/08-<todo F>
+    at the merge base of that branch and main:
+    (no 08 there)
+--- worktree <worktree 2>, todos/<batch 4> (number 06):
+06-<todo G>
+    on main's tip:
+.novadev/archive/2026/todos/<batch 4>/06-<todo H>
+    at the merge base:
+    (no 06 there)
+
+=================== 06-audit-copy.txt
+## in the copy with 40 worktrees: one clash with main (w01), one between two siblings (w02/w03), one renamed folder (w04), one batch name two siblings hold (w06/w08)
+[w01] <scratch>/s5-wt/w01 — 1 problem(s), 0 action(s), 102 ms
+  PROBLEM knowledge/features/FEAT-0031-thing-01: FEAT-0031 is FEAT-0031-on-main on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0031-thing-01` (`novadev renumber clashes` does every one)
+[w02] <scratch>/s5-wt/w02 — 0 problem(s), 1 action(s), 97 ms
+  action  knowledge/features/FEAT-0032-thing-02: FEAT-0032 is FEAT-0032-other in worktree <scratch>/s5-wt/w03 (branch w03) — one of the two must be renumbered before both are merged: `novadev renumber feature FEAT-0032-thing-02` here, or the same there
+[w03] <scratch>/s5-wt/w03 — 0 problem(s), 1 action(s), 97 ms
+  action  knowledge/features/FEAT-0032-other: FEAT-0032 is FEAT-0032-thing-02 in worktree <scratch>/s5-wt/w02 (branch w02) — one of the two must be renumbered before both are merged: `novadev renumber feature FEAT-0032-other` here, or the same there
+[w06] <scratch>/s5-wt/w06 — 0 problem(s), 1 action(s), 101 ms
+  action  todos/2026-12-01_6: there is another batch of this name in worktree <scratch>/s5-wt/w08 (branch w08) (01-other-todo) — one of the two must be renumbered before both are merged: `novadev renumber batch 2026-12-01_6` here, or the same there
+[w08] <scratch>/s5-wt/w08 — 0 problem(s), 1 action(s), 107 ms
+  action  todos/2026-12-01_6: there is another batch of this name in worktree <scratch>/s5-wt/w06 (branch w06) (01-todo-06) — one of the two must be renumbered before both are merged: `novadev renumber batch 2026-12-01_6` here, or the same there
+
+1 problem(s) and 4 action(s) in 41 worktree(s); 4.0 s in all
+
+=================== 05-brute-force.txt (an independent listing of every same number in the real clone: folder listings and git ls-tree, no code of src/; the script is at the end)
+[main] SAME NUMBER in one batch: <batch 1>/01: 01-<todo B>, 01-<todo A>
+[main] SAME NUMBER in one batch: <batch 2>/05: 05-<todo D>, 05-<todo C>
+[<worktree 1>] vs main: <batch 3>/08-<todo E> / 08-<todo F>
+[<worktree 2>] vs main: <batch 4>/06-<todo G> / 06-<todo H>
+
+72 finding(s) in 38 worktree(s) by the brute-force listing
+(left out above: 68 lines 'SAME NUMBER in one batch (both on main already)' — the two batches of main, seen again in the checkout of the other worktrees)
+
+=================== scripts/brute-clashes.ts
+// Independent cross-check of the numbers audit, read-only: plain folder listings and `git ls-tree`, no code of src/.
+import { spawnSync } from 'node:child_process';
+import { existsSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+const main = process.argv[2]!;
+const git = (cwd: string, ...args: string[]) => spawnSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28 }).stdout ?? '';
+const dirs = (p: string) => (existsSync(p) ? readdirSync(p).filter((n) => statSync(join(p, n)).isDirectory()) : []);
+type Hold = { features: string[]; batches: Map<string, string[]> };
+const fromTree = (ref: string): Hold => {
+  const features: string[] = []; const batches = new Map<string, string[]>();
+  for (const path of git(main, 'ls-tree', '-r', '-d', '--name-only', ref, '--', '.novadev/knowledge/features', '.novadev/todos', '.novadev/archive').split('\n')) {
+    let m = /^\.novadev\/knowledge\/features\/(FEAT-\d+-[^/]+)$/.exec(path); if (m) features.push(m[1]!);
+    m = /^\.novadev\/(?:todos|archive\/\d+\/todos|archive\/\d+)\/(\d{4}-\d\d-\d\d_\d+)(?:\/([^/]+))?$/.exec(path);
+    if (m) batches.set(m[1]!, [...(batches.get(m[1]!) ?? []), ...(m[2] ? [m[2]] : [])]);
+  }
+  return { features, batches };
+};
+const tip = fromTree('main');
+const worktrees = git(main, 'worktree', 'list', '--porcelain').split('\n\n').map((b) => ({ path: /^worktree (.*)$/m.exec(b)?.[1] ?? '', branch: /^branch refs\/heads\/(.*)$/m.exec(b)?.[1] ?? null })).filter((w) => w.path && existsSync(join(w.path, '.novadev')));
+const num = (f: string) => /^(\d+)-/.exec(f)?.[1] ?? null; const fid = (f: string) => /^(FEAT-\d+)-/.exec(f)![1]!;
+const here = (w: string) => ({ features: dirs(join(w, '.novadev/knowledge/features')).filter((n) => /^FEAT-\d+-/.test(n)), open: new Map(dirs(join(w, '.novadev/todos')).filter((b) => /^\d{4}-\d\d-\d\d_\d+$/.test(b)).map((b) => [b, dirs(join(w, '.novadev/todos', b))] as const)) });
+const all = worktrees.map((w) => ({ ...w, ...here(w.path) }));
+let found = 0;
+for (const w of all) {
+  const base = w.branch === 'main' ? null : fromTree(git(w.path, 'merge-base', 'HEAD', 'main').trim());
+  // inside one checkout
+  const ids = new Map<string, string[]>(); for (const f of w.features) ids.set(fid(f), [...(ids.get(fid(f)) ?? []), f]);
+  for (const [id, list] of ids) if (list.length > 1) { found++; console.log(`[${w.branch}] SAME ID in one checkout: ${id}: ${list.join(', ')}`); }
+  for (const [batch, todos] of w.open) {
+    const by = new Map<string, string[]>(); for (const t of todos) if (num(t)) by.set(num(t)!, [...(by.get(num(t)!) ?? []), t]);
+    for (const [n, list] of by) if (list.length > 1) { found++; console.log(`[${w.branch}] SAME NUMBER in one batch${existsSync(join(w.path, '.novadev/todos', batch, 'completed.md')) ? ' (finished batch)' : ''}${w.branch !== 'main' && list.every((t) => tip.batches.get(batch)?.includes(t)) ? ' (both on main already)' : ''}: ${batch}/${n}: ${list.join(', ')}`); }
+  }
+  if (w.branch === 'main') continue;
+  // against the tip of main
+  for (const f of w.features) { if (tip.features.includes(f)) continue; const other = tip.features.find((t) => fid(t) === fid(f)); if (other) { found++; console.log(`[${w.branch}] vs main: ${f} / ${other}${base!.features.some((t) => fid(t) === fid(f)) ? ' (the id was at the merge base: a rename)' : ''}`); } }
+  for (const [batch, todos] of w.open) for (const t of todos) {
+    const theirs = tip.batches.get(batch); if (!theirs || !num(t) || theirs.includes(t)) continue;
+    const other = theirs.find((x) => num(x) === num(t)); if (other) { found++; console.log(`[${w.branch}] vs main: ${batch}/${t} / ${other}${(base!.batches.get(batch) ?? []).some((x) => num(x) === num(t)) ? ' (the number was at the merge base: a rename)' : ''}`); }
+  }
+  // against every sibling worktree (what neither has from main)
+  for (const s of all) { if (s === w || s.branch === 'main') continue;
+    for (const f of w.features) { if (tip.features.includes(f) || s.features.includes(f)) continue; const other = s.features.find((t) => fid(t) === fid(f) && !tip.features.includes(t)); if (other) { found++; console.log(`[${w.branch}] vs sibling ${s.branch}: ${f} / ${other}`); } }
+    for (const [batch, todos] of w.open) for (const t of todos) { const theirs = s.open.get(batch); if (!theirs || !num(t) || theirs.includes(t) || tip.batches.get(batch)?.includes(t)) continue; const other = theirs.find((x) => num(x) === num(t) && !tip.batches.get(batch)?.includes(x)); if (other) { found++; console.log(`[${w.branch}] vs sibling ${s.branch}: ${batch}/${t} / ${other}`); } }
+  }
+}
+console.log(`\n${found} finding(s) in ${all.length} worktree(s) by the brute-force listing`);

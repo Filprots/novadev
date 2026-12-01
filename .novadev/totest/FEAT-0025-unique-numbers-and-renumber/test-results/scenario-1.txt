@@ -1,0 +1,23 @@
+## Scenario 1 — Three worktrees take three numbers; a deleted worktree folder does not hide its branch
+
+pass — every number was given out once, also after a worktree folder was deleted without `git worktree prune`. One expectation of the plan did not fit this tree (noted), and one small finding beyond the steps.
+
+What I ran, on a copy (tests/tools/copy-project.sh, 25 features, batches 2026-12-01_1 … _4 of today), with the CLI under test, committing nothing between the steps:
+- Step 2–3: `worktree create one|two|three`; in each `features --new thing-<n>` and `file-todo file`. Features: FEAT-0026, FEAT-0027, FEAT-0028. Todos: 2026-12-01_4/02-work-one, /03-work-two, /04-work-three.
+- PLAN NOTE: the plan expects "three different batch names of today in the three worktrees". As written the three filings got three todo NUMBERS in one batch, because the copy carries an open batch of today that nobody started (2026-12-01_4) and `file-todo` reuses it (`file-todo plan` said `"reused": true` each time). No number was held twice, so I judge the step passed. To see batch names I filed again in each worktree with `--new-batch`: 2026-12-01_5, _6, _7.
+- Step 4, main checkout: `features --new fourth` → FEAT-0029; `novadev new x` → 2026-12-01_8.
+- `sync --check` in the three worktrees and in main: exit 1 only for the scaffolded feature page each one holds (no area, placeholder description, no stamp, derived files missing). No line about a number held twice anywhere (full output of worktree two attached).
+- Step 5: committed in `one`, `rm -rf` its folder; `git worktree list` says "prunable". Main: `features --new after-delete` → FEAT-0030 (not FEAT-0026). Also `file-todo plan` → batch 2026-12-01_9 (not _5, which only the deleted worktree's branch holds).
+- Every command took 56–74 ms. No stack trace, no skipped id (0026 … 0035 in a row, _5 … _10 in a row).
+
+Beyond the steps:
+- (a) a worktree that is LOCKED (`git worktree lock`) and whose folder is gone — git says "locked", not "prunable": the next id was one past its branch's (FEAT-0033 after its FEAT-0032). Right.
+- (d) the todo number and the batch name of a deleted worktree's branch: a new worktree got `2026-12-01_4`, next number 6 (05 is on the deleted worktree's branch) and, with `--new-batch`, 2026-12-01_10 (_9 is there). Right.
+- (b) FINDING (small): a worktree on a DETACHED HEAD whose folder is gone. It had committed FEAT-0034-thing-five; after `rm -rf`, `features --new after-detached-delete` in main gave FEAT-0034 again. Its commit is on no branch, so neither the folder nor a branch answers for it; git still lists the worktree with its HEAD commit (`git worktree list` shows "c80428c (detached HEAD) prunable"). Rare, and the commit is lost to everyone unless somebody makes a branch from it.
+
+Evidence: the attached file, parts s1-01 … s1-07 (every command with its output and exit code).
+
+**Tested by:** claude-code/claude-fable-5-2-tester
+
+
+Attached: scenario-1-s1-evidence.txt

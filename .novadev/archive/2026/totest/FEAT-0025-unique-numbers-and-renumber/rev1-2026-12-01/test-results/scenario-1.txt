@@ -1,0 +1,18 @@
+## Scenario 1 — Three worktrees from `novadev worktree create` take three numbers
+
+pass — four feature ids, each one past the last, and four batch names; no clash line anywhere.
+
+What I ran: a copy made with tests/tools/copy-project.sh (clone --no-hardlinks, remote removed, branch main), then the CLI under test (bun …/same-numbers/bin/novadev.ts at 2c6aefe). `worktree create one|two|three`; in each worktree `features --new thing-<n>` and `file-todo file <payload>`, nothing committed; in the main checkout `features --new fourth` and `new x`.
+
+What I saw: one → FEAT-0026-thing-one and 2026-12-01_1/01-todo-of-one; two → FEAT-0027-thing-two and 2026-12-01_2/01-todo-of-two; three → FEAT-0028-thing-three and 2026-12-01_3/01-todo-of-three; main → FEAT-0029-fourth and 2026-12-01_4/01-x. The copy starts with 25 features, so no id skipped. Every command took 0.06–0.07 s, exit 0, no stack trace. `sync --check` in each of the four checkouts names no number held twice (0 lines match share the number / two owners / another batch of this name / must be renumbered / duplicate); it exits 1 only for the unfilled scaffold of the new feature (no area, placeholder description, no generated stamp, stale index) — that is `features --new` as it always was.
+
+More, off-script, same copy and a second one (s1b): a second todo in worktree one reused its batch as 2026-12-01_1/02; `file-todo --new-batch` in two took 2026-12-01_5; `new y z` in three took 2026-12-01_6; a fifth feature on main took FEAT-0030. Two worktrees that both carry an open batch from main (2026-12-01_1 with todo 01) each filed one more: 02-more and 03-more.
+
+Choice I made: the plan says to make a branch main in the clone. That alone is not enough: a clone of a worktree on branch same-numbers has origin/HEAD → same-numbers, and novadev then calls same-numbers the default branch (I saw it: projectDefaultBranch answered same-numbers). My copy tool removes the remote, and novadev then answers main.
+
+FINDING (small, off-script, file 10-deleted-worktree in the evidence): a worktree whose folder was deleted without `git worktree prune` (git lists it as prunable) hides its branch from the allocation. Branch a held the committed FEAT-0026-in-a; after rm -rf of the worktree folder, `features --new after-delete` on main made FEAT-0026-after-delete — the same id. After `git worktree prune` the same command gave FEAT-0027.
+
+**Tested by:** claude-code/claude-fable-5-2-tester
+
+
+Attached: scenario-1-scenario-1-evidence.txt
