@@ -142,7 +142,10 @@ with what the round showed (recorded with `novadev knowledge log`).
 
 **7. Close out.** `novadev work stop`, then `novadev sync` — the round archives itself;
 work its NEXT ACTIONS as `/novadev-work` phase 10 says, and commit by its rules (on the
-default branch, ask first).
+default branch, ask first). On a task branch sync leaves the closed round in `totest/` and
+says the default branch will archive it: that is right, leave it there. When the builder
+fixes what you found on the same branch, `novadev totest --round <task-id>` archives the round
+you closed and opens the next one — a new round, yours or another tester's to run.
 
 **8. Report**, in plain words: what passed, what failed and the follow-ups you filed, the
 tools you built and where they are, and — if anything — exactly what is waiting on the

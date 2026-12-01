@@ -363,6 +363,14 @@ export function fileAtHead(root: string, rel: string): string | null {
 }
 
 /**
+ * A file's content in the tree of `ref` (a branch, a commit). `rel` is relative to `root`. Null when
+ * the file is not there, `ref` is unknown, or git cannot tell.
+ */
+export function fileAtRef(root: string, ref: string, rel: string): string | null {
+  return git(root, ['show', `${ref}:./${rel.replace(/\\/g, '/')}`]);
+}
+
+/**
  * Every file under `rel` (relative to `root`) that the last commit holds and that has not changed
  * since — not in the index, not in the working tree — as absolute paths. In a repository with no
  * commit yet, nothing is unchanged: the empty set. Null when git cannot tell (no git, not a

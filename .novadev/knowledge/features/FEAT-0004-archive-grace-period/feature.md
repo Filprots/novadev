@@ -17,8 +17,8 @@ sources:
   - resource: commit:bc17f04
   - resource: commit:72e0194
   - resource: commit:0910083
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-10T15:24:08+01:00 }
-stale_after: 2027-11-10T15:24:08+01:00
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T15:58:56+01:00 }
+stale_after: 2027-12-01T15:58:56+01:00
 ---
 
 # FEAT-0004 — Archive with a grace period
@@ -33,6 +33,9 @@ stale_after: 2027-11-10T15:24:08+01:00
   `archive/<year>/todos/<batch>/`. A batch that reopens loses its marker.
 - A test task whose round is `reviewed` moves to `archive/<year>/totest/<task>/rev<N>-<date>/`
   immediately.
+- One move is made on any branch, when asked for by name: `novadev totest --round <task>`
+  archives the round a tester closed on a task branch, so the next round can open before the
+  merge ([FEAT-0006](../FEAT-0006-totest-queue/feature.md)).
 - `novadev archive <batch>…` archives named batches now; `novadev archive --done` sweeps
   everything finished. Both regenerate the derived link files the move changes.
 
@@ -40,7 +43,8 @@ stale_after: 2027-11-10T15:24:08+01:00
 
 `src/archive.ts`: `sweepDone` (rounds, then `sweepBatches`, then derived regeneration via
 `auditLinks`) is what `novadev sync` calls; `archive()` is the thin CLI. A name collision in
-the archive stops with the next free number to rename to.
+the archive stops with the next free number to rename to. `roundDestination` names a closed
+round's archive folder and `archiveRound` moves it: the sweep and `totest --round` share both.
 
 The moves happen only where `archivePlace` (`src/branch.ts`) allows them: on the project's
 default branch (`"defaultBranch"` in novadev.json, else git's answer — `defaultBranch` in
@@ -55,6 +59,7 @@ written on every branch: it is derived alike everywhere.
 - 2026-09-01 — 0.8.0 (commit 0910083): the grace period and `completed.md`
 - 2026-10-25 — 0.14.0 (commit 6655fee): a locked batch is never complete nor archived
 - 2026-11-10 — archiving on the default branch only (`2026-11-10_1/04-archive-only-on-default-branch`): a task branch lists what the default branch will archive; `"defaultBranch"` in novadev.json names it
+- 2026-12-01 — `archiveRound` / `roundDestination`: `totest --round` archives one closed round on any branch (`2026-11-29_1/02-second-test-round-on-a-task-branch`)
 
 ## Open questions
 
