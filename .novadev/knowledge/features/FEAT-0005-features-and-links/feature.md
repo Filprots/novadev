@@ -18,8 +18,8 @@ sources:
   - resource: commit:72e0194
   - resource: commit:01411ee
   - resource: commit:185be32
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-10T15:28:02+01:00 }
-stale_after: 2027-11-10T15:28:02+01:00
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T16:09:59+01:00 }
+stale_after: 2027-12-01T16:09:59+01:00
 ---
 
 # FEAT-0005 — Features registry and the link graph
@@ -54,6 +54,7 @@ folders.
 - 2026-08-30 — fix (commit 01411ee): only the latest test round's verdict counts for "shipped"
 - 2026-10-11 — 0.12.0 (commit 185be32): the registry moves into the knowledge bundle; `feature-status`, YAML lists
 - 2026-11-10 — a record's commits resolve in the repository they name (`irrippr@abc1234`, see [FEAT-0016](../FEAT-0016-sub-repos/feature.md)); work.md shows the repos (`2026-11-10_1/02-multi-repo-commits`)
+- 2026-12-01 — `features --new` takes the next id nobody in the clone holds; a feature id held twice is said before the merge and cured with `novadev renumber feature` ([FEAT-0025](../FEAT-0025-unique-numbers-and-renumber/feature.md); `2026-11-29_1/01-parallel-worktrees-same-numbers`)
 
 ## Open questions
 

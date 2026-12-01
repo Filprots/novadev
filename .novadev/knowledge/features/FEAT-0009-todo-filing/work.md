@@ -18,6 +18,7 @@ The work that built [FEAT-0009 — Filing a todo from chat](feature.md).
 - `2026-11-10_2/09-history-todo-filing` — completed · 2026-11-10 · archived
 - `2026-11-12_1/05-file-todo-new-batch` — completed · 2026-12-01
 - `2026-11-24_1/01-todo-recipient` — completed · 2026-11-24 · archived
+- `2026-11-29_1/01-parallel-worktrees-same-numbers` — needstest · 2026-12-01
 
 ## Commits
 
@@ -27,6 +28,7 @@ The work that built [FEAT-0009 — Filing a todo from chat](feature.md).
 - `6b42886` — 2026-11-12_1/05-file-todo-new-batch
 - `c107377` — 2026-11-24_1/01-todo-recipient
 - `0e88111` — 2026-11-24_1/01-todo-recipient
+- `6a6e92b` — 2026-11-29_1/01-parallel-worktrees-same-numbers
 
 _Linked by `**Feature:** FEAT-0009` in each todo's record._
 <!-- novadev:work:end -->

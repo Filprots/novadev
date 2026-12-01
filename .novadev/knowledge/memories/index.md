@@ -8,3 +8,4 @@
 # Decisions
 
 * ["The builder never tests its own round" is a playbook rule, not a code check — actors name a model, not a session](builder-is-not-tester-by-session.md) - When you are tempted to make novadev refuse a test result or an escalation because its `by` equals the builder's actor (`**Built by:**` in ai_needstest.md).
+* [A new number is found by looking at every worktree and branch of the clone — there is no counter](numbers-by-looking-not-by-a-counter.md) - When you are about to change how novadev gives out a feature id, a batch name or a todo number, or want a shared counter or a reservation file for them, or want to make a clash with a sibling worktree fail the gate.

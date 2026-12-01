@@ -12,8 +12,8 @@ sources:
   - resource: repo:src/knowledge.ts
   - resource: repo:src/links.ts
   - resource: repo:src/work.ts
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T15:27:55+01:00 }
-stale_after: 2027-03-01T15:27:55+01:00
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T16:09:59+01:00 }
+stale_after: 2027-03-01T16:09:59+01:00
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-26T13:38:06+01:00 }
 ---
@@ -58,6 +58,8 @@ walking up from the cwd to the folder that contains `.novadev/` (`requireProject
 | a todo's priority, its "do after" links, the lead | `src/todo-meta.ts`, `src/todo-links.ts`, `src/lead.ts` — none imports `todo.ts` |
 | a todo's recipient (`"recipient"` in todo.json, `"recipients"`, `todo recipient`, `todo list --for`) | `src/recipients.ts` (the names, who answers to one, the setting — imports no todo module), `src/todo-recipient.ts` (re-addressing, the refusal in `work start`, sync's list, the audit) |
 | area owners and required reviewers (`"owners"`, `owners …`) | `src/owners.ts` |
+| the numbers a project hands out (feature id, batch name, todo number): the next free one over every worktree and local branch of the clone, and who holds one twice | `src/numbers.ts` (`otherPlaces`, `freeFeatureId`/`freeBatchName`/`freeTodoNumber`, `numberClashes`, `auditNumbers`) — used by `features.ts`, `new.ts`, `todo-filing.ts`, `sync.ts`, `doctor.ts` |
+| `renumber feature\|batch\|todo\|clashes` | `src/renumber.ts` (moves the folders, rewrites every text file under `.novadev/`, carries this worktree's locks in the registry; `--by` records through `knowledge-log.ts`) |
 | the work-in-progress limit (`"wipLimit"`, `"wipCountsPaused"`, `"wipExempt"`) | `src/wip.ts` (the settings, the count per holder, who is exempt; `work.ts` refuses, and leaves an exempt holder alone) |
 | git (read-only questions) | `src/git.ts` — but see *The git boundary* |
 
@@ -67,7 +69,7 @@ and `git.ts` import nothing of novadev's.
 ## The audit pattern
 
 Checks are pure-ish functions that read files (and git) and return lists, never print:
-`auditLinks`, `auditKnowledge`, `auditMetrics`, `auditPlacement`, `auditWork`. They return
+`auditLinks`, `auditKnowledge`, `auditMetrics`, `auditPlacement`, `auditWork`, `auditNumbers`. They return
 some of `problems` (broken: sync exits 1, `--check` fails), `actions` (NEXT ACTIONS for the
 agent), `waiting` (the human's), `notes` (informational) and `fixes` — `Fix = { path,
 label, next }`, the new content of a derived file (`next: null` deletes it), applied by
@@ -125,8 +127,9 @@ what it regenerated in `.novadev/` (both in `src/merge-rules.ts`); `novadev work
 removes worktrees and branches and merges them (`src/worktree.ts`). Everything else is
 read-only and answers `null` when git cannot tell, and callers then fall back to
 the working tree. `src/git.ts` is the shared home of those questions (`lastCommitDate`,
-`headSummary`, `dirtyPaths`, `fileAtHead`, `unchangedSinceHead`, `commitPaths`, and the drift
-check's `lastCommit`, `lastCommitBetween`, `filesAtCommits`, `renamedFrom`).
+`headSummary`, `dirtyPaths`, `fileAtHead`, `unchangedSinceHead`, `commitPaths`, the drift
+check's `lastCommit`, `lastCommitBetween`, `filesAtCommits`, `renamedFrom`, and what `numbers.ts`
+and `renumber.ts` ask: `localBranches`, `foldersAtRef`, `mergeBase`, `filesMentioning`).
 `lastCommitDate` and the drift check's questions ask the repository that *holds* the path
 (possibly one nested in the project) and strip `GIT_DIR`-style variables to do so; most of
 the rest ask the project's repo.

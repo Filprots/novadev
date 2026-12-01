@@ -1,7 +1,7 @@
 ---
 type: Wiki Page
 title: Workflows
-description: "Exact commands to install (bun link), run (bun bin/novadev.ts vs the linked novadev, which is this working tree), test (bun test, ~110–170 s, 810 tests), and release a version (the bump places, migrations, migrate-repo + deploy here and in consumer projects); no CI, no hooks, no secrets."
+description: "Exact commands to install (bun link), run (bun bin/novadev.ts vs the linked novadev, which is this working tree), test (bun test, ~110–170 s, 847 tests), and release a version (the bump places, migrations, migrate-repo + deploy here and in consumer projects); no CI, no hooks, no secrets."
 tags: [workflows, install, run, test, release, version, deploy, dogfooding]
 sources:
   - resource: repo:package.json
@@ -12,8 +12,8 @@ sources:
   - resource: repo:src/sync.ts
   - resource: repo:src/deploy.ts
   - resource: repo:README.md
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T15:27:55+01:00 }
-stale_after: 2027-03-01T15:27:55+01:00
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T16:09:59+01:00 }
+stale_after: 2027-03-01T16:09:59+01:00
 ---
 
 # Workflows
@@ -41,7 +41,7 @@ No build step, no install step: there are no dependencies. Bun >= 1.4 is require
 ## Test
 
 ```sh
-bun test                     # the whole suite: 810 tests in 43 files, ~110–170 s (verified 2026-12-01, branch file-todo-new-batch: 168 s)
+bun test                     # the whole suite: 847 tests in 45 files, ~110–170 s (verified 2026-12-01, branch same-numbers: 154 s)
 bun test tests/work.test.ts  # one file
 bun test -t "novadev work stop"   # by test name
 ```
@@ -111,6 +111,9 @@ A TESTER) went live on 0.18.0 the same way, and for the same reason; it also lef
 Two more changes sit on 0.18.0 without a bump: `"wipExempt"` (commit 1928bb0, 2026-11-27) and
 `file-todo --new-batch` (todo 2026-11-12_1/05, 2026-12-01). Each has its "Since <date> (still
 0.18.0 …)" paragraph or setting row in the README; neither changes the layout or a derived file.
+So do the clone-wide numbers and `novadev renumber` (todo 2026-11-29_1/01, 2026-12-01): no layout
+change, but a task branch whose number the default branch gave to something else now fails
+`novadev sync --check` until `novadev renumber clashes` is run there.
 
 ## Editing the playbooks
 
