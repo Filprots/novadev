@@ -2,6 +2,7 @@
 //
 //   bun tests/tools/renumber-check.ts baseline <project> <folder>           BEFORE: what sync, doctor, links, status, the lists say
 //   bun tests/tools/renumber-check.ts check <project> <answer.json> [<folder>]   AFTER the real run (and `novadev sync`), BEFORE the commit
+//   bun tests/tools/renumber-check.ts compare <dry-run.json> <answer.json>        does the dry run name what the real run did?
 //
 // <project> is a throw-away copy (tests/tools/copy-project.sh) whose tree was clean and committed before the
 // renumbering: HEAD is "before", the files on disk are "after". <answer.json> is the JSON the real run answered.
@@ -18,7 +19,18 @@
 //      `verified` stamp;
 //   6. each feature's derived work.md lists the same todos and commits as before, under the new number;
 //   7. `novadev sync` has no PROBLEMS and no "since the last commit"; `sync --check`, `doctor`, `links`, `status`,
-//      `todo list` and `features` say what the baseline said, the number aside (when <folder> is given).
+//      `todo list`, `features`, `knowledge --stale` and `knowledge --drifted` say what the baseline said, the
+//      number aside (when <folder> is given);
+//   8. (round rev 2) the stamps — `generated`, `verified`, `stale_after` — of every concept that is not under
+//      `recorded` are byte for byte as in HEAD: a page that only mentions the number is not re-stamped;
+//   9. (round rev 2) every line under `unsure` is on disk as the answer says it, is the same as in HEAD (it was
+//      LEFT: older than the thing renumbered, or not attributable) and really holds the old number;
+//  10. (round rev 2) every line under `read` is on disk as the answer says it and differs from HEAD, and every
+//      changed line of an authored knowledge page (not derived, not the log, not the renumbered feature's own
+//      folder) is under `read` — up to the 40 the answer lists, then one line that says more changed. A batch
+//      or a todo answers no `read`: the knowledge lines it changed are printed, to be read.
+// `compare` reads two answers — `--dry-run` and the real run — and says where `moved`, `rewritten` (paths and
+// mentions), `unsure`, `read` and `outside` differ.
 // It writes nothing in the project but what `novadev sync` writes. Exit 1 when a check fails.
 import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -32,13 +44,47 @@ const SAID: [string, string[]][] = [
   ['status', ['status']],
   ['todo-list', ['todo', 'list', '--json']],
   ['features', ['features']],
+  ['knowledge-stale', ['knowledge', '--stale']],
+  ['knowledge-drifted', ['knowledge', '--drifted']],
 ];
-type Item = { kind: 'feature' | 'batch' | 'todo'; from: string; to: string; moved: { from: string; to: string }[]; rewritten: { path: string }[]; unsure: { path: string; line: number }[]; recorded?: string[] };
+type Line = { path: string; line: number; text: string };
+type Item = { kind: 'feature' | 'batch' | 'todo'; from: string; to: string; moved: { from: string; to: string }[]; rewritten: { path: string; mentions?: number }[]; unsure: Line[]; read?: Line[]; outside?: string[]; recorded?: string[] };
+/** How many lines an answer lists under `read` before it says "more" (READ_LISTED in src/renumber.ts). */
+const READ_LISTED = 40;
 
 const [mode, projectArg, second, third] = process.argv.slice(2);
-if ((mode !== 'baseline' && mode !== 'check') || projectArg === undefined || second === undefined) {
-  console.error('usage: renumber-check.ts baseline <project> <folder> | check <project> <answer.json> [<baseline folder>]');
+if ((mode !== 'baseline' && mode !== 'check' && mode !== 'compare') || projectArg === undefined || second === undefined) {
+  console.error('usage: renumber-check.ts baseline <project> <folder> | check <project> <answer.json> [<baseline folder>] | compare <dry-run.json> <answer.json>');
   process.exit(2);
+}
+if (mode === 'compare') {
+  // Two answers of one renumbering: the dry run first. What only a real run can say (`recorded`) is left out.
+  const read = (file: string): Item[] => JSON.parse(readFileSync(file, 'utf8')).renumbered ?? [];
+  const [dry, real] = [read(projectArg), read(second)];
+  let differs = 0;
+  const same = (what: string, a: unknown, b: unknown, show: (x: never) => string) => {
+    const [la, lb] = [(a ?? []) as never[], (b ?? []) as never[]].map((list) => list.map(show));
+    const diff = [...la!.filter((x) => !lb!.includes(x)).map((x) => `- only the dry run: ${x}`), ...lb!.filter((x) => !la!.includes(x)).map((x) => `+ only the real run: ${x}`)];
+    if (diff.length > 0) differs++;
+    console.log(`${diff.length === 0 ? 'ok  ' : 'FAIL'} ${what}: ${la!.length} in the dry run, ${lb!.length} in the real run${diff.length === 0 ? ', the same' : ''}`);
+    for (const line of diff.slice(0, 40)) console.log(`       ${line.slice(0, 260)}`);
+  };
+  if (dry.length !== real.length) {
+    differs++;
+    console.log(`FAIL the dry run answers ${dry.length} renumbering(s), the real run ${real.length}`);
+  }
+  for (let i = 0; i < Math.min(dry.length, real.length); i++) {
+    const [d, r] = [dry[i]!, real[i]!];
+    console.log(`\n${r.kind} ${r.from} → ${r.to}${d.from === r.from && d.to === r.to ? '' : `   (the dry run: ${d.from} → ${d.to})`}`);
+    if (d.from !== r.from || d.to !== r.to) differs++;
+    same('moved', d.moved, r.moved, (m: { from: string; to: string }) => `${m.from} → ${m.to}`);
+    same('rewritten (path and mentions)', d.rewritten, r.rewritten, (f: { path: string; mentions?: number }) => `${f.path} (${f.mentions})`);
+    same('unsure', d.unsure, r.unsure, (u: Line) => `${u.path}:${u.line}: ${u.text}`);
+    same('read', d.read, r.read, (u: Line) => `${u.path}:${u.line}: ${u.text}`);
+    same('outside', d.outside, r.outside, (o: string) => o);
+  }
+  console.log(differs === 0 ? '\nrenumber-check compare: the dry run names what the real run did' : `\nrenumber-check compare: ${differs} difference(s)`);
+  process.exit(differs === 0 ? 0 : 1);
 }
 const root = resolve(projectArg);
 const sh = (cmd: string, args: string[]) => spawnSync(cmd, args, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 });
@@ -126,6 +172,8 @@ const forth = (content: string, path: string) => items.reduce((out, item) => app
 /** The same, where only the whole folder name changed and a bare number was left (two owners). */
 const partly = (content: string, path: string) => items.reduce((out, item) => apply(out, before(path), rules(item).partial), content);
 const LOG = '.novadev/knowledge/log.md';
+/** The knowledge files `novadev sync` derives. */
+const DERIVED_FILE = /^\.novadev\/knowledge\/(?:.*\/)?(?:index|work|tests)\.md$/;
 const logWas = new Set([...forth(atHead(LOG) ?? '', LOG).split('\n'), ...partly(atHead(LOG) ?? '', LOG).split('\n')]);
 const logAdded = (text.get(LOG) ?? '').split('\n').filter((line) => line.trim() !== '' && !logWas.has(line));
 for (const item of items) {
@@ -135,13 +183,22 @@ for (const item of items) {
   const oldId = /^FEAT-\d+/.exec(item.from)?.[0];
   const twins = item.kind === 'feature' ? readdirSync(join(root, '.novadev/knowledge/features')).filter((name) => name.startsWith(`${oldId}-`)) : [];
   const theirs = (path: string, line: string) => twins.some((twin) => path.startsWith(`.novadev/knowledge/features/${twin}/`) || path.includes(`/totest/${twin}/`) || line.includes(twin));
+  // What `novadev renumber` leaves alone by design (src/renumber.ts: the deployed playbooks, the metrics snapshot,
+  // novadev.json), and a line of a derived index that `novadev sync` wrote back from one of those (a folder's
+  // description in novadev.json): counted, not failed.
+  let byDesign = 0;
   for (const [path, content] of text) {
+    const leftOut = /^\.novadev\/(skills|metrics)\//.test(path) || path === '.novadev/novadev.json';
+    const derivedThen = /^\.novadev\/knowledge\/(?:.*\/)?index\.md$/.test(path) ? new Set((atHead(before(path)) ?? '').split('\n')) : null;
     content.split('\n').forEach((line, index) => {
       if (path === LOG && logAdded.includes(line)) return;
       if (theirs(path, line)) return;
-      if (rules(item).old.some((re) => new RegExp(re.source).test(line)) && !unsure.has(`${path}:${index + 1}`)) left.push(`${path}:${index + 1}: ${line.trim()}`);
+      if (!rules(item).old.some((re) => new RegExp(re.source).test(line)) || unsure.has(`${path}:${index + 1}`)) return;
+      if (leftOut || derivedThen?.has(line)) byDesign++;
+      else left.push(`${path}:${index + 1}: ${line.trim()}`);
     });
   }
+  if (byDesign > 0) console.log(`info ${byDesign} line(s) name the old number in files renumber leaves alone by design (skills/, metrics/, novadev.json) or in a derived index line written from them`);
   if (twins.length > 0) console.log(`info ${oldId} has another owner here (${twins.join(', ')}): its own folders and the lines that name its folder are left out of the next check`);
   say(left.length === 0, `${item.kind} ${item.from}: ${left.length} line(s) still name the old number outside "unsure" (${item.unsure.length} line(s) under "unsure")`, left);
 }
@@ -176,13 +233,89 @@ const later = (path: string, from: number) => items.slice(from + 1).reduce((out,
 const named = new Set(items.flatMap((item, index) => item.rewritten.map((file) => later(file.path, index))));
 const unnamed = [...changed].filter((path) => !named.has(path) && !/\/(index|work|tests|completed)\.md$/.test(path) && path !== '.novadev/knowledge/log.md');
 say(unnamed.length === 0, `${unnamed.length} changed file(s) the answer's "rewritten" does not name (derived files and the log aside)`, unnamed);
-const untouched = [...named].filter((path) => !changed.has(path));
+// A derived file is written anew by `novadev sync`: it may be as in HEAD again (an index line that comes from novadev.json).
+const untouched = [...named].filter((path) => !changed.has(path) && !DERIVED_FILE.test(path));
 say(untouched.length === 0, `${untouched.length} file(s) under "rewritten" that are the same as in HEAD`, untouched);
 say(lostStamps.length === 0, `${lostStamps.length} "verified" stamp(s) lost`, lostStamps);
 const recorded = items.flatMap((item) => item.recorded ?? []);
 const updates = logAdded.filter((line) => line.startsWith('* **Update**'));
 const perConcept = recorded.map((concept) => `${concept}: ${updates.filter((line) => line.includes(`](${concept})`)).length}`);
 say(perConcept.every((line) => line.endsWith(': 1')) && logAdded.filter((line) => !line.startsWith('## ')).length === recorded.length, `the log gained ${updates.length} "Update" entr(ies) for ${recorded.length} recorded concept(s)`, perConcept.filter((line) => !line.endsWith(': 1')));
+
+// 8 — the stamps of every concept the run did not record: a page that only mentions the number keeps who wrote it and when it is due
+const KNOWLEDGE = '.novadev/knowledge/';
+const stampsOf = (content: string): string => {
+  const lines = (content.startsWith('---\n') ? content.slice(4).split('\n---')[0]! : '').split('\n');
+  const out: string[] = [];
+  lines.forEach((line, at) => {
+    if (/^(generated|stale_after):/.test(line)) out.push(line);
+    if (/^verified:/.test(line)) {
+      out.push(line);
+      for (let next = at + 1; next < lines.length && /^\s+\S/.test(lines[next]!); next++) out.push(lines[next]!);
+    }
+  });
+  return out.join('\n');
+};
+const recordedPaths = new Set(recorded.map((concept) => `${KNOWLEDGE}${concept}`));
+const restamped: string[] = [];
+let concepts = 0;
+for (const [path, content] of text) {
+  if (!path.startsWith(KNOWLEDGE) || !path.endsWith('.md') || recordedPaths.has(path)) continue;
+  const was = atHead(before(path));
+  if (was === null) continue;
+  concepts++;
+  if (stampsOf(was) !== stampsOf(content)) restamped.push(`${path}:`, ...stampsOf(was).split('\n').map((l) => `  - ${l}`), ...stampsOf(content).split('\n').map((l) => `  + ${l}`));
+}
+say(restamped.length === 0, `the stamps (generated, verified, stale_after) of ${concepts} concept(s) not under "recorded" are as in HEAD (${recorded.length} recorded: ${recorded.join(', ') || 'none'})`, restamped);
+console.log(`info the log's new lines, verbatim (${logAdded.length}):`);
+for (const line of logAdded) console.log(`       ${line.slice(0, 400)}`);
+
+// 9 — "unsure": each line is on disk as answered, was LEFT (the same as in HEAD) and holds the old number
+// 10 — "read": each line is on disk as answered and changed; every changed line of an authored knowledge page is listed
+const cut = (line: string) => line.trim().slice(0, 200);
+items.forEach((item, index) => {
+  const wrongUnsure: string[] = [];
+  for (const u of item.unsure) {
+    const path = later(u.path, index);
+    const now = text.get(path)?.split('\n')[u.line - 1];
+    const then = atHead(before(path))?.split('\n') ?? [];
+    if (now === undefined || cut(now) !== u.text) wrongUnsure.push(`${u.path}:${u.line}: on disk it is not the line answered — ${now === undefined ? '(no such line)' : cut(now)}`);
+    else if (!then.includes(now)) wrongUnsure.push(`${u.path}:${u.line}: not a line of HEAD — it was changed, not left: ${cut(now)}`);
+    else if (!rules(item).old.some((re) => new RegExp(re.source).test(now))) wrongUnsure.push(`${u.path}:${u.line}: does not hold the old number: ${cut(now)}`);
+  }
+  if (item.unsure.length > 0) say(wrongUnsure.length === 0, `${item.kind} ${item.from}: the ${item.unsure.length} line(s) under "unsure" are on disk, unchanged since HEAD, and hold the old number`, wrongUnsure);
+  const listed = (item.read ?? []).filter((r) => r.path !== '…');
+  const wrongRead: string[] = [];
+  for (const r of listed) {
+    const path = later(r.path, index);
+    const now = text.get(path)?.split('\n')[r.line - 1];
+    const then = atHead(before(path))?.split('\n')[r.line - 1];
+    if (now === undefined || cut(now) !== r.text) wrongRead.push(`${r.path}:${r.line}: on disk it is not the line answered — ${now === undefined ? '(no such line)' : cut(now)}`);
+    else if (now === then) wrongRead.push(`${r.path}:${r.line}: the same as in HEAD — it did not change: ${cut(now)}`);
+  }
+  if (item.read !== undefined) say(wrongRead.length === 0, `${item.kind} ${item.from}: the ${listed.length} line(s) under "read" are on disk and differ from HEAD${listed.length < item.read.length ? ' (and one line says more changed)' : ''}`, wrongRead);
+});
+// Every changed line of an authored knowledge page — not derived, not the log, not the folder of a renumbered feature, not a recorded concept's stamps.
+const own = items.flatMap((item) => (item.kind === 'feature' ? item.moved.map((move) => later(move.to, items.indexOf(item))) : []));
+const changedLines: string[] = [];
+for (const [path, content] of text) {
+  if (!path.startsWith(KNOWLEDGE) || !path.endsWith('.md') || DERIVED_FILE.test(path) || path === LOG || own.some((folder) => path.startsWith(`${folder}/`))) continue;
+  const then = atHead(before(path))?.split('\n');
+  if (then === undefined) continue;
+  content.split('\n').forEach((line, at) => {
+    if (line !== then[at]) changedLines.push(`${path}:${at + 1}: ${cut(line)}`);
+  });
+}
+const readLines = new Set(items.flatMap((item, index) => (item.read ?? []).filter((r) => r.path !== '…').map((r) => `${later(r.path, index)}:${r.line}: ${r.text}`)));
+const saysMore = items.some((item) => (item.read ?? []).some((r) => r.path === '…'));
+const unlisted = changedLines.filter((line) => !readLines.has(line));
+if (items.some((item) => item.kind === 'feature')) {
+  const ok = saysMore ? readLines.size === READ_LISTED : unlisted.length === 0;
+  say(ok, `${changedLines.length} changed line(s) of authored knowledge pages; "read" lists ${readLines.size}${saysMore ? ` and says more changed (the limit is ${READ_LISTED})` : ''}; ${saysMore ? 'not listed, by the limit' : 'not listed'}: ${unlisted.length}`, saysMore ? [] : unlisted);
+} else {
+  console.log(`info a batch or a todo answers no "read": ${changedLines.length} line(s) of authored knowledge pages changed — read them:`);
+  for (const line of changedLines.slice(0, 40)) console.log(`       ${line.slice(0, 260)}`);
+}
 
 // 4 — nothing outside .novadev/
 const outside = sh('git', ['status', '--porcelain']).stdout.split('\n').filter((line) => line !== '' && !line.slice(3).replace(/^"/, '').startsWith('.novadev/'));
