@@ -1,0 +1,321 @@
+Scenario 6 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01). Copy: tester25/s6 (tests/tools/copy-project.sh). CLI under test: bun /home/fil/_work/novadev-wt/same-numbers/bin/novadev.ts at 2c6aefe.
+
+=================== 01-setup.txt
+$ novadev file-todo file (two todos)
+      "ref": "2026-12-01_1/01-first-thing",
+      "ref": "2026-12-01_1/02-second-thing",
+$ novadev worktree create w --todo 2026-12-01_1/01-first-thing
+✓ worktree w → <scratch>/s6-worktrees/w
+  branch w in: project (from project main)
+  for: 2026-12-01_1/01-first-thing — take its lock there first: novadev work start 2026-12-01_1/01-first-thing
+  Work and commit only there. When done: novadev worktree gate, then novadev worktree mr.
+exit=0
+$ (w) novadev work start 2026-12-01_1/01-first-thing --agent claude-code/claude-fable-5-2-tester
+  "ref": "2026-12-01_1/01-first-thing",
+  "path": ".novadev/todos/2026-12-01_1/01-first-thing/working.md",
+  "state": "working",
+  "taken": true,
+      "state": "open"
+      "state": "open"
+$ (w) novadev work waypoint 2026-12-01_1/01-first-thing <payload>
+  "ref": "2026-12-01_1/01-first-thing",
+  "waypoint": 1,
+
+$ (w) novadev status (before)
+in work — 1 todo(s)
+  ● 2026-12-01_1/01-first-thing — WORKING: claude-code/claude-fable-5-2-tester on <host> (process 2054366, alive), last waypoint just now — at phase 3 WORK: "Scenario 6: first waypoint, before the batch is renumbered."
+
+worktrees — 2 (* = this one)
+    <scratch>/s6  main  [main checkout]
+  * <scratch>/s6-worktrees/w  w — 2026-12-01_1/01-first-thing in work (claude-code/claude-fable-5-2-tester)
+
+todos — 3 open batch(es)
+  2026-11-12_1  [ready to archive]
+    ✓ 01-worktree-gate-reads-batch-claims  (completed)
+    ✓ 02-totest-skip-scenarios-and-close-round  (completed)
+    ✓ 03-work-start-one-todo-claims  (completed)
+    ✓ 04-worktree-batch-claims-files-only  (completed)
+    ✓ 05-file-todo-new-batch  (completed)
+
+$ (main) novadev status (before)
+in work — 1 todo(s)
+  ◦ 2026-12-01_1/01-first-thing — WORKING in another worktree: <scratch>/s6-worktrees/w (branch w) — claude-code/claude-fable-5-2-tester, last waypoint just now, at phase 3 WORK: "Scenario 6: first waypoint, before the batch is renumbered."
+
+worktrees — 2 (* = this one)
+  * <scratch>/s6  main  [main checkout]
+    <scratch>/s6-worktrees/w  w — 2026-12-01_1/01-first-thing in work (claude-code/claude-fable-5-2-tester)
+
+todos — 3 open batch(es)
+  2026-11-12_1  [ready to archive]
+    ✓ 01-worktree-gate-reads-batch-claims  (completed)
+    ✓ 02-totest-skip-scenarios-and-close-round  (completed)
+    ✓ 03-work-start-one-todo-claims  (completed)
+
+registry in the common git dir:
+.git/novadev/locks/2026-12-01_1.01-first-thing.json
+.git/novadev/worktrees/w.json
+
+=================== 02-renumber.txt
+$ (w) novadev renumber batch 2026-12-01_1
+exit=0
+{
+  "renumbered": [
+    {
+      "kind": "batch",
+      "from": "2026-12-01_1",
+      "to": "2026-12-01_2",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-01_1",
+          "to": ".novadev/todos/2026-12-01_2"
+        }
+      ],
+      "rewritten": [
+        {
+          "path": ".novadev/todos/2026-12-01_2/01-first-thing/working.md",
+          "mentions": 1
+        }
+      ],
+      "unsure": [],
+      "next": [
+        "Record the change of each concept `novadev sync` lists (`novadev knowledge log`, event \"update\") — a wiki page, a memory or a feature whose text now says the new number. With `--by <actor>` this command records them itself.",
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md)."
+      ]
+    }
+  ]
+}
+
+registry in the common git dir after:
+.git/novadev/locks/2026-12-01_2.01-first-thing.json
+.git/novadev/worktrees/w.json
+--- lock entry:
+{
+  "batch": "2026-12-01_2",
+  "worktree": "<scratch>/s6-worktrees/w",
+  "branch": "w",
+  "state": "working",
+  "agent": "claude-code/claude-fable-5-2-tester",
+  "host": "<host>",
+  "pid": 2054366,
+  "session": "<session>",
+  "started": "2026-12-01T16:30:11+01:00",
+  "updated": "2026-12-01T16:30:11+01:00",
+  "todo": "01-first-thing",
+  "phase": 3,
+  "claims": [],
+  "covers": [
+    "01-first-thing"
+  ],
+  "unit": "todo",
+  "note": "Scenario 6: first waypoint, before the batch is renumbered."
+}
+
+--- worktree entry:
+{
+  "name": "w",
+  "branch": "w",
+  "path": "<scratch>/s6-worktrees/w",
+  "main": "<scratch>/s6",
+  "repos": [],
+  "claims": [],
+  "todos": [
+    "2026-12-01_2/01-first-thing"
+  ],
+  "links": [],
+  "base": {
+    ".": {
+      "branch": "main",
+      "commit": "5be7ecbf53d7687499fbdaf75576eba899204adc"
+    }
+  },
+  "created": "2026-12-01T15:30:11.122Z"
+}
+
+--- working.md:
+.novadev/todos/2026-12-01_2/01-first-thing/working.md
+---
+state: working
+agent: claude-code/claude-fable-5-2-tester
+host: <host>
+pid: 2054366
+session: <session>
+started: 2026-12-01T16:30:11+01:00
+updated: 2026-12-01T16:30:11+01:00
+todo: 01-first-thing
+phase: 3
+---
+
+
+=================== 03-after.txt
+$ (w) novadev status
+in work — 1 todo(s)
+  ● 2026-12-01_2/01-first-thing — WORKING: claude-code/claude-fable-5-2-tester on <host> (process 2054366, alive), last waypoint just now — at phase 3 WORK: "Scenario 6: first waypoint, before the batch is renumbered."
+
+worktrees — 2 (* = this one)
+    <scratch>/s6  main  [main checkout]
+  * <scratch>/s6-worktrees/w  w — 2026-12-01_2/01-first-thing in work (claude-code/claude-fable-5-2-tester)
+
+2:  ● 2026-12-01_2/01-first-thing — WORKING: claude-code/claude-fable-5-2-tester on <host> (process 2054366, alive), last waypoint just now — at phase 3 WORK: "Scenario 6: first waypoint, before the batch is renumbered."
+6:  * <scratch>/s6-worktrees/w  w — 2026-12-01_2/01-first-thing in work (claude-code/claude-fable-5-2-tester)
+18:  2026-12-01_2  [in work]
+
+$ (main) novadev status
+in work — 1 todo(s)
+  ◦ 2026-12-01_2/01-first-thing — WORKING in another worktree: <scratch>/s6-worktrees/w (branch w) — claude-code/claude-fable-5-2-tester, last waypoint just now, at phase 3 WORK: "Scenario 6: first waypoint, before the batch is renumbered."
+
+worktrees — 2 (* = this one)
+  * <scratch>/s6  main  [main checkout]
+    <scratch>/s6-worktrees/w  w — 2026-12-01_2/01-first-thing in work (claude-code/claude-fable-5-2-tester)
+
+2:  ◦ 2026-12-01_2/01-first-thing — WORKING in another worktree: <scratch>/s6-worktrees/w (branch w) — claude-code/claude-fable-5-2-tester, last waypoint just now, at phase 3 WORK: "Scenario 6: first waypoint, before the batch is renumbered."
+6:    <scratch>/s6-worktrees/w  w — 2026-12-01_2/01-first-thing in work (claude-code/claude-fable-5-2-tester)
+18:  2026-12-01_1
+
+$ (w) novadev worktree mr w
+**Merge request: w** — branch `w` (worktree `<scratch>/s6-worktrees/w`)
+Todo: `2026-12-01_2/01-first-thing` — The first thing (open)
+
+
+Claims: none
+Todos in work there: 2026-12-01_2/01-first-thing — stop (or pause) them before the merge
+Gate: run `novadev worktree gate w` and paste its result.
+Targeted checks run (command → result): …
+What the reviewer should look at first: …
+Known risks / not verified: …
+exit=0
+
+$ (w) novadev work waypoint 2026-12-01_1/01-first-thing <payload>   (the OLD ref)
+{
+  "error": "No batch todos/2026-12-01_1. Open batches: 2026-11-12_1, 2026-11-29_1, 2026-12-01_2."
+}
+$ (w) novadev work waypoint 2026-12-01_2/01-first-thing <payload>   (the NEW ref)
+{
+  "batch": "2026-12-01_2",
+  "ref": "2026-12-01_2/01-first-thing",
+  "path": ".novadev/todos/2026-12-01_2/01-first-thing/working.md",
+  "state": "working",
+  "waypoint": 2,
+  "todo": "01-first-thing",
+  "phase": 3,
+  "updated": "2026-12-01T16:30:31+01:00"
+}
+exit=0
+$ (main) novadev status — first lines
+in work — 1 todo(s)
+  ◦ 2026-12-01_2/01-first-thing — WORKING in another worktree: <scratch>/s6-worktrees/w (branch w) — claude-code/claude-fable-5-2-tester, last waypoint just now, at phase 3 WORK: "Scenario 6: second waypoint, on the new ref."
+
+
+$ (w) novadev work stop 2026-12-01_2/01-first-thing
+{
+  "batch": "2026-12-01_2",
+  "ref": "2026-12-01_2/01-first-thing",
+  "state": "released",
+  "path": ".novadev/todos/2026-12-01_2/01-first-thing/working.md",
+  "covers": [
+    "01-first-thing"
+  ],
+  "wasPaused": false,
+  "waypoints": 2,
+  "unfinished": [
+    "01-first-thing"
+  ],
+  "note": "these todos are not recorded as finished — a pause keeps the resume point; a stop does not",
+  "todos": [
+    {
+      "todo": "01-first-thing",
+      "state": "open"
+    },
+    {
+      "todo": "02-second-thing",
+      "state": "open"
+    }
+  ]
+}
+exit=0
+
+$ (w) novadev status — first lines
+in work — none (nothing is locked; `/novadev-work` takes the lock of the todo it starts on)
+
+worktrees — 2 (* = this one)
+    <scratch>/s6  main  [main checkout]
+  * <scratch>/s6-worktrees/w  w
+
+$ (main) novadev status — first lines
+in work — none (nothing is locked; `/novadev-work` takes the lock of the todo it starts on)
+
+worktrees — 2 (* = this one)
+  * <scratch>/s6  main  [main checkout]
+    <scratch>/s6-worktrees/w  w
+
+registry after the stop:
+.git/novadev/worktrees/w.json
+
+=================== 04-lock-guard.txt
+## off-script: the batch is also on main (it was committed there before the worktree was made). Does the lock still guard the todo there?
+$ (w) novadev work start 2026-12-01_2/01-first-thing --agent claude-code/claude-fable-5-2-tester
+  "ref": "2026-12-01_2/01-first-thing",
+  "state": "working",
+  "taken": true,
+main's todos/: 2026-11-12_1 2026-11-29_1 2026-12-01_1 README.md 
+$ (main) novadev todo list   (the two todos of the batch)
+2026-12-01_1/01-first-thing  (open)  The first thing
+2026-12-01_1/02-second-thing  (open)  The second thing
+$ (main) novadev work start 2026-12-01_1/01-first-thing --agent claude-code/claude-opus-5-5   (the SAME todo, under the name main still has)
+  "ref": "2026-12-01_1/01-first-thing",
+  "state": "working",
+  "taken": true,
+      "state": "open"
+$ (main) novadev status — in work
+in work — 2 todo(s)
+  ● 2026-12-01_1/01-first-thing — WORKING: claude-code/claude-opus-5-5 on <host> (process 2054366, alive), last waypoint just now
+  ◦ 2026-12-01_2/01-first-thing — WORKING in another worktree: <scratch>/s6-worktrees/w (branch w) — claude-code/claude-fable-5-2-tester, last waypoint just now
+
+registry:
+.git/novadev/locks/2026-12-01_1.01-first-thing.json
+.git/novadev/locks/2026-12-01_2.01-first-thing.json
+.git/novadev/worktrees/w.json
+$ (main) novadev work stop 2026-12-01_1/01-first-thing
+  "state": "released",
+      "state": "open"
+      "state": "open"
+  "state": "released",
+      "state": "open"
+      "state": "open"
+
+## for comparison: a checkout that has the batch under the SAME (new) name is refused
+  "taken": true,
+$ (x, a worktree on a branch made from w) novadev work start 2026-12-01_2/01-first-thing --agent claude-code/claude-opus-5-5
+{
+  "error": "Todo 2026-12-01_2/01-first-thing is in work in another worktree: <scratch>/s6-worktrees/w (branch w) — claude-code/claude-fable-5-2-tester on <host>, last waypoint just now. If that session is gone, pass --take."
+}
+  "state": "released",
+
+=================== 05-todo-lock.txt
+## extra: the lock follows a renumbered TODO too
+  "taken": true,
+$ (w) novadev renumber todo 2026-12-01_2/01-first-thing
+      "from": "2026-12-01_2/01-first-thing",
+      "to": "2026-12-01_2/03-first-thing",
+          "from": ".novadev/todos/2026-12-01_2/01-first-thing",
+          "to": ".novadev/todos/2026-12-01_2/03-first-thing"
+          "path": ".novadev/todos/2026-12-01_2/03-first-thing/working.md",
+registry:
+.git/novadev/locks/2026-12-01_2.03-first-thing.json
+.git/novadev/worktrees/w.json
+  "batch": "2026-12-01_2",  "worktree": "<scratch>/s6-worktrees/w",--  "todo": "03-first-thing",  "phase": null,--  "covers": [    "03-first-thing"--  "unit": "todo"}
+  "todos": [    "2026-12-01_2/03-first-thing"  ],
+$ (w) novadev status
+  ● 2026-12-01_2/03-first-thing — WORKING: claude-code/claude-fable-5-2-tester on <host> (process 2054366, alive), last waypoint just now
+  * <scratch>/s6-worktrees/w  w — 2026-12-01_2/03-first-thing in work (claude-code/claude-fable-5-2-tester)
+$ (main) novadev status
+  ◦ 2026-12-01_2/03-first-thing — WORKING in another worktree: <scratch>/s6-worktrees/w (branch w) — claude-code/claude-fable-5-2-tester, last waypoint just now
+$ (w) novadev worktree mr w
+Todo: `2026-12-01_2/03-first-thing` — The first thing (open)
+
+$ (w) novadev work waypoint 2026-12-01_2/03-first-thing
+  "ref": "2026-12-01_2/03-first-thing",
+  "waypoint": 1,
+$ (w) novadev work stop 2026-12-01_2/03-first-thing
+  "ref": "2026-12-01_2/03-first-thing",
+  "state": "released",
+registry after: .git/novadev/worktrees/w.json 

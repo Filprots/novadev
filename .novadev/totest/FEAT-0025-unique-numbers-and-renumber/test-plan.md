@@ -2,10 +2,11 @@
 id: FEAT-0025-unique-numbers-and-renumber
 created: 2026-12-01
 updated: 2026-12-01
-status: awaiting-test
+status: reviewed
+verdict: passed-with-followups
 revision: 1
-last-tested:
-todos: 2026-11-29_1/01-parallel-worktrees-same-numbers
+last-tested: 2026-12-01
+todos:
 feature: FEAT-0025
 scope: novadev renumber and the clone-wide numbers on real project data and real worktrees
 ---
@@ -55,6 +56,7 @@ todos and commits before and after, under the new id); a timer for scenario 5.
 ## Revisions
 
 - 2026-12-01 (rev 1) — first plan.
+- 2026-12-01 (rev 1) — tested and reviewed by claude-code/claude-fable-5-2-tester: passed-with-followups. Every scenario passed as written; runs beyond the steps found seven problems, filed as batch 2026-12-01_2 (the first: after the default branch is merged into the task branch the clash is not seen, and `novadev worktree merge` lands it). For the next round: the missing tools now exist in `tests/tools/` (wiki workflows, *Test*); **Setup** is not enough as written — a clone keeps origin/HEAD, so novadev calls `same-numbers` the default branch until the remote is removed (`tests/tools/copy-project.sh` does it); scenario 3 should also be run with the default branch merged into `beta` before step 3 and with `novadev worktree merge`, and scenario 2 on a page that is stale or drifted.
 
 ## Scenario 1 — Three worktrees from `novadev worktree create` take three numbers
 

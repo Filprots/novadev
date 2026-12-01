@@ -1,0 +1,229 @@
+Scenario 1 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01). Copy: tester25/s1 (tests/tools/copy-project.sh), CLI under test: bun /home/fil/_work/novadev-wt/same-numbers/bin/novadev.ts at 2c6aefe.
+
+=================== 01-create-one.txt
+✓ worktree one → <scratch>/s1-worktrees/one
+  branch one in: project (from project main)
+  Work and commit only there. When done: novadev worktree gate, then novadev worktree mr.
+
+=================== 01-create-three.txt
+✓ worktree three → <scratch>/s1-worktrees/three
+  branch three in: project (from project main)
+  Work and commit only there. When done: novadev worktree gate, then novadev worktree mr.
+
+=================== 01-create-two.txt
+✓ worktree two → <scratch>/s1-worktrees/two
+  branch two in: project (from project main)
+  Work and commit only there. When done: novadev worktree gate, then novadev worktree mr.
+
+=================== 02-features-new-one.txt
+created .novadev/knowledge/features/FEAT-0026-thing-one/feature.md
+  fill in its description, area, tags, touches and the body, then record its creation:
+  `novadev knowledge log` with { "path": "features/FEAT-0026-thing-one/feature.md", "event": "create", … }.
+  `novadev sync` then writes work.md and tests.md beside it, and the index.
+features --new in one: 0.06 s
+
+=================== 02-features-new-three.txt
+created .novadev/knowledge/features/FEAT-0028-thing-three/feature.md
+  fill in its description, area, tags, touches and the body, then record its creation:
+  `novadev knowledge log` with { "path": "features/FEAT-0028-thing-three/feature.md", "event": "create", … }.
+  `novadev sync` then writes work.md and tests.md beside it, and the index.
+features --new in three: 0.07 s
+
+=================== 02-features-new-two.txt
+created .novadev/knowledge/features/FEAT-0027-thing-two/feature.md
+  fill in its description, area, tags, touches and the body, then record its creation:
+  `novadev knowledge log` with { "path": "features/FEAT-0027-thing-two/feature.md", "event": "create", … }.
+  `novadev sync` then writes work.md and tests.md beside it, and the index.
+features --new in two: 0.06 s
+
+=================== 03-file-todo-one.txt
+{
+  "filed": [
+    {
+      "ref": "2026-12-01_1/01-todo-of-one",
+      "path": ".novadev/todos/2026-12-01_1/01-todo-of-one",
+      "attachments": []
+    }
+  ]
+}
+file-todo file in one: 0.07 s
+
+=================== 03-file-todo-three.txt
+{
+  "filed": [
+    {
+      "ref": "2026-12-01_3/01-todo-of-three",
+      "path": ".novadev/todos/2026-12-01_3/01-todo-of-three",
+      "attachments": []
+    }
+  ]
+}
+file-todo file in three: 0.07 s
+
+=================== 03-file-todo-two.txt
+{
+  "filed": [
+    {
+      "ref": "2026-12-01_2/01-todo-of-two",
+      "path": ".novadev/todos/2026-12-01_2/01-todo-of-two",
+      "attachments": []
+    }
+  ]
+}
+file-todo file in two: 0.07 s
+
+=================== 04-features-new-main.txt
+created .novadev/knowledge/features/FEAT-0029-fourth/feature.md
+  fill in its description, area, tags, touches and the body, then record its creation:
+  `novadev knowledge log` with { "path": "features/FEAT-0029-fourth/feature.md", "event": "create", … }.
+  `novadev sync` then writes work.md and tests.md beside it, and the index.
+features --new in main: 0.07 s
+
+=================== 05-new-x-main.txt
+created .novadev/todos/2026-12-01_4/
+  01-x/prompt.txt  (empty — write the brief)
+new x in main: 0.06 s
+
+=================== 06-sync-check-main.txt
+derived: 4 file(s) are stale — `novadev sync` writes them:
+  ✗ knowledge/features/FEAT-0029-fourth/work.md: missing
+  ✗ knowledge/features/FEAT-0029-fourth/tests.md: missing
+  ✗ knowledge/index.md: out of date
+  ✗ knowledge/features/index.md: out of date
+
+PROBLEMS (3):
+  ✗ knowledge/features/FEAT-0029-fourth: frontmatter missing "area"
+  ✗ knowledge/features/FEAT-0029-fourth/feature.md: "description" is still the placeholder — write the line
+  ✗ knowledge/features/FEAT-0029-fourth/feature.md: no "generated" stamp — who wrote it, and when; record it with `novadev knowledge log` (skills/novadev-work.md, "Recording a change")
+
+complete, held in todos/ for 3 more day(s) so recent work stays visible:
+  ✓ 2026-11-12_1 — done 2026-12-01, archives 2026-12-04
+
+NEXT ACTIONS — you (3):
+  → 2026-11-29_1/02-second-test-round-on-a-task-branch has no record yet — do the work, then record it
+  → 2026-12-01_4/01-x has no record yet — do the work, then record it
+  → postponed/tests-md-wording.md: check its trigger — "the next version bump (consumer worktrees re-sync then anyway), or a quiet moment with few open consumer worktrees"
+
+WAITING ON A TESTER — an agent that did not build it runs `/novadev-test` (1):
+  ◎ totest/FEAT-0025-unique-numbers-and-renumber — 6 scenario(s) to test for 2026-11-29_1/01-parallel-worktrees-same-numbers
+
+sync --check: ✗ 3 problem(s); 4 stale derived file(s)
+
+=================== 06-sync-check-one.txt
+derived: 4 file(s) are stale — `novadev sync` writes them:
+  ✗ knowledge/features/FEAT-0026-thing-one/work.md: missing
+  ✗ knowledge/features/FEAT-0026-thing-one/tests.md: missing
+  ✗ knowledge/index.md: out of date
+  ✗ knowledge/features/index.md: out of date
+
+PROBLEMS (3):
+  ✗ knowledge/features/FEAT-0026-thing-one: frontmatter missing "area"
+  ✗ knowledge/features/FEAT-0026-thing-one/feature.md: "description" is still the placeholder — write the line
+  ✗ knowledge/features/FEAT-0026-thing-one/feature.md: no "generated" stamp — who wrote it, and when; record it with `novadev knowledge log` (skills/novadev-work.md, "Recording a change")
+
+complete, held in todos/ for 3 more day(s) so recent work stays visible:
+  ✓ 2026-11-12_1 — done 2026-12-01, archives 2026-12-04
+
+NEXT ACTIONS — you (3):
+  → 2026-11-29_1/02-second-test-round-on-a-task-branch has no record yet — do the work, then record it
+  → 2026-12-01_1/01-todo-of-one has no record yet — do the work, then record it
+  → postponed/tests-md-wording.md: check its trigger — "the next version bump (consumer worktrees re-sync then anyway), or a quiet moment with few open consumer worktrees"
+
+WAITING ON A TESTER — an agent that did not build it runs `/novadev-test` (1):
+  ◎ totest/FEAT-0025-unique-numbers-and-renumber — 6 scenario(s) to test for 2026-11-29_1/01-parallel-worktrees-same-numbers
+
+sync --check: ✗ 3 problem(s); 4 stale derived file(s)
+
+=================== 06-sync-check-three.txt
+derived: 4 file(s) are stale — `novadev sync` writes them:
+  ✗ knowledge/features/FEAT-0028-thing-three/work.md: missing
+  ✗ knowledge/features/FEAT-0028-thing-three/tests.md: missing
+  ✗ knowledge/index.md: out of date
+  ✗ knowledge/features/index.md: out of date
+
+PROBLEMS (3):
+  ✗ knowledge/features/FEAT-0028-thing-three: frontmatter missing "area"
+  ✗ knowledge/features/FEAT-0028-thing-three/feature.md: "description" is still the placeholder — write the line
+  ✗ knowledge/features/FEAT-0028-thing-three/feature.md: no "generated" stamp — who wrote it, and when; record it with `novadev knowledge log` (skills/novadev-work.md, "Recording a change")
+
+complete, held in todos/ for 3 more day(s) so recent work stays visible:
+  ✓ 2026-11-12_1 — done 2026-12-01, archives 2026-12-04
+
+NEXT ACTIONS — you (3):
+  → 2026-11-29_1/02-second-test-round-on-a-task-branch has no record yet — do the work, then record it
+  → 2026-12-01_3/01-todo-of-three has no record yet — do the work, then record it
+  → postponed/tests-md-wording.md: check its trigger — "the next version bump (consumer worktrees re-sync then anyway), or a quiet moment with few open consumer worktrees"
+
+WAITING ON A TESTER — an agent that did not build it runs `/novadev-test` (1):
+  ◎ totest/FEAT-0025-unique-numbers-and-renumber — 6 scenario(s) to test for 2026-11-29_1/01-parallel-worktrees-same-numbers
+
+sync --check: ✗ 3 problem(s); 4 stale derived file(s)
+
+=================== 06-sync-check-two.txt
+derived: 4 file(s) are stale — `novadev sync` writes them:
+  ✗ knowledge/features/FEAT-0027-thing-two/work.md: missing
+  ✗ knowledge/features/FEAT-0027-thing-two/tests.md: missing
+  ✗ knowledge/index.md: out of date
+  ✗ knowledge/features/index.md: out of date
+
+PROBLEMS (3):
+  ✗ knowledge/features/FEAT-0027-thing-two: frontmatter missing "area"
+  ✗ knowledge/features/FEAT-0027-thing-two/feature.md: "description" is still the placeholder — write the line
+  ✗ knowledge/features/FEAT-0027-thing-two/feature.md: no "generated" stamp — who wrote it, and when; record it with `novadev knowledge log` (skills/novadev-work.md, "Recording a change")
+
+complete, held in todos/ for 3 more day(s) so recent work stays visible:
+  ✓ 2026-11-12_1 — done 2026-12-01, archives 2026-12-04
+
+NEXT ACTIONS — you (3):
+  → 2026-11-29_1/02-second-test-round-on-a-task-branch has no record yet — do the work, then record it
+  → 2026-12-01_2/01-todo-of-two has no record yet — do the work, then record it
+  → postponed/tests-md-wording.md: check its trigger — "the next version bump (consumer worktrees re-sync then anyway), or a quiet moment with few open consumer worktrees"
+
+WAITING ON A TESTER — an agent that did not build it runs `/novadev-test` (1):
+  ◎ totest/FEAT-0025-unique-numbers-and-renumber — 6 scenario(s) to test for 2026-11-29_1/01-parallel-worktrees-same-numbers
+
+sync --check: ✗ 3 problem(s); 4 stale derived file(s)
+
+=================== 07-summary.txt
+# feature folders per checkout (new ones)
+<scratch>/s1: FEAT-0029-fourth  | batches of today: 2026-12-01_4 
+<scratch>/s1-worktrees/one: FEAT-0026-thing-one  | batches of today: 2026-12-01_1 
+<scratch>/s1-worktrees/two: FEAT-0027-thing-two  | batches of today: 2026-12-01_2 
+<scratch>/s1-worktrees/three: FEAT-0028-thing-three  | batches of today: 2026-12-01_3 
+
+# grep for number clash wording in the four sync --check outputs
+<scratch>/ev/s1/06-sync-check-two.txt:0
+<scratch>/ev/s1/06-sync-check-three.txt:0
+<scratch>/ev/s1/06-sync-check-one.txt:0
+<scratch>/ev/s1/06-sync-check-main.txt:0
+
+=================== 08-extra.txt
+      "ref": "2026-12-01_1/02-second-of-one",
+      "ref": "2026-12-01_5/01-second-of-one",
+created .novadev/todos/2026-12-01_6/
+  01-y/prompt.txt  (empty — write the brief)
+  02-z/prompt.txt  (empty — write the brief)
+created .novadev/knowledge/features/FEAT-0030-fifth/feature.md
+
+=================== 09-shared-batch.txt
+## (A) two worktrees each file one more todo; the batch 2026-12-01_1 is on main and open
+worktree a plan: {"batch":"2026-12-01_1","reused":true,"nextNumber":2}
+      "ref": "2026-12-01_1/02-more",
+worktree b plan: {"batch":"2026-12-01_1","reused":true,"nextNumber":3}
+      "ref": "2026-12-01_1/03-more",
+
+=================== 10-deleted-worktree.txt
+## (B) a worktree whose folder was deleted without 'git worktree prune': does its branch still count?
+created .novadev/knowledge/features/FEAT-0026-in-a/feature.md
+committed on branch a: .novadev/knowledge/features/FEAT-0026-in-a
+<scratch>/s1b             26aae8d [main]
+<scratch>/s1b-worktrees/a e2d3e36 [a] prunable
+<scratch>/s1b-worktrees/b 26aae8d [b]
+--- main: features --new after-delete
+created .novadev/knowledge/features/FEAT-0026-after-delete/feature.md
+--- main: file-todo plan (branch a holds 2026-12-01_1/02-more, worktree b holds 03-more uncommitted)
+{"batch":"2026-12-01_1","reused":true,"nextNumber":4}
+--- after git worktree prune:
+<scratch>/s1b             26aae8d [main]
+<scratch>/s1b-worktrees/b 26aae8d [b]
+created .novadev/knowledge/features/FEAT-0027-after-prune/feature.md

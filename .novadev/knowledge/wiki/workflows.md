@@ -1,19 +1,20 @@
 ---
 type: Wiki Page
 title: Workflows
-description: "Exact commands to install (bun link), run (bun bin/novadev.ts vs the linked novadev, which is this working tree), test (bun test, ~110–170 s, 847 tests), and release a version (the bump places, migrations, migrate-repo + deploy here and in consumer projects); no CI, no hooks, no secrets."
+description: "Exact commands to install (bun link), run (bun bin/novadev.ts vs the linked novadev, which is this working tree), test (bun test, ~110–170 s, 847 tests; a tester's tools in tests/tools/), and release a version (the bump places, migrations, migrate-repo + deploy here and in consumer projects); no CI, no hooks, no secrets."
 tags: [workflows, install, run, test, release, version, deploy, dogfooding]
 sources:
   - resource: repo:package.json
   - resource: repo:bunfig.toml
   - resource: repo:tests/setup.ts
   - resource: repo:tests/helpers.ts
+  - resource: repo:tests/tools
   - resource: repo:src/migrations.ts
   - resource: repo:src/sync.ts
   - resource: repo:src/deploy.ts
   - resource: repo:README.md
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T16:09:59+01:00 }
-stale_after: 2027-03-01T16:09:59+01:00
+generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:47:46+01:00 }
+stale_after: 2027-03-01T16:47:46+01:00
 ---
 
 # Workflows
@@ -52,6 +53,33 @@ bun test -t "novadev work stop"   # by test name
 `.novadev/`. `package.json`'s `test` script is just `bun test`.
 
 There is no type-check, lint or format command (see [stack](stack.md)).
+
+### Tools for a tester's round (`tests/tools/`)
+
+Not tests: `bun test` does not run them. They drive what fixtures cannot show — the CLI on a copy
+of a real project, with real worktrees and real merges. Each prints its usage when it is run
+without arguments. In a copy, run the CLI under test as `bun <this checkout>/bin/novadev.ts …`,
+never the linked `novadev`. Built for round `FEAT-0025-unique-numbers-and-renumber` (2026-12-01).
+
+- `tests/tools/copy-project.sh <source checkout> <new folder> [--worktrees N] [--branches M] [--keep-default]`
+  — a throw-away copy: `git clone --no-hardlinks`, the remote removed, branch `main` made and
+  checked out, `novadev deploy` of this checkout's CLI (a fresh clone lacks the merge driver).
+  `--worktrees` and `--branches` add plain git worktrees and parked branches.
+- `tests/tools/make-clash.sh <copy>` — the clash two clones would make: worktree `alpha` makes
+  a feature and a filed todo with novadev and is merged into `main`; worktree `beta` gets, by
+  hand, a feature with the same id, a todo with the same number in a batch of the same name, and
+  a test task.
+- `bun tests/tools/renumber-check.ts baseline <project> <folder>` before a renumbering, then
+  `bun tests/tools/renumber-check.ts check <project> <answer.json> [<folder>]` after it and after
+  `novadev sync`, before the commit — is the renumbering complete, and did nothing else change?
+  It compares the files with HEAD by its own token rules, and what `sync --check`, `doctor`,
+  `links`, `status`, `todo list` and `features` say with the baseline. What differs beyond the
+  number is printed to be read (stamps, log entries); exit 1 when a check fails. On a tree of
+  8,000 files it takes about 45 s.
+- `bun tests/tools/time-commands.ts <folder> <another CLI's bin/novadev.ts> [runs]` — times
+  `sync --check`, `doctor` and `file-todo plan` with this checkout's CLI and with another one.
+- `bun tests/tools/audit-numbers.ts <any checkout of a clone>` — what the numbers audit says in
+  every worktree of that clone; read-only, so it may be pointed at a real project.
 
 ## Debug
 
@@ -113,7 +141,9 @@ Two more changes sit on 0.18.0 without a bump: `"wipExempt"` (commit 1928bb0, 20
 0.18.0 …)" paragraph or setting row in the README; neither changes the layout or a derived file.
 So do the clone-wide numbers and `novadev renumber` (todo 2026-11-29_1/01, 2026-12-01): no layout
 change, but a task branch whose number the default branch gave to something else now fails
-`novadev sync --check` until `novadev renumber clashes` is run there.
+`novadev sync --check` until `novadev renumber clashes` is run there. The first test round saw the
+limit of that: once the task branch has merged the default branch, a todo number or a batch name
+held twice passes the check (todo `2026-12-01_2/01-clash-not-seen-after-default-branch-merged-in`).
 
 ## Editing the playbooks
 

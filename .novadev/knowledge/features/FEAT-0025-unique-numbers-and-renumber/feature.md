@@ -8,15 +8,15 @@ status: draft
 area: work
 created: 2026-12-01
 tags: [numbers, renumber, feature-id, batch-name, todo-number, worktree, parallel, clash, duplicate-id, merge, dry-run]
-touches: [src/numbers.ts, src/renumber.ts, tests/numbers.test.ts, tests/renumber.test.ts]
+touches: [src/numbers.ts, src/renumber.ts, tests/numbers.test.ts, tests/renumber.test.ts, tests/tools/renumber-check.ts, tests/tools/make-clash.sh, tests/tools/audit-numbers.ts]
 depends-on: [FEAT-0005, FEAT-0002, FEAT-0009]
 supersedes: []
 superseded-by: []
 conflicts-with: []
 sources:
   - resource: todo:2026-11-29_1/01-parallel-worktrees-same-numbers
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T16:09:59+01:00 }
-stale_after: 2027-12-01T16:09:59+01:00
+generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:47:33+01:00 }
+stale_after: 2027-12-01T16:47:33+01:00
 ---
 
 # FEAT-0025 — Unique numbers across worktrees, and novadev renumber
@@ -32,7 +32,10 @@ stale_after: 2027-12-01T16:09:59+01:00
   - two todos of one open batch with one number: a NEXT ACTION (`<batch>/01` names both) — said
     where one of them was made, and on the default branch when both are there already;
   - a feature id, a batch name or a todo number of a task branch that the default branch gave to
-    something else: a PROBLEM there, so `sync --check` and the worktree gate fail before the merge;
+    something else: a PROBLEM there, so `sync --check` and the worktree gate fail before the merge
+    — **but only while the task branch has not merged the default branch** (test round rev 1: after
+    that merge nothing is said about a todo number or a batch name, the gate passes, and
+    `novadev worktree merge` lands it; see *Known limits*);
   - the same against a sibling worktree or local branch: a NEXT ACTION on both sides (a sibling
     that only carries the default branch's folder is not a second owner: told once);
   - a number that existed where the branch left the default branch is a rename, never a clash;
@@ -73,6 +76,36 @@ then make the folder".
 ## Progress
 
 - 2026-12-01 — built: clone-wide numbers, the audit in `sync` and `doctor`, `novadev renumber` (`2026-11-29_1/01-parallel-worktrees-same-numbers`)
+- 2026-12-01 — test round rev 1, by a tester: passed with follow-ups. Every scenario passed as written; seven problems were found beyond the plan's steps and filed as batch `2026-12-01_2` (`2026-11-29_1/01-parallel-worktrees-same-numbers` confirmed). The tester's tools are in `tests/tools/` (`2026-12-01_1/01-test-tools-feat-0025`). The feature stays in-progress until `2026-12-01_2/01-clash-not-seen-after-default-branch-merged-in` lands.
+
+## Known limits
+
+What the first test round saw, each with the todo that is to cure it. Until then:
+
+- **Check before you merge the default branch in.** Once a task branch has merged the default
+  branch (`novadev worktree sync`, `novadev worktree merge`, the merge queue), a todo number or a
+  batch name held twice is no longer a PROBLEM there, `novadev renumber clashes` finds nothing,
+  and the merge lands it. A feature id is still stopped, by the older "duplicate id" line, which
+  names no command. Run `novadev sync --check` on the branch BEFORE that merge
+  (`2026-12-01_2/01-clash-not-seen-after-default-branch-merged-in`).
+- **`--by` re-stamps.** Every concept that names the number gets a new `generated` and
+  `stale_after`: a stale or drifted page is no longer listed, though nobody re-read it
+  (`2026-12-01_2/02-renumber-by-restamps-pages-and-clears-stale-and`).
+- **With two owners, a todo the feature page merely names counts as its own**, and the other
+  owner's `**Feature:**` line is rewritten without a word
+  (`2026-12-01_2/03-renumber-takes-a-todo-the-feature-page-names-as`).
+- **With one owner, every bare mention is rewritten**, also a line that means something else (an
+  old id of a repository that was merged in, text from before the number existed), and none is
+  listed: read the pages under `recorded` after renumbering an old, widely named number
+  (`2026-12-01_2/04-renumber-changes-lines-that-mean-something-else`).
+- A worktree whose folder was deleted without `git worktree prune` hides its branch from the
+  allocation (`2026-12-01_2/05-free-number-misses-branch-of-a-deleted-worktree`).
+- The dry run of `clashes` names some files of a later clash at their path before the earlier
+  renumbering; the log note of a renumbered feature always says "was held twice"
+  (`2026-12-01_2/06-renumber-answers-dry-run-paths-and-held-twice-no`).
+- A batch the default branch also has, renumbered in a worktree: the lock follows the new name,
+  so in the other checkouts the same todo is free under the old name until the merge
+  (`2026-12-01_2/07-renumber-batch-the-default-branch-also-has`).
 
 ## Open questions
 

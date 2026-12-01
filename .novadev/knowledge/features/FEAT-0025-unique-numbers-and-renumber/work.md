@@ -15,11 +15,13 @@ The work that built [FEAT-0025 — Unique numbers across worktrees, and novadev 
 
 ## Todos
 
-- `2026-11-29_1/01-parallel-worktrees-same-numbers` — needstest · 2026-12-01
+- `2026-11-29_1/01-parallel-worktrees-same-numbers` — confirmed · 2026-12-01
+- `2026-12-01_1/01-test-tools-feat-0025` — completed · 2026-12-01
 
 ## Commits
 
 - `6a6e92b` — 2026-11-29_1/01-parallel-worktrees-same-numbers
+- `c0900b9` — 2026-12-01_1/01-test-tools-feat-0025
 
 _Linked by `**Feature:** FEAT-0025` in each todo's record._
 <!-- novadev:work:end -->

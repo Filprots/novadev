@@ -1,0 +1,756 @@
+Scenario 2 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01). Copy: tester25/s2 (tests/tools/copy-project.sh). CLI under test: bun /home/fil/_work/novadev-wt/same-numbers/bin/novadev.ts at 2c6aefe. Checker: tests/tools/renumber-check.ts.
+
+=================== 01-before.txt
+## step 1 — FEAT-0009-todo-filing before
+# work.md rows:
+- `2026-11-10_2/09-history-todo-filing` — completed · 2026-11-10 · archived
+- `2026-11-12_1/05-file-todo-new-batch` — completed · 2026-12-01
+- `2026-11-24_1/01-todo-recipient` — completed · 2026-11-24 · archived
+- `2026-11-29_1/01-parallel-worktrees-same-numbers` — needstest · 2026-12-01
+- `5c9f453` — 2026-11-10_2/09-history-todo-filing
+- `dc73f7e` — 2026-11-10_2/09-history-todo-filing
+- `6655fee` — 2026-11-10_2/09-history-todo-filing
+- `6b42886` — 2026-11-12_1/05-file-todo-new-batch
+- `c107377` — 2026-11-24_1/01-todo-recipient
+- `0e88111` — 2026-11-24_1/01-todo-recipient
+- `6a6e92b` — 2026-11-29_1/01-parallel-worktrees-same-numbers
+# files under .novadev/ that name FEAT-0009 (count of lines):
+.novadev/totest/FEAT-0025-unique-numbers-and-renumber/test-plan.md:6
+.novadev/todos/2026-11-12_1/05-file-todo-new-batch/ai_completed.md:1
+.novadev/knowledge/features/FEAT-0025-unique-numbers-and-renumber/feature.md:1
+.novadev/knowledge/features/index.md:1
+.novadev/todos/2026-11-29_1/01-parallel-worktrees-same-numbers/ai_completed.md:1
+.novadev/knowledge/features/FEAT-0009-todo-filing/feature.md:2
+.novadev/knowledge/log.md:4
+.novadev/archive/2026/todos/2026-11-24_1/01-todo-recipient/ai_completed.md:1
+.novadev/knowledge/features/FEAT-0015-todo-command/feature.md:2
+.novadev/knowledge/features/FEAT-0024-todo-recipients/feature.md:1
+.novadev/knowledge/features/FEAT-0020-todo-priority-and-order/feature.md:1
+.novadev/knowledge/features/FEAT-0009-todo-filing/work.md:4
+.novadev/knowledge/features/FEAT-0009-todo-filing/tests.md:4
+.novadev/archive/2026/todos/2026-11-10_2/09-history-todo-filing/ai_completed.md:2
+.novadev/archive/2026/todos/2026-11-10_2/09-history-todo-filing/prompt.md:1
+# longer numbers FEAT-0009<digit>: 1
+
+=================== 02-dry-run-status.txt
+git status --porcelain after dry run: []
+
+=================== 03-dry-vs-real.txt
+dry run and real run name the same folders, files and mentions: true
+recorded: ["features/FEAT-0015-todo-command/feature.md","features/FEAT-0020-todo-priority-and-order/feature.md","features/FEAT-0024-todo-recipients/feature.md","features/FEAT-0025-unique-numbers-and-renumber/feature.md","features/FEAT-0026-todo-filing/feature.md"]
+next: [
+ "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+ "Files outside .novadev/ name FEAT-0009 too (under \"outside\"): novadev did not touch them — read them."
+]
+
+=================== 03-status-after-run.txt
+ M .novadev/archive/2026/todos/2026-11-10_2/09-history-todo-filing/ai_completed.md
+ M .novadev/archive/2026/todos/2026-11-10_2/09-history-todo-filing/prompt.md
+ M .novadev/archive/2026/todos/2026-11-24_1/01-todo-recipient/ai_completed.md
+ D .novadev/knowledge/features/FEAT-0009-todo-filing/feature.md
+ D .novadev/knowledge/features/FEAT-0009-todo-filing/tests.md
+ D .novadev/knowledge/features/FEAT-0009-todo-filing/work.md
+ M .novadev/knowledge/features/FEAT-0015-todo-command/feature.md
+ M .novadev/knowledge/features/FEAT-0020-todo-priority-and-order/feature.md
+ M .novadev/knowledge/features/FEAT-0024-todo-recipients/feature.md
+ M .novadev/knowledge/features/FEAT-0025-unique-numbers-and-renumber/feature.md
+ M .novadev/knowledge/features/index.md
+ M .novadev/knowledge/log.md
+ M .novadev/todos/2026-11-12_1/05-file-todo-new-batch/ai_completed.md
+ M .novadev/todos/2026-11-29_1/01-parallel-worktrees-same-numbers/ai_completed.md
+ M .novadev/totest/FEAT-0025-unique-numbers-and-renumber/test-plan.md
+?? .novadev/knowledge/features/FEAT-0026-todo-filing/
+
+=================== 04-sync.txt
+derived: regenerated 1 file(s)
+
+complete, held in todos/ for 3 more day(s) so recent work stays visible:
+  ✓ 2026-11-12_1 — done 2026-12-01, archives 2026-12-04
+
+NEXT ACTIONS — you (2):
+  → 2026-11-29_1/02-second-test-round-on-a-task-branch has no record yet — do the work, then record it
+  → postponed/tests-md-wording.md: check its trigger — "the next version bump (consumer worktrees re-sync then anyway), or a quiet moment with few open consumer worktrees"
+
+WAITING ON A TESTER — an agent that did not build it runs `/novadev-test` (1):
+  ◎ totest/FEAT-0025-unique-numbers-and-renumber — 6 scenario(s) to test for 2026-11-29_1/01-parallel-worktrees-same-numbers
+
+=================== 05-checker-feature.txt
+ok   moved: .novadev/knowledge/features/FEAT-0009-todo-filing → .novadev/knowledge/features/FEAT-0026-todo-filing
+ok   feature FEAT-0009-todo-filing: 0 line(s) still name the old number outside "unsure" (0 line(s) under "unsure")
+ok   0 tracked file(s) of .novadev/ are gone without a move
+info 15 file(s) differ from HEAD; the lines below are every difference that is NOT old → new — read them:
+       .novadev/knowledge/features/FEAT-0015-todo-command/feature.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (59 → 59 lines)
+         - generated: { by: claude-code/claude-fable-5-2, at: 2026-11-24T13:06:51+01:00 }
+         - stale_after: 2027-11-24T13:06:51+01:00
+         + generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:16:46+01:00 }
+         + stale_after: 2027-12-01T16:16:46+01:00
+       .novadev/knowledge/features/FEAT-0020-todo-priority-and-order/feature.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (57 → 57 lines)
+         - generated: { by: claude-code/claude-fable-5-2, at: 2026-11-12T15:39:48+01:00 }
+         - stale_after: 2027-11-12T15:39:48+01:00
+         + generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:16:46+01:00 }
+         + stale_after: 2027-12-01T16:16:46+01:00
+       .novadev/knowledge/features/FEAT-0024-todo-recipients/feature.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (90 → 90 lines)
+         - generated: { by: claude-code/claude-fable-5-2, at: 2026-11-24T13:28:32+01:00 }
+         - stale_after: 2027-11-24T13:28:32+01:00
+         + generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:16:46+01:00 }
+         + stale_after: 2027-12-01T16:16:46+01:00
+       .novadev/knowledge/features/FEAT-0025-unique-numbers-and-renumber/feature.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (86 → 86 lines)
+         - generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T16:09:59+01:00 }
+         - stale_after: 2027-12-01T16:09:59+01:00
+         + generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:16:46+01:00 }
+         + stale_after: 2027-12-01T16:16:46+01:00
+       .novadev/knowledge/features/FEAT-0026-todo-filing/feature.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (75 → 75 lines)
+         - generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T16:09:59+01:00 }
+         - stale_after: 2027-12-01T16:09:59+01:00
+         + generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:16:46+01:00 }
+         + stale_after: 2027-12-01T16:16:46+01:00
+       .novadev/knowledge/log.md: 5 line(s) are new or differ beyond the number, 0 line(s) of HEAD are gone (144 → 149 lines)
+         + * **Update**: [novadev todo: one todo at a time, away from the repository](features/FEAT-0015-todo-command/feature.md) — FEAT-0009-todo-filing was renumbered to FEAT-0026-todo-filing: what this page says about it names the new id. (claude-code/claude-fable-5-2-tester)
+         + * **Update**: [Todo priority and order](features/FEAT-0020-todo-priority-and-order/feature.md) — FEAT-0009-todo-filing was renumbered to FEAT-0026-todo-filing: what this page says about it names the new id. (claude-code/claude-fable-5-2-tester)
+         + * **Update**: [Todo recipients](features/FEAT-0024-todo-recipients/feature.md) — FEAT-0009-todo-filing was renumbered to FEAT-0026-todo-filing: what this page says about it names the new id. (claude-code/claude-fable-5-2-tester)
+         + * **Update**: [Unique numbers across worktrees, and novadev renumber](features/FEAT-0025-unique-numbers-and-renumber/feature.md) — FEAT-0009-todo-filing was renumbered to FEAT-0026-todo-filing: what this page says about it names the new id. (claude-code/claude-fable-5-2-tester)
+         + * **Update**: [Filing a todo from chat](features/FEAT-0026-todo-filing/feature.md) — Renumbered: FEAT-0009-todo-filing is now FEAT-0026-todo-filing (`novadev renumber feature`). FEAT-0009 was held twice. (claude-code/claude-fable-5-2-tester)
+ok   0 changed file(s) the answer's "rewritten" does not name (derived files and the log aside)
+ok   0 file(s) under "rewritten" that are the same as in HEAD
+ok   0 "verified" stamp(s) lost
+ok   the log gained 5 "Update" entr(ies) for 5 recorded concept(s)
+ok   0 change(s) outside .novadev/
+info work.md of 25 feature(s) compared with HEAD (todos and commits)
+ok   `novadev sync` lists no PROBLEMS
+ok   `novadev sync` has no "since the last commit" action
+ok   `novadev sync --check` says what it said before, the number aside (exit 0)
+ok   `novadev doctor` says what it said before, the number aside (exit 0)
+ok   `novadev links` says what it said before, the number aside (exit 0)
+ok   `novadev status` says what it said before, the number aside (exit 0)
+ok   `novadev todo list --json` says what it said before, the number aside (exit 0)
+ok   `novadev features` says what it said before, the number aside (exit 0)
+
+renumber-check: every check passed
+
+=================== 05b-checker-selftest.txt
+ok   moved: .novadev/knowledge/features/FEAT-0009-todo-filing → .novadev/knowledge/features/FEAT-0026-todo-filing
+FAIL feature FEAT-0009-todo-filing: 1 line(s) still name the old number outside "unsure" (0 line(s) under "unsure")
+       .novadev/todos/2026-11-12_1/05-file-todo-new-batch/ai_completed.md:40: A stray mention of FEAT-0009 left behind.
+ok   0 tracked file(s) of .novadev/ are gone without a move
+info 15 file(s) differ from HEAD; the lines below are every difference that is NOT old → new — read them:
+       .novadev/knowledge/features/FEAT-0015-todo-command/feature.md: 3 line(s) are new or differ beyond the number, 3 line(s) of HEAD are gone (59 → 59 lines)
+         - generated: { by: claude-code/claude-fable-5-2, at: 2026-11-24T13:06:51+01:00 }
+         - stale_after: 2027-11-24T13:06:51+01:00
+         - ## What it does
+         + generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:16:46+01:00 }
+         + stale_after: 2027-12-01T16:16:46+01:00
+         + ## What it does (edited by a fault)
+       .novadev/knowledge/features/FEAT-0020-todo-priority-and-order/feature.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (57 → 57 lines)
+         - generated: { by: claude-code/claude-fable-5-2, at: 2026-11-12T15:39:48+01:00 }
+         - stale_after: 2027-11-12T15:39:48+01:00
+         + generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:16:46+01:00 }
+         + stale_after: 2027-12-01T16:16:46+01:00
+       .novadev/knowledge/features/FEAT-0024-todo-recipients/feature.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (90 → 90 lines)
+         - generated: { by: claude-code/claude-fable-5-2, at: 2026-11-24T13:28:32+01:00 }
+         - stale_after: 2027-11-24T13:28:32+01:00
+         + generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:16:46+01:00 }
+         + stale_after: 2027-12-01T16:16:46+01:00
+       .novadev/knowledge/features/FEAT-0025-unique-numbers-and-renumber/feature.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (86 → 86 lines)
+         - generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T16:09:59+01:00 }
+         - stale_after: 2027-12-01T16:09:59+01:00
+         + generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:16:46+01:00 }
+         + stale_after: 2027-12-01T16:16:46+01:00
+       .novadev/knowledge/features/FEAT-0026-todo-filing/feature.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (75 → 75 lines)
+         - generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T16:09:59+01:00 }
+         - stale_after: 2027-12-01T16:09:59+01:00
+         + generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:16:46+01:00 }
+         + stale_after: 2027-12-01T16:16:46+01:00
+       .novadev/knowledge/features/FEAT-0026-todo-filing/work.md: 0 line(s) are new or differ beyond the number, 1 line(s) of HEAD are gone (35 → 34 lines)
+         - - `6b42886` — 2026-11-12_1/05-file-todo-new-batch
+       .novadev/knowledge/log.md: 5 line(s) are new or differ beyond the number, 0 line(s) of HEAD are gone (144 → 149 lines)
+         + * **Update**: [novadev todo: one todo at a time, away from the repository](features/FEAT-0015-todo-command/feature.md) — FEAT-0009-todo-filing was renumbered to FEAT-0026-todo-filing: what this page says about it names the new id. (claude-code/claude-fable-5-2-tester)
+         + * **Update**: [Todo priority and order](features/FEAT-0020-todo-priority-and-order/feature.md) — FEAT-0009-todo-filing was renumbered to FEAT-0026-todo-filing: what this page says about it names the new id. (claude-code/claude-fable-5-2-tester)
+         + * **Update**: [Todo recipients](features/FEAT-0024-todo-recipients/feature.md) — FEAT-0009-todo-filing was renumbered to FEAT-0026-todo-filing: what this page says about it names the new id. (claude-code/claude-fable-5-2-tester)
+         + * **Update**: [Unique numbers across worktrees, and novadev renumber](features/FEAT-0025-unique-numbers-and-renumber/feature.md) — FEAT-0009-todo-filing was renumbered to FEAT-0026-todo-filing: what this page says about it names the new id. (claude-code/claude-fable-5-2-tester)
+         + * **Update**: [Filing a todo from chat](features/FEAT-0026-todo-filing/feature.md) — Renumbered: FEAT-0009-todo-filing is now FEAT-0026-todo-filing (`novadev renumber feature`). FEAT-0009 was held twice. (claude-code/claude-fable-5-2-tester)
+       .novadev/todos/2026-11-12_1/05-file-todo-new-batch/ai_completed.md: 1 line(s) are new or differ beyond the number, 0 line(s) of HEAD are gone (40 → 41 lines)
+         + A stray mention of FEAT-0009 left behind.
+       .novadev/totest/FEAT-0025-unique-numbers-and-renumber/test-plan.md: 1 line(s) are new or differ beyond the number, 1 line(s) of HEAD are gone (197 → 197 lines)
+         - `FEAT-00090`-like longer numbers, other batches of the same day (`2026-11-12_10`) and other todos
+         + `FEAT-00260`-like longer numbers, other batches of the same day (`2026-11-12_10`) and other todos
+ok   0 changed file(s) the answer's "rewritten" does not name (derived files and the log aside)
+ok   0 file(s) under "rewritten" that are the same as in HEAD
+ok   0 "verified" stamp(s) lost
+ok   the log gained 5 "Update" entr(ies) for 5 recorded concept(s)
+FAIL 1 change(s) outside .novadev/
+        M src/new.ts
+FAIL .novadev/knowledge/features/FEAT-0026-todo-filing/work.md: its todos and commits changed
+       before: - `0e88111` — 2026-11-24_1/01-todo-recipient | - `2026-11-10_2/09-history-todo-filing` — completed · 2026-11-10 · archived | - `2026-11-12_1/05-file-todo-new-batch` — completed · 2026-12-01 | - `2026-11-24_1/01-todo-recipient` — completed · 2026-11-24 
+       after:  - `0e88111` — 2026-11-24_1/01-todo-recipient | - `2026-11-10_2/09-history-todo-filing` — completed · 2026-11-10 · archived | - `2026-11-12_1/05-file-todo-new-batch` — completed · 2026-12-01 | - `2026-11-24_1/01-todo-recipient` — completed · 2026-11-24 
+info work.md of 25 feature(s) compared with HEAD (todos and commits)
+ok   `novadev sync` lists no PROBLEMS
+ok   `novadev sync` has no "since the last commit" action
+ok   `novadev sync --check` says what it said before, the number aside (exit 0)
+ok   `novadev doctor` says what it said before, the number aside (exit 0)
+ok   `novadev links` says what it said before, the number aside (exit 0)
+ok   `novadev status` says what it said before, the number aside (exit 0)
+ok   `novadev todo list --json` says what it said before, the number aside (exit 0)
+ok   `novadev features` says what it said before, the number aside (exit 0)
+
+renumber-check: 3 check(s) FAILED
+
+=================== 06-three-diffs.txt
+## step 4 — three diffs read by eye (git diff -M, after renumber + sync, before the commit)
+ .../ai_completed.md                                |  2 +-
+ .../test-plan.md                                   | 10 +--
+ 15 files changed, 167 insertions(+), 29 deletions(-)
+
+### a record that named FEAT-0009
+diff --git a/.novadev/archive/2026/todos/2026-11-10_2/09-history-todo-filing/ai_completed.md b/.novadev/archive/2026/todos/2026-11-10_2/09-history-todo-filing/ai_completed.md
+index f6efe5c..c2c1687 100644
+--- a/.novadev/archive/2026/todos/2026-11-10_2/09-history-todo-filing/ai_completed.md
++++ b/.novadev/archive/2026/todos/2026-11-10_2/09-history-todo-filing/ai_completed.md
+@@ -4 +4 @@
+-**Feature:** FEAT-0009
++**Feature:** FEAT-0026
+@@ -8 +8 @@
+-Retroactive record: link FEAT-0009 (Filing a todo from chat) to the commits that built it, from before novadev tracked
++Retroactive record: link FEAT-0026 (Filing a todo from chat) to the commits that built it, from before novadev tracked
+diff --git a/.novadev/todos/2026-11-12_1/05-file-todo-new-batch/ai_completed.md b/.novadev/todos/2026-11-12_1/05-file-todo-new-batch/ai_completed.md
+index 117813b..b8ced03 100644
+--- a/.novadev/todos/2026-11-12_1/05-file-todo-new-batch/ai_completed.md
++++ b/.novadev/todos/2026-11-12_1/05-file-todo-new-batch/ai_completed.md
+@@ -4 +4 @@
+-**Feature:** FEAT-0009
++**Feature:** FEAT-0026
+### the knowledge log
+diff --git a/.novadev/knowledge/log.md b/.novadev/knowledge/log.md
+index f05f615..8cc35b2 100644
+--- a/.novadev/knowledge/log.md
++++ b/.novadev/knowledge/log.md
+@@ -5 +5 @@
+-* **Update**: [Filing a todo from chat](features/FEAT-0009-todo-filing/feature.md) — `--new-batch` and `"batch": "new"` start a fresh batch; unknown options and any other `batch` value are refused; the refusal over 8 parts says how to file the rest. The open question now names what tests/file-todo.test.ts covers. (claude-code/claude-fable-5-2 · 2026-11-12_1/05-file-todo-new-batch)
++* **Update**: [Filing a todo from chat](features/FEAT-0026-todo-filing/feature.md) — `--new-batch` and `"batch": "new"` start a fresh batch; unknown options and any other `batch` value are refused; the refusal over 8 parts says how to file the rest. The open question now names what tests/file-todo.test.ts covers. (claude-code/claude-fable-5-2 · 2026-11-12_1/05-file-todo-new-batch)
+@@ -15 +15 @@
+-* **Update**: [Filing a todo from chat](features/FEAT-0009-todo-filing/feature.md) — Progress: the batch name and the todo number come from the whole clone; a todo's number is one past the highest of its batch, not a count of its folders. (claude-code/claude-fable-5-2 · 2026-11-29_1/01-parallel-worktrees-same-numbers)
++* **Update**: [Filing a todo from chat](features/FEAT-0026-todo-filing/feature.md) — Progress: the batch name and the todo number come from the whole clone; a todo's number is one past the highest of its batch, not a count of its folders. (claude-code/claude-fable-5-2 · 2026-11-29_1/01-parallel-worktrees-same-numbers)
+@@ -21,0 +22,5 @@
++* **Update**: [novadev todo: one todo at a time, away from the repository](features/FEAT-0015-todo-command/feature.md) — FEAT-0009-todo-filing was renumbered to FEAT-0026-todo-filing: what this page says about it names the new id. (claude-code/claude-fable-5-2-tester)
++* **Update**: [Todo priority and order](features/FEAT-0020-todo-priority-and-order/feature.md) — FEAT-0009-todo-filing was renumbered to FEAT-0026-todo-filing: what this page says about it names the new id. (claude-code/claude-fable-5-2-tester)
++* **Update**: [Todo recipients](features/FEAT-0024-todo-recipients/feature.md) — FEAT-0009-todo-filing was renumbered to FEAT-0026-todo-filing: what this page says about it names the new id. (claude-code/claude-fable-5-2-tester)
++* **Update**: [Unique numbers across worktrees, and novadev renumber](features/FEAT-0025-unique-numbers-and-renumber/feature.md) — FEAT-0009-todo-filing was renumbered to FEAT-0026-todo-filing: what this page says about it names the new id. (claude-code/claude-fable-5-2-tester)
++* **Update**: [Filing a todo from chat](features/FEAT-0026-todo-filing/feature.md) — Renumbered: FEAT-0009-todo-filing is now FEAT-0026-todo-filing (`novadev renumber feature`). FEAT-0009 was held twice. (claude-code/claude-fable-5-2-tester)
+@@ -43 +48 @@
+-* **Update**: [Filing a todo from chat](features/FEAT-0009-todo-filing/feature.md) — Progress: a part may carry `recipient`; `file-todo plan` answers the project's `recipients`. (claude-code/claude-fable-5-2 · 2026-11-24_1/01-todo-recipient)
++* **Update**: [Filing a todo from chat](features/FEAT-0026-todo-filing/feature.md) — Progress: a part may carry `recipient`; `file-todo plan` answers the project's `recipients`. (claude-code/claude-fable-5-2 · 2026-11-24_1/01-todo-recipient)
+@@ -107 +112 @@
+-* **Creation**: [Filing a todo from chat](features/FEAT-0009-todo-filing/feature.md) — Registry built from the code and the release history: an existing, tested capability. (claude-code/claude-opus-5-5)
++* **Creation**: [Filing a todo from chat](features/FEAT-0026-todo-filing/feature.md) — Registry built from the code and the release history: an existing, tested capability. (claude-code/claude-opus-5-5)
+### another feature's page that linked to it
+diff --git a/.novadev/knowledge/features/FEAT-0015-todo-command/feature.md b/.novadev/knowledge/features/FEAT-0015-todo-command/feature.md
+index 71c5e1f..3279102 100644
+--- a/.novadev/knowledge/features/FEAT-0015-todo-command/feature.md
++++ b/.novadev/knowledge/features/FEAT-0015-todo-command/feature.md
+@@ -12 +12 @@ touches: [src/todo.ts, tests/todo-json.test.ts]
+-depends-on: [FEAT-0009, FEAT-0014]
++depends-on: [FEAT-0026, FEAT-0014]
+@@ -19,2 +19,2 @@ sources:
+-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-24T13:06:51+01:00 }
+-stale_after: 2027-11-24T13:06:51+01:00
++generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:16:46+01:00 }
++stale_after: 2027-12-01T16:16:46+01:00
+@@ -45 +45 @@ stale_after: 2027-11-24T13:06:51+01:00
+-(FEAT-0009), the lock check (`readWorkLock`, `lockLiveness`) from `src/work.ts` (FEAT-0014). JSON in, JSON out, errors as
++(FEAT-0026), the lock check (`readWorkLock`, `lockLiveness`) from `src/work.ts` (FEAT-0014). JSON in, JSON out, errors as
+### the renamed feature folder
+diff --git a/.novadev/knowledge/features/FEAT-0026-todo-filing/feature.md b/.novadev/knowledge/features/FEAT-0026-todo-filing/feature.md
+new file mode 100644
+index 0000000..db9d1ee
+--- /dev/null
++++ b/.novadev/knowledge/features/FEAT-0026-todo-filing/feature.md
+@@ -0,0 +1,74 @@
++---
++type: Feature
++id: FEAT-0026
++title: "Filing a todo from chat"
++description: "Turn what a person says in a chat (terminal or phone) into real todo folders — their words as a prompt.md brief, their screenshots copied in — with `/novadev-file-a-todo` and its command half, `novadev file-todo plan` and `file <payload.json>`."
++feature-status: shipped
++status: stable
++area: work
++created: 2026-11-10
++tags: [file-todo, chat, intake, prompt-md, attachments, screenshots, filed-from-chat, batch-reuse, new-batch, max-parts]
++touches: [src/file-todo.ts, src/todo-filing.ts, templates/skills/novadev-file-a-todo.md, tests/file-todo.test.ts]
++depends-on: []
++supersedes: []
++superseded-by: []
++conflicts-with: []
++sources:
++  - resource: commit:5c9f453
++  - resource: commit:dc73f7e
++  - resource: commit:6655fee
++  - resource: todo:2026-11-12_1/05-file-todo-new-batch
++generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:16:46+01:00 }
++stale_after: 2027-12-01T16:16:46+01:00
++---
++
++# FEAT-0026 — Filing a todo from chat
++
++## What it does
++
++- The playbook rule (phase 1, INTAKE): a chat request that changes the project and that no
++  open todo covers becomes a todo before work starts.
++- `/novadev-file-a-todo` (the companion playbook) shapes what the person said into one or
++  more todos, shows the split, and waits for a yes.
++- `novadev file-todo plan` answers (JSON) which batch the todos would land in and the next
++  number: today's newest batch is reused only if a conversation created it (it carries
++  `.filed-from-chat`), no todo in it has a record, and nobody holds its lock; otherwise a
++  new batch.
++- `novadev file-todo file <payload.json>` — `{ "parts": [ { slug, title, request,
++  context?, attachments? } ] }`, at most 8 parts — creates the folders, writes each
++  `prompt.md` brief, copies attachments in (never over a name novadev owns), and answers
++  JSON (with `missingAttachments` when a file was not there).
++- `--new-batch` on `plan` and on `file`, or `"batch": "new"` beside `parts`, files into a
++  fresh batch even when one could be reused: for todos that are a piece of work of their
++  own, which must not share a batch with what is already there. The new batch carries the
++  marker, so the next filing without the option lands in it. Any other `"batch"` value and
++  any option the command does not know are refused, and nothing is filed.
++- A filing of more than 8 parts is refused with what to do: file the first 8, then the
++  rest in a second call, which lands in the same batch (with `--new-batch` in the first
++  call only). `/novadev-file-a-todo` names the limit and says when to ask for a new batch.
++
++## How it works
++
++`src/file-todo.ts` is the thin CLI; `src/todo-filing.ts` owns the rules prose gets wrong:
++batch reuse, numbering, slug normalising, the brief's shape, attachment names, and
++**defanging** `**Feature:**`/`**Commits:**` lines quoted from an old record (an unknown
++FEAT id in a brief is a hard `sync` failure). `src/todo.ts` (FEAT-0015) reuses its attachment
++copying.
++
++## Progress
++
++- 2026-08-19 — 0.2.0 (commit 5c9f453): the chat-initiated work rule in the playbook
++- 2026-09-09 — landed in 0.9.0 (commit dc73f7e): `novadev file-todo` and `/novadev-file-a-todo`
++- 2026-10-25 — 0.14.0 (commit 6655fee): never files into a batch someone holds the lock of
++- 2026-11-24 — a part may carry `recipient`, and `file-todo plan` answers the project's `recipients` ([FEAT-0024](../FEAT-0024-todo-recipients/feature.md); `2026-11-24_1/01-todo-recipient`)
++- 2026-12-01 — `--new-batch` / `"batch": "new"` start a fresh batch; unknown options are refused; the 8-part limit is in the playbook and its refusal says how to file the rest (`2026-11-12_1/05-file-todo-new-batch`)
++- 2026-12-01 — the batch name and the todo number come from the whole clone (every worktree and local branch); a todo's number is one past the highest of its batch, not a count of its folders ([FEAT-0025](../FEAT-0025-unique-numbers-and-renumber/feature.md); `2026-11-29_1/01-parallel-worktrees-same-numbers`)
++
++## Open questions
++
++- Batch reuse versus the lock is tested in `tests/work.test.ts` and `tests/todo-locks.test.ts`; the new batch, the numbering after the archive, unknown options and `MAX_PARTS` in `tests/file-todo.test.ts`. Defanging and the placement of attachments have no automated test.
++
++---
++
++The work that built it and the human test rounds that checked it: [work.md](work.md) ·
++[tests.md](tests.md) — both derived by `novadev sync`.
+diff --git a/.novadev/knowledge/features/FEAT-0026-todo-filing/tests.md b/.novadev/knowledge/features/FEAT-0026-todo-filing/tests.md
+new file mode 100644
+index 0000000..c9d4b04
+--- /dev/null
++++ b/.novadev/knowledge/features/FEAT-0026-todo-filing/tests.md
+@@ -0,0 +1,25 @@
++---
++type: Test History
++title: FEAT-0026 — test history
++description: "The human test rounds of FEAT-0026 (Filing a todo from chat): the open one, and every completed round with its verdict."
++generated: { by: process:novadev-sync }
++---
++
++# Human test rounds
++
++<!-- DERIVED by `novadev sync` from the todo records and archived test rounds.
++     Do not hand-edit inside the markers; anything outside them is preserved. -->
++
++<!-- novadev:tests:begin -->
++The human testing of [FEAT-0026 — Filing a todo from chat](feature.md).
++
++## Open round
++
++(none — nothing is waiting on a human right now)
++
++## Completed rounds
++
++(no human testing has been completed for this feature yet)
++
++_Rounds are matched to this feature by `FEAT-0026`._
++<!-- novadev:tests:end -->
+diff --git a/.novadev/knowledge/features/FEAT-0026-todo-filing/work.md b/.novadev/knowledge/features/FEAT-0026-todo-filing/work.md
+new file mode 100644
+index 0000000..0c187d3
+--- /dev/null
++++ b/.novadev/knowledge/features/FEAT-0026-todo-filing/work.md
+@@ -0,0 +1,34 @@
++---
++type: Work History
++title: FEAT-0026 — work history
++description: Every todo, record and commit that built FEAT-0026 (Filing a todo from chat).
++generated: { by: process:novadev-sync }
++---
++
++# Work
++
++<!-- DERIVED by `novadev sync` from the todo records and archived test rounds.
++     Do not hand-edit inside the markers; anything outside them is preserved. -->
++
++<!-- novadev:work:begin -->
++The work that built [FEAT-0026 — Filing a todo from chat](feature.md).
++
++## Todos
++
++- `2026-11-10_2/09-history-todo-filing` — completed · 2026-11-10 · archived
++- `2026-11-12_1/05-file-todo-new-batch` — completed · 2026-12-01
++- `2026-11-24_1/01-todo-recipient` — completed · 2026-11-24 · archived
++- `2026-11-29_1/01-parallel-worktrees-same-numbers` — needstest · 2026-12-01
++
++## Commits
++
++- `5c9f453` — 2026-11-10_2/09-history-todo-filing
++- `dc73f7e` — 2026-11-10_2/09-history-todo-filing
++- `6655fee` — 2026-11-10_2/09-history-todo-filing
++- `6b42886` — 2026-11-12_1/05-file-todo-new-batch
++- `c107377` — 2026-11-24_1/01-todo-recipient
++- `0e88111` — 2026-11-24_1/01-todo-recipient
++- `6a6e92b` — 2026-11-29_1/01-parallel-worktrees-same-numbers
++
++_Linked by `**Feature:** FEAT-0026` in each todo's record._
++<!-- novadev:work:end -->
+
+=================== 06b-outside.txt
+outside per git grep: tests/features.test.ts tests/numbers.test.ts tests/renumber.test.ts 
+
+=================== 07-batch-before.txt
+# before: lines naming 2026-11-12_1 per file
+.novadev/totest/FEAT-0025-unique-numbers-and-renumber/test-plan.md:2
+.novadev/todos/2026-11-12_1/completed.md:2
+.novadev/todos/2026-11-29_1/01-parallel-worktrees-same-numbers/ai_completed.md:1
+.novadev/knowledge/wiki/workflows.md:1
+.novadev/knowledge/features/FEAT-0026-todo-filing/feature.md:2
+.novadev/knowledge/features/FEAT-0026-todo-filing/work.md:2
+.novadev/knowledge/features/FEAT-0024-todo-recipients/feature.md:1
+.novadev/knowledge/log.md:16
+.novadev/knowledge/features/FEAT-0019-worktree-command/work.md:4
+.novadev/knowledge/features/FEAT-0019-worktree-command/feature.md:1
+.novadev/knowledge/features/FEAT-0014-work-lock/feature.md:1
+.novadev/knowledge/features/FEAT-0010-test-result-recording/feature.md:1
+.novadev/knowledge/features/FEAT-0014-work-lock/work.md:4
+.novadev/knowledge/features/FEAT-0006-totest-queue/work.md:2
+.novadev/knowledge/features/FEAT-0010-test-result-recording/work.md:2
+.novadev/knowledge/features/FEAT-0006-totest-queue/feature.md:1
+.novadev/archive/2026/todos/2026-11-24_1/01-todo-recipient/ai_completed.md:1
+.novadev/archive/2026/todos/2026-11-12_2/01-merge-refuses-second-paused-part/prompt.md:2
+# other batches of the day / longer:       1 2026-11-12_10 
+.novadev/archive/2026/todos: 2026-11-10_1 2026-11-10_2 2026-11-12_2 2026-11-24_1 2026-11-24_2 2026-11-24_3  .novadev/todos: 2026-11-12_1 2026-11-29_1 README.md 
+
+=================== 08-batch-dry-vs-real.txt
+dry run and real run name the same folders, files and mentions: true
+2026-11-12_1 → 2026-11-12_3 | rewritten: 18 files, 47 mentions | unsure: 0
+recorded: ["features/FEAT-0006-totest-queue/feature.md","features/FEAT-0010-test-result-recording/feature.md","features/FEAT-0014-work-lock/feature.md","features/FEAT-0019-worktree-command/feature.md","features/FEAT-0024-todo-recipients/feature.md","features/FEAT-0026-todo-filing/feature.md","wiki/workflows.md"]
+next: ["Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md)."]
+
+=================== 09-batch-sync.txt
+derived: regenerated 2 file(s)
+
+complete, held in todos/ for 3 more day(s) so recent work stays visible:
+  ✓ 2026-11-12_3 — done 2026-12-01, archives 2026-12-04
+
+NEXT ACTIONS — you (2):
+  → 2026-11-29_1/02-second-test-round-on-a-task-branch has no record yet — do the work, then record it
+  → postponed/tests-md-wording.md: check its trigger — "the next version bump (consumer worktrees re-sync then anyway), or a quiet moment with few open consumer worktrees"
+
+WAITING ON A TESTER — an agent that did not build it runs `/novadev-test` (1):
+  ◎ totest/FEAT-0025-unique-numbers-and-renumber — 6 scenario(s) to test for 2026-11-29_1/01-parallel-worktrees-same-numbers
+
+=================== 10-checker-batch.txt
+ok   moved: .novadev/todos/2026-11-12_1 → .novadev/todos/2026-11-12_3
+ok   batch 2026-11-12_1: 0 line(s) still name the old number outside "unsure" (0 line(s) under "unsure")
+ok   0 tracked file(s) of .novadev/ are gone without a move
+info the text of 18 file(s) differs from HEAD; the lines below are every difference that is NOT old → new — read them:
+       .novadev/knowledge/features/FEAT-0006-totest-queue/feature.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (83 → 83 lines)
+         - generated: { by: claude-code/claude-opus-5-5, at: 2026-11-24T19:17:08+01:00 }
+         - stale_after: 2027-11-24T19:17:08+01:00
+         + generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:18:21+01:00 }
+         + stale_after: 2027-12-01T16:18:21+01:00
+       .novadev/knowledge/features/FEAT-0010-test-result-recording/feature.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (71 → 71 lines)
+         - generated: { by: claude-code/claude-opus-5-5, at: 2026-11-24T19:17:08+01:00 }
+         - stale_after: 2027-11-24T19:17:08+01:00
+         + generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:18:21+01:00 }
+         + stale_after: 2027-12-01T16:18:21+01:00
+       .novadev/knowledge/features/FEAT-0014-work-lock/feature.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (103 → 103 lines)
+         - generated: { by: claude-code/claude-fable-5-2, at: 2026-11-12T15:39:48+01:00 }
+         - stale_after: 2027-11-12T15:39:48+01:00
+         + generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:18:21+01:00 }
+         + stale_after: 2027-12-01T16:18:21+01:00
+       .novadev/knowledge/features/FEAT-0019-worktree-command/feature.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (82 → 82 lines)
+         - generated: { by: claude-code/claude-fable-5-2, at: 2026-11-12T15:39:48+01:00 }
+         - stale_after: 2027-11-12T15:39:48+01:00
+         + generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:18:21+01:00 }
+         + stale_after: 2027-12-01T16:18:21+01:00
+       .novadev/knowledge/features/FEAT-0024-todo-recipients/feature.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (90 → 90 lines)
+         - generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:16:46+01:00 }
+         - stale_after: 2027-12-01T16:16:46+01:00
+         + generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:18:21+01:00 }
+         + stale_after: 2027-12-01T16:18:21+01:00
+       .novadev/knowledge/features/FEAT-0026-todo-filing/feature.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (75 → 75 lines)
+         - generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:16:46+01:00 }
+         - stale_after: 2027-12-01T16:16:46+01:00
+         + generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:18:21+01:00 }
+         + stale_after: 2027-12-01T16:18:21+01:00
+       .novadev/knowledge/log.md: 7 line(s) are new or differ beyond the number, 0 line(s) of HEAD are gone (149 → 156 lines)
+         + * **Update**: [The testing queue (totest), walked by a tester agent](features/FEAT-0006-totest-queue/feature.md) — Batch 2026-11-12_1 was renamed to 2026-11-12_3 (`novadev renumber batch`): what this page cites of it names the new batch. (claude-code/claude-fable-5-2-tester)
+         + * **Update**: [Recording test results — the tester's, and a person's](features/FEAT-0010-test-result-recording/feature.md) — Batch 2026-11-12_1 was renamed to 2026-11-12_3 (`novadev renumber batch`): what this page cites of it names the new batch. (claude-code/claude-fable-5-2-tester)
+         + * **Update**: [The work lock: waypoints, pause and resume](features/FEAT-0014-work-lock/feature.md) — Batch 2026-11-12_1 was renamed to 2026-11-12_3 (`novadev renumber batch`): what this page cites of it names the new batch. (claude-code/claude-fable-5-2-tester)
+         + * **Update**: [novadev worktree: one worktree per task across repositories](features/FEAT-0019-worktree-command/feature.md) — Batch 2026-11-12_1 was renamed to 2026-11-12_3 (`novadev renumber batch`): what this page cites of it names the new batch. (claude-code/claude-fable-5-2-tester)
+         + * **Update**: [Todo recipients](features/FEAT-0024-todo-recipients/feature.md) — Batch 2026-11-12_1 was renamed to 2026-11-12_3 (`novadev renumber batch`): what this page cites of it names the new batch. (claude-code/claude-fable-5-2-tester)
+         + * **Update**: [Filing a todo from chat](features/FEAT-0026-todo-filing/feature.md) — Batch 2026-11-12_1 was renamed to 2026-11-12_3 (`novadev renumber batch`): what this page cites of it names the new batch. (claude-code/claude-fable-5-2-tester)
+       .novadev/knowledge/wiki/workflows.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (133 → 133 lines)
+         - generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T16:09:59+01:00 }
+         - stale_after: 2027-03-01T16:09:59+01:00
+         + generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:18:21+01:00 }
+         + stale_after: 2027-03-01T16:18:21+01:00
+ok   0 changed file(s) the answer's "rewritten" does not name (derived files and the log aside)
+ok   0 file(s) under "rewritten" that are the same as in HEAD
+ok   0 "verified" stamp(s) lost
+ok   the log gained 7 "Update" entr(ies) for 7 recorded concept(s)
+ok   0 change(s) outside .novadev/
+info work.md of 25 feature(s) compared with HEAD (todos and commits)
+ok   `novadev sync` lists no PROBLEMS
+ok   `novadev sync` has no "since the last commit" action
+ok   `novadev sync --check` says what it said before, the number aside (exit 0)
+ok   `novadev doctor` says what it said before, the number aside (exit 0)
+ok   `novadev links` says what it said before, the number aside (exit 0)
+ok   `novadev status` says what it said before, the number aside (exit 0)
+ok   `novadev todo list --json` says what it said before, the number aside (exit 0)
+ok   `novadev features` says what it said before, the number aside (exit 0)
+
+renumber-check: every check passed
+
+=================== 11-todo-before.txt
+# before: lines naming 2026-11-29_1/01 per file
+.novadev/totest/FEAT-0025-unique-numbers-and-renumber/test-plan.md:1
+.novadev/knowledge/features/FEAT-0026-todo-filing/work.md:2
+.novadev/knowledge/features/FEAT-0005-features-and-links/feature.md:1
+.novadev/todos/2026-11-29_1/01-parallel-worktrees-same-numbers/prompt.md:1
+.novadev/knowledge/memories/numbers-by-looking-not-by-a-counter.md:1
+.novadev/knowledge/features/FEAT-0025-unique-numbers-and-renumber/feature.md:2
+.novadev/knowledge/features/FEAT-0026-todo-filing/feature.md:1
+.novadev/todos/2026-11-12_3/05-file-todo-new-batch/ai_completed.md:1
+.novadev/knowledge/wiki/workflows.md:1
+.novadev/knowledge/log.md:11
+.novadev/knowledge/features/FEAT-0025-unique-numbers-and-renumber/work.md:2
+.novadev/knowledge/features/FEAT-0005-features-and-links/work.md:2
+.novadev/knowledge/features/FEAT-0002-batches-and-status/feature.md:1
+.novadev/knowledge/features/FEAT-0002-batches-and-status/work.md:2
+# lines naming the other todo 2026-11-29_1/02: 1
+# bare folder name outside its batch: 12 files
+
+=================== 12-todo-dry-vs-real.txt
+dry run and real run name the same folders, files and mentions: true
+2026-11-29_1/01-parallel-worktrees-same-numbers → 2026-11-29_1/03-parallel-worktrees-same-numbers | rewritten: 14 files, 30 mentions | unsure: 0
+.novadev/knowledge/features/FEAT-0002-batches-and-status/feature.md (1)
+.novadev/knowledge/features/FEAT-0002-batches-and-status/work.md (2)
+.novadev/knowledge/features/FEAT-0005-features-and-links/feature.md (1)
+.novadev/knowledge/features/FEAT-0005-features-and-links/work.md (2)
+.novadev/knowledge/features/FEAT-0025-unique-numbers-and-renumber/feature.md (2)
+.novadev/knowledge/features/FEAT-0025-unique-numbers-and-renumber/work.md (2)
+.novadev/knowledge/features/FEAT-0026-todo-filing/feature.md (1)
+.novadev/knowledge/features/FEAT-0026-todo-filing/work.md (2)
+.novadev/knowledge/log.md (11)
+.novadev/knowledge/memories/numbers-by-looking-not-by-a-counter.md (1)
+.novadev/knowledge/wiki/workflows.md (1)
+.novadev/todos/2026-11-12_3/05-file-todo-new-batch/ai_completed.md (1)
+.novadev/todos/2026-11-29_1/03-parallel-worktrees-same-numbers/prompt.md (2)
+.novadev/totest/FEAT-0025-unique-numbers-and-renumber/test-plan.md (1)
+recorded: ["features/FEAT-0002-batches-and-status/feature.md","features/FEAT-0005-features-and-links/feature.md","features/FEAT-0025-unique-numbers-and-renumber/feature.md","features/FEAT-0026-todo-filing/feature.md","memories/numbers-by-looking-not-by-a-counter.md","wiki/workflows.md"]
+next: ["Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md)."]
+
+=================== 13-todo-sync.txt
+
+complete, held in todos/ for 3 more day(s) so recent work stays visible:
+  ✓ 2026-11-12_3 — done 2026-12-01, archives 2026-12-04
+
+NEXT ACTIONS — you (2):
+  → 2026-11-29_1/02-second-test-round-on-a-task-branch has no record yet — do the work, then record it
+  → postponed/tests-md-wording.md: check its trigger — "the next version bump (consumer worktrees re-sync then anyway), or a quiet moment with few open consumer worktrees"
+
+WAITING ON A TESTER — an agent that did not build it runs `/novadev-test` (1):
+  ◎ totest/FEAT-0025-unique-numbers-and-renumber — 6 scenario(s) to test for 2026-11-29_1/03-parallel-worktrees-same-numbers
+
+=================== 14-checker-todo.txt
+ok   moved: .novadev/todos/2026-11-29_1/01-parallel-worktrees-same-numbers → .novadev/todos/2026-11-29_1/03-parallel-worktrees-same-numbers
+ok   todo 2026-11-29_1/01-parallel-worktrees-same-numbers: 0 line(s) still name the old number outside "unsure" (0 line(s) under "unsure")
+ok   0 tracked file(s) of .novadev/ are gone without a move
+info the text of 14 file(s) differs from HEAD; the lines below are every difference that is NOT old → new — read them:
+       .novadev/knowledge/features/FEAT-0002-batches-and-status/feature.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (61 → 61 lines)
+         - generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T16:09:59+01:00 }
+         - stale_after: 2027-12-01T16:09:59+01:00
+         + generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:18:49+01:00 }
+         + stale_after: 2027-12-01T16:18:49+01:00
+       .novadev/knowledge/features/FEAT-0005-features-and-links/feature.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (68 → 68 lines)
+         - generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T16:09:59+01:00 }
+         - stale_after: 2027-12-01T16:09:59+01:00
+         + generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:18:49+01:00 }
+         + stale_after: 2027-12-01T16:18:49+01:00
+       .novadev/knowledge/features/FEAT-0025-unique-numbers-and-renumber/feature.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (86 → 86 lines)
+         - generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:16:46+01:00 }
+         - stale_after: 2027-12-01T16:16:46+01:00
+         + generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:18:49+01:00 }
+         + stale_after: 2027-12-01T16:18:49+01:00
+       .novadev/knowledge/features/FEAT-0026-todo-filing/feature.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (75 → 75 lines)
+         - generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:18:21+01:00 }
+         - stale_after: 2027-12-01T16:18:21+01:00
+         + generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:18:49+01:00 }
+         + stale_after: 2027-12-01T16:18:49+01:00
+       .novadev/knowledge/log.md: 6 line(s) are new or differ beyond the number, 0 line(s) of HEAD are gone (156 → 162 lines)
+         + * **Update**: [Batches and the stock-take: novadev new and novadev status](features/FEAT-0002-batches-and-status/feature.md) — Todo 2026-11-29_1/01-parallel-worktrees-same-numbers was renumbered to 2026-11-29_1/03-parallel-worktrees-same-numbers (`novadev renumber todo`): what this page cites of
+         + * **Update**: [Features registry and the link graph](features/FEAT-0005-features-and-links/feature.md) — Todo 2026-11-29_1/01-parallel-worktrees-same-numbers was renumbered to 2026-11-29_1/03-parallel-worktrees-same-numbers (`novadev renumber todo`): what this page cites of it names the new numb
+         + * **Update**: [Unique numbers across worktrees, and novadev renumber](features/FEAT-0025-unique-numbers-and-renumber/feature.md) — Todo 2026-11-29_1/01-parallel-worktrees-same-numbers was renumbered to 2026-11-29_1/03-parallel-worktrees-same-numbers (`novadev renumber todo`): what this page cite
+         + * **Update**: [Filing a todo from chat](features/FEAT-0026-todo-filing/feature.md) — Todo 2026-11-29_1/01-parallel-worktrees-same-numbers was renumbered to 2026-11-29_1/03-parallel-worktrees-same-numbers (`novadev renumber todo`): what this page cites of it names the new number. (claude-code/cla
+         + * **Update**: [A new number is found by looking at every worktree and branch of the clone — there is no counter](memories/numbers-by-looking-not-by-a-counter.md) — Todo 2026-11-29_1/01-parallel-worktrees-same-numbers was renumbered to 2026-11-29_1/03-parallel-worktrees-same-numbers (`novadev ren
+         + * **Update**: [Workflows](wiki/workflows.md) — Todo 2026-11-29_1/01-parallel-worktrees-same-numbers was renumbered to 2026-11-29_1/03-parallel-worktrees-same-numbers (`novadev renumber todo`): what this page cites of it names the new number. (claude-code/claude-fable-5-2-tester)
+       .novadev/knowledge/memories/numbers-by-looking-not-by-a-counter.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (38 → 38 lines)
+         - generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T16:09:59+01:00 }
+         - stale_after: 2027-05-30T16:09:59+01:00
+         + generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:18:49+01:00 }
+         + stale_after: 2027-05-30T16:18:49+01:00
+       .novadev/knowledge/wiki/workflows.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (133 → 133 lines)
+         - generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:18:21+01:00 }
+         - stale_after: 2027-03-01T16:18:21+01:00
+         + generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:18:49+01:00 }
+         + stale_after: 2027-03-01T16:18:49+01:00
+ok   0 changed file(s) the answer's "rewritten" does not name (derived files and the log aside)
+ok   0 file(s) under "rewritten" that are the same as in HEAD
+ok   0 "verified" stamp(s) lost
+ok   the log gained 6 "Update" entr(ies) for 6 recorded concept(s)
+ok   0 change(s) outside .novadev/
+info work.md of 25 feature(s) compared with HEAD (todos and commits)
+ok   `novadev sync` lists no PROBLEMS
+ok   `novadev sync` has no "since the last commit" action
+ok   `novadev sync --check` says what it said before, the number aside (exit 0)
+ok   `novadev doctor` says what it said before, the number aside (exit 0)
+ok   `novadev links` says what it said before, the number aside (exit 0)
+ok   `novadev status` says what it said before, the number aside (exit 0)
+ok   `novadev todo list --json` says what it said before, the number aside (exit 0)
+ok   `novadev features` says what it said before, the number aside (exit 0)
+
+renumber-check: every check passed
+
+=================== 15-todo-after.txt
+# after the todo renumbering: any bare '01-parallel-worktrees-same-numbers' left under .novadev/?
+.novadev/knowledge/log.md:34:* **Update**: [Batches and the stock-take: novadev new and novadev status](features/FEAT-0002-batches-and-status/feature.md) — Todo 2026-11-29_1/01-parallel-worktrees-same-numbers was renumbered to 2026-11-29_1/03-parallel-worktree
+.novadev/knowledge/log.md:35:* **Update**: [Features registry and the link graph](features/FEAT-0005-features-and-links/feature.md) — Todo 2026-11-29_1/01-parallel-worktrees-same-numbers was renumbered to 2026-11-29_1/03-parallel-worktrees-same-numbers (`novad
+.novadev/knowledge/log.md:36:* **Update**: [Unique numbers across worktrees, and novadev renumber](features/FEAT-0025-unique-numbers-and-renumber/feature.md) — Todo 2026-11-29_1/01-parallel-worktrees-same-numbers was renumbered to 2026-11-29_1/03-parallel-work
+.novadev/knowledge/log.md:37:* **Update**: [Filing a todo from chat](features/FEAT-0026-todo-filing/feature.md) — Todo 2026-11-29_1/01-parallel-worktrees-same-numbers was renumbered to 2026-11-29_1/03-parallel-worktrees-same-numbers (`novadev renumber todo`): 
+.novadev/knowledge/log.md:38:* **Update**: [A new number is found by looking at every worktree and branch of the clone — there is no counter](memories/numbers-by-looking-not-by-a-counter.md) — Todo 2026-11-29_1/01-parallel-worktrees-same-numbers was renumbered
+.novadev/knowledge/log.md:39:* **Update**: [Workflows](wiki/workflows.md) — Todo 2026-11-29_1/01-parallel-worktrees-same-numbers was renumbered to 2026-11-29_1/03-parallel-worktrees-same-numbers (`novadev renumber todo`): what this page cites of it names the n
+(end)
+# the other todo of the batch is untouched: 02-second-test-round-on-a-task-branch 03-parallel-worktrees-same-numbers 
+.novadev/todos/2026-11-29_1/03-parallel-worktrees-same-numbers/ai_completed.md:44:- `2026-11-29_1/02-second-test-round-on-a-task-branch` was built in parallel on branch `second-test-round`. Both branc
+# test plan todos: todos: 2026-11-29_1/03-parallel-worktrees-same-numbers
+# gate: ai_completed.md ai_needstest.md prompt.md 
+{
+  "ref": "2026-11-29_1/03-parallel-worktrees-same-numbers",
+  "batch": "2026-11-29_1",
+  "todo": "03-parallel-worktrees-same-numbers",
+  "title": "Parallel worktrees give the same number to different features and to different same-day todos; nothing warns before the merge and nothing renumbers",
+  "state": "needstest",
+  "priority": "normal",
+  "recipient": null,
+{
+  "error": "No open todo matches \"2026-11-29_1/01\" (archived todos are not open)."
+}
+totest — 1 open round(s): 1 for a tester, 0 ask(s) waiting on a person
+  ○ FEAT-0025-unique-numbers-and-renumber  — for a tester: 6 scenario(s) to test
+      6 scenario(s) · rev 1 · never tested
+      todos: 2026-11-29_1/03-parallel-worktrees-same-numbers
+
+
+=================== 03-real-run.json (the feature run's answer)
+{
+  "renumbered": [
+    {
+      "kind": "feature",
+      "from": "FEAT-0009-todo-filing",
+      "to": "FEAT-0026-todo-filing",
+      "moved": [
+        {
+          "from": ".novadev/knowledge/features/FEAT-0009-todo-filing",
+          "to": ".novadev/knowledge/features/FEAT-0026-todo-filing"
+        }
+      ],
+      "rewritten": [
+        {
+          "path": ".novadev/archive/2026/todos/2026-11-10_2/09-history-todo-filing/ai_completed.md",
+          "mentions": 2
+        },
+        {
+          "path": ".novadev/archive/2026/todos/2026-11-10_2/09-history-todo-filing/prompt.md",
+          "mentions": 1
+        },
+        {
+          "path": ".novadev/archive/2026/todos/2026-11-24_1/01-todo-recipient/ai_completed.md",
+          "mentions": 1
+        },
+        {
+          "path": ".novadev/knowledge/features/FEAT-0026-todo-filing/feature.md",
+          "mentions": 2
+        },
+        {
+          "path": ".novadev/knowledge/features/FEAT-0026-todo-filing/tests.md",
+          "mentions": 4
+        },
+        {
+          "path": ".novadev/knowledge/features/FEAT-0026-todo-filing/work.md",
+          "mentions": 4
+        },
+        {
+          "path": ".novadev/knowledge/features/FEAT-0015-todo-command/feature.md",
+          "mentions": 2
+        },
+        {
+          "path": ".novadev/knowledge/features/FEAT-0020-todo-priority-and-order/feature.md",
+          "mentions": 1
+        },
+        {
+          "path": ".novadev/knowledge/features/FEAT-0024-todo-recipients/feature.md",
+          "mentions": 1
+        },
+        {
+          "path": ".novadev/knowledge/features/FEAT-0025-unique-numbers-and-renumber/feature.md",
+          "mentions": 1
+        },
+        {
+          "path": ".novadev/knowledge/features/index.md",
+          "mentions": 2
+        },
+        {
+          "path": ".novadev/knowledge/log.md",
+          "mentions": 4
+        },
+        {
+          "path": ".novadev/todos/2026-11-12_1/05-file-todo-new-batch/ai_completed.md",
+          "mentions": 1
+        },
+        {
+          "path": ".novadev/todos/2026-11-29_1/01-parallel-worktrees-same-numbers/ai_completed.md",
+          "mentions": 1
+        },
+        {
+          "path": ".novadev/totest/FEAT-0025-unique-numbers-and-renumber/test-plan.md",
+          "mentions": 5
+        }
+      ],
+      "unsure": [],
+      "outside": [
+        "tests/features.test.ts",
+        "tests/numbers.test.ts",
+        "tests/renumber.test.ts"
+      ],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+        "Files outside .novadev/ name FEAT-0009 too (under \"outside\"): novadev did not touch them — read them."
+      ],
+      "recorded": [
+        "features/FEAT-0015-todo-command/feature.md",
+        "features/FEAT-0020-todo-priority-and-order/feature.md",
+        "features/FEAT-0024-todo-recipients/feature.md",
+        "features/FEAT-0025-unique-numbers-and-renumber/feature.md",
+        "features/FEAT-0026-todo-filing/feature.md"
+      ]
+    }
+  ]
+}

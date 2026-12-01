@@ -1,0 +1,85 @@
+Scenario 2, third pass on a copy of a REAL, large project — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01).
+The project is the owner's IRRISketch. Copy made with tests/tools/copy-project.sh <its main checkout> <scratch>/irs --keep-default (git clone --no-hardlinks, remote removed; the real project was only read). 7,937 files under .novadev/, 153 batches in todos/, 622 concepts, a knowledge log of 3,973 lines.
+REDACTED: names and text of that project are replaced by <…> here, because this file is kept in novadev's own repository. The numbers are as measured. To see it in full, run the commands again on a copy.
+
+=================== the feature run:  novadev renumber feature FEAT-0001-<feature-slug> --dry-run   then   --by claude-code/claude-fable-5-2-tester
+dry run: 0.34 s, git status empty afterwards.   real run: 0.73 s, exit 0.
+dry run and real run name the same folders, files and mentions: true
+FEAT-0001-<feature-slug> → FEAT-0047-<feature-slug> | moved: [{"from":".novadev/knowledge/features/FEAT-0001-<feature-slug>","to":".novadev/knowledge/features/FEAT-0047-<feature-slug>"},{"from":".novadev/totest/FEAT-0001-<feature-slug>","to":".novadev/totest/FEAT-0047-<feature-slug>"},{"from":".novadev/archive/2026/totest/FEAT-0001-<feature-slug>","to":".novadev/archive/2026/totest/FEAT-0047-<feature-slug>"}]
+rewritten: 1249 files, 2432 mentions | unsure: 0 | outside: 21 | recorded: 19 concepts
+next: ["Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).","Files outside .novadev/ name FEAT-0001 too (under \"outside\"): novadev did not touch them — read them."]
+
+=================== novadev sync after it: exit 0, 'derived: regenerated 3 file(s)', no PROBLEMS
+
+=================== tests/tools/renumber-check.ts check (44 s) — every line it printed that is not a re-stamp or one of the 19 new log entries; long lines cut
+ok   moved: .novadev/knowledge/features/FEAT-0001-<feature-slug> → .novadev/knowledge/features/FEAT-0047-<feature-slug>
+ok   moved: .novadev/totest/FEAT-0001-<feature-slug> → .novadev/totest/FEAT-0047-<feature-slug>
+ok   moved: .novadev/archive/2026/totest/FEAT-0001-<feature-slug> → .novadev/archive/2026/totest/FEAT-0047-<feature-slug>
+FAIL feature FEAT-0001-<feature-slug>: 5 line(s) still name the old number outside "unsure" (0 line(s) under "unsure")
+       .novadev/knowledge/index.md:41: (the line of a folder whose description, from novadev.json, names the OLD ids FEAT-0001… of a repository that was merged in)
+       .novadev/knowledge/index.md:42: (the line of a folder whose description, from novadev.json, names the OLD ids FEAT-0001… of a repository that was merged in)
+       .novadev/novadev.json:38: (that folder description in novadev.json — a file renumber leaves alone by design)
+       .novadev/novadev.json:39: (that folder description in novadev.json — a file renumber leaves alone by design)
+       .novadev/skills/novadev-work.md:805: { "taskId": "FEAT-0001-planner", "scenarios": "rest", "by": "human:<id>",
+ok   0 tracked file(s) of .novadev/ are gone without a move
+info the text of 1248 file(s) differs from HEAD; the lines below are every difference that is NOT old → new — read them:
+       .novadev/knowledge/log.md: 19 line(s) are new or differ beyond the number, 0 line(s) of HEAD are gone (3974 → 3993 lines)
+ok   0 changed file(s) the answer's "rewritten" does not name (derived files and the log aside)
+FAIL 1 file(s) under "rewritten" that are the same as in HEAD
+       .novadev/knowledge/index.md
+ok   0 "verified" stamp(s) lost
+ok   the log gained 19 "Update" entr(ies) for 19 recorded concept(s)
+ok   0 change(s) outside .novadev/
+info work.md of 46 feature(s) compared with HEAD (todos and commits)
+ok   `novadev sync` lists no PROBLEMS
+ok   `novadev sync` has no "since the last commit" action
+FAIL `novadev sync --check` says what it said before, the number aside (exit 0)
+       -   → … and 206 more concept(s) whose sources changed after their last check — `novadev knowledge --drifted` lists them all
+       +   → … and 202 more concept(s) whose sources changed after their last check — `novadev knowledge --drifted` lists them all
+FAIL `novadev doctor` says what it said before, the number aside (exit 1)
+       -   · … and 206 more concept(s) whose sources changed after their last check — `novadev knowledge --drifted` lists them all
+       +   · … and 202 more concept(s) whose sources changed after their last check — `novadev knowledge --drifted` lists them all
+ok   `novadev links` says what it said before, the number aside (exit 0)
+ok   `novadev status` says what it said before, the number aside (exit 0)
+ok   `novadev todo list --json` says what it said before, the number aside (exit 0)
+ok   `novadev features` says what it said before, the number aside (exit 0)
+
+renumber-check: 4 check(s) FAILED
+Command exited with non-zero status 1
+checker: 43.99 s
+
+=================== lines where FEAT-0001 did NOT mean that feature: two about.md pages that map the OLD ids of two repositories merged into the project (git diff -U0, long lines cut)
+-description: "Open first when a <repo A> / <project A> record, commit or chat names FEAT-0001…0007 or batch 2026-11-03_1: <repo A> moved into <the project> as repos/<repo-a> on 2026-11-12 …
++description: "Open first when a <repo A> / <project A> record, commit or chat names FEAT-0047…0007 or batch 2026-11-03_1: <repo A> moved into <the project> as repos/<repo-a> on 2026-11-12 …
+-| totest FEAT-0001, FEAT-0006 | `totest/FEAT-0025-<slug>`, `totest/FEAT-0030-<slug>` (rev 2) |
++| totest FEAT-0047, FEAT-0006 | `totest/FEAT-0025-<slug>`, `totest/FEAT-0030-<slug>` (rev 2) |
+-| FEAT-0001 | [FEAT-0025](../features/FEAT-0025-<slug>/feature.md) | <title> |
++| FEAT-0047 | [FEAT-0025](../features/FEAT-0025-<slug>/feature.md) | <title> |
+-A <repo A> commit message or record that says FEAT-0001…0007 means the right-hand column; in the rest of this bundle those
+-numbers are this project's features (FEAT-0001 is the planner).
++A <repo A> commit message or record that says FEAT-0047…0007 means the right-hand column; in the rest of this bundle those
++numbers are this project's features (FEAT-0047 is the planner).
+-* [<project A> — about this folder: where <repo A>'s knowledge came from, the old→new feature ids, what stayed in <repo A>'s git history](about.md) - Open first when a <repo A> / <project A> record, 
++* [<project A> — about this folder: where <repo A>'s knowledge came from, the old→new feature ids, what stayed in <repo A>'s git history](about.md) - Open first when a <repo A> / <project A> record, 
+-description: "Open first when a <repo B> record, commit, test round or chat names its FEAT-0001…0011 or batch 2026-10-12_1, 2026-11-14_1 or _2: <repo B> moved into this repository as repos/<repo B> o
++description: "Open first when a <repo B> record, commit, test round or chat names its FEAT-0047…0011 or batch 2026-10-12_1, 2026-11-14_1 or _2: <repo B> moved into this repository as repos/<repo B> o
+-| 11 features FEAT-0001…0011 | FEAT-0035…0045 (table below); their `touches` under `repos/<repo B>/` |
++| 11 features FEAT-0047…0011 | FEAT-0035…0045 (table below); their `touches` under `repos/<repo B>/` |
+-| FEAT-0001 | [FEAT-0035](../features/FEAT-0035-<slug>/feature.md) | <title> |
++| FEAT-0047 | [FEAT-0035](../features/FEAT-0035-<slug>/feature.md) | <title> |
+-* [<repo B> (repos/<repo B>) — about this folder: where its knowledge came from, the old→new feature ids and batches, what stayed in its git history](about.md) - Open first when a <repo B> record, co
++* [<repo B> (repos/<repo B>) — about this folder: where its knowledge came from, the old→new feature ids and batches, what stayed in its git history](about.md) - Open first when a <repo B> record, co
+
+=================== drifted concepts (novadev knowledge --drifted): 211 of 622 at the start; after the feature run with --by: 207; after the batch run with --by: 176
+the feature run recorded 19 concepts; the batch run 98 (42 of them are transcripts of one reference folder).
+after the batch renumbering with --by: knowledge — 176 of 622 match (drifted)   (207 before it, 211 at the start)
+concepts whose generated stamp now names the renumbering actor: 115 of 622
+log lines (wc -l): 3,973 at the start → 4,090
+
+=================== the batch run:  novadev renumber batch 2026-09-28_2 --by …   (1.78 s)
+2026-09-28_2 → 2026-09-28_5 | rewritten: 217 files, 352 mentions | recorded: 98 concepts
+sync: exit 0, no PROBLEMS. renumber-check: moved ok; 0 lines still name the old batch; 0 tracked files gone; 0 changed files outside "rewritten"; 0 verified stamps lost; the log gained 98 Update entries for 98 recorded concepts; 0 changes outside .novadev/; 46 work.md compared; links, status, todo list --json and features say what they said before. sync --check and doctor differ from the baseline only in the list of drifted concepts: '… and 202 more concept(s) whose sources changed after their last check' became '… and 171 more'.
+
+=================== the todo run:  novadev renumber todo 2026-10-08_4/19-<todo-slug>   (no --by)
+2026-10-08_4/19-<todo-slug> → 2026-10-08_4/21-<todo-slug> | rewritten: 33 files, 67 mentions | unsure: 0
+sync: exit 0, no PROBLEMS, and 10 NEXT ACTIONS '<concept> changed since the last commit, but its "generated" stamp did not — record the change' (as designed without --by). renumber-check: moved ok; 0 lines still name the old ref; every changed line is old → new; 0 changes outside .novadev/.

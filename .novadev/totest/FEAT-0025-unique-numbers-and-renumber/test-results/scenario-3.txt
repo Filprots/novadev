@@ -1,0 +1,37 @@
+## Scenario 3 — The clash as it happened: two branches, one number, cured before the merge
+
+pass — the clash stops the gate, `renumber clashes` cures it in one run, and the merge leaves two features and two batches. Two small findings.
+
+What I ran: a copy (tests/tools/copy-project.sh), the clash built by tests/tools/make-clash.sh — alpha made FEAT-0026-alpha-thing and 2026-12-01_1/01-alpha-work with novadev, committed, merged into main (`git merge`, `sync --after-merge`); beta, without main merged, got BY HAND FEAT-0026-beta-thing, 2026-12-01_1/01-beta-work with a record and a gate, and a test task (`totest --new`), committed.
+
+Step 3, in beta: `sync --check` exit 1 with two PROBLEM lines, one per clash, each naming both owners and the command — "knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — … `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one)" and "todos/2026-12-01_1: there is another batch of this name on the default branch main (01-alpha-work) — … `novadev renumber batch 2026-12-01_1`". `worktree gate beta`: "✗ gate FAILED for beta", exit 1.
+
+Step 4: `renumber clashes --dry-run` listed both clashes (feature → FEAT-0027-beta-thing with its test task folder; batch → 2026-12-01_2) and left `git status` empty. `renumber clashes --by …` did the same two; `sync` exit 0 with no PROBLEMS; my checker: every moved folder is in place, no mention of FEAT-0026 or 2026-12-01_1 is left in beta, every changed line is old → new (plus the re-stamp and one log entry), nothing outside .novadev/. After the commit: `sync --check` exit 0, `worktree gate beta`: "✓ gate passed for beta". A second `renumber clashes --dry-run` answers "No number of this branch is taken by something else on the default branch."
+
+Step 5: `git merge beta` on main: no conflict. `sync --after-merge` committed 2 regenerated files. `sync --check` exit 0. Main has FEAT-0026-alpha-thing and FEAT-0027-beta-thing, batches 2026-12-01_1 (01-alpha-work) and 2026-12-01_2 (01-beta-work); 0 lines say "duplicate id" or "share the number" in sync, doctor and links; `todo show 2026-12-01_1/01` names 01-alpha-work and `todo show 2026-12-01_2/01` names 01-beta-work; beta's records say `**Feature:** FEAT-0027` and `**Test:** FEAT-0027-beta-thing`, alpha's says FEAT-0026; each work.md lists its own todo.
+
+FINDING (small): the dry run of `clashes` is not the same list as the real run. For the second clash (the batch) it names two files at the path they have BEFORE the first renumbering of the same run: .novadev/knowledge/features/FEAT-0026-beta-thing/work.md and .novadev/totest/FEAT-0026-beta-thing/test-plan.md; the real run names them under FEAT-0027-beta-thing.
+
+FINDING (small): a line that meant neither feature was changed. The FEAT-0025 test plan, written before either feature existed, said "each one past the last (FEAT-0026, 0027, 0028,". Beta's renumbering made it "(FEAT-0027, 0027, 0028," and the merge brought that to main.
+
+Observation: the gate's failure text shows the last lines of `sync --check` ("sync --check: ✗ 2 problem(s)"), not the two PROBLEM lines; one must run `sync --check` to read them.
+
+**Tested by:** claude-code/claude-fable-5-2-tester
+
+
+Attached: scenario-3-scenario-3-evidence.txt
+
+partial — off-script, another order of the same steps: when the default branch is merged INTO the task branch first, the clash is no longer seen, and novadev's own merge command lands it. The scenario as written passed (first result); this is a further run.
+
+V3, a todo-only clash (copy s4c): alpha filed 2026-12-01_1/01-alpha-work with novadev, recorded it, was merged into main. Beta got 2026-12-01_1/01-beta-work by hand, with a record, committed. In beta, before main is merged: `sync --check` exit 1 with "✗ todos/2026-12-01_1: there is another batch of this name on the default branch main (01-alpha-work) …" and `worktree gate beta`: "✗ gate FAILED for beta". Then `git merge main` in beta (what `novadev worktree sync` and the merge queue do) and `sync --after-merge`. After that, with nothing renumbered: `sync --check` exit 0 and not one line about the number; `worktree gate beta`: "✓ gate passed for beta"; `renumber clashes --dry-run`: "No number of this branch is taken by something else on the default branch."; the batch folder holds 01-alpha-work and 01-beta-work; `todo show 2026-12-01_1/01`: "matches 2 todos".
+
+V4, the same clash landed with the lead's command (copy s4d): in beta `worktree gate beta` FAILED. On main `novadev worktree merge beta --yes` answered "✓ on the newest default branch", "✓ the gate passed on the merged result", "✓ merged beta into project main". Main now has todos/2026-12-01_1 with 01-alpha-work and 01-beta-work.
+
+V1, the feature + batch clash of this scenario with main merged into beta first (copy s4b): `sync --check` exit 1, but only with the older line "duplicate id FEAT-0026 (also FEAT-0026-alpha-thing)", which names no command; the batch clash is only the action "share the number 01"; `renumber clashes --dry-run` again answers that there is nothing. So after a `worktree sync` the one-run cure is gone, and what is left is the two-owner cure of scenario 4 (lines under unsure).
+
+Why it matters: feature.md says a todo number of a task branch that the default branch gave to something else is a PROBLEM, so the gate fails before the merge. That holds only until the task branch has merged the default branch.
+
+**Tested by:** claude-code/claude-fable-5-2-tester
+
+
+Attached: scenario-3-scenario-3-4-variations-evidence.txt
