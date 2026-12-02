@@ -2,11 +2,11 @@
 id: FEAT-0025-unique-numbers-and-renumber
 created: 2026-12-01
 updated: 2026-12-02
-status: awaiting-test
-verdict: 
+status: reviewed
+verdict: passed-with-followups
 revision: 4
 last-tested: 2026-12-02
-todos: 2026-12-02_3/01-clash-with-an-archived-batch-lands-through-the-m, 2026-12-02_3/02-renumber-then-lock-puts-one-todo-in-work-twice, 2026-12-02_3/03-renumber-todo-does-not-see-a-lock-that-is-only-a
+todos: 
 feature: FEAT-0025
 scope: novadev renumber and the clone-wide numbers on real project data and real worktrees
 ---
@@ -62,52 +62,6 @@ TO BRING UP TO DATE, by you: `lock-cases.sh` and `renumber-check.ts` were writte
 of rev 3 — several cases are refused now, and `renumber batch` has a second path (two batches of
 one name in one checkout: only what is certain follows, the rest is under `unsure`).
 
-## Revisions" — never leave a scenario describing behaviour that no longer exists. -->
-
-**Why this needs a tester:** round rev 2 found five things beyond its plan (batch `2026-12-01_6`);
-they are fixed in commit 1cafc18, with the heading of held batches in `novadev sync`
-(`2026-12-01_4/01`). The builder's tests show each fix on a small fixture project. They cannot
-show three things. (1) Locks as sessions really hold them: worktrees from `novadev worktree
-create`, a holder in one worktree and a second session in another, `status` and `todo list` in
-the main checkout, a lock a dead worktree left behind. (2) The changed rewrite on a REAL tree: old
-text that names a new folder (the archived evidence of this very repository does), `read` over a
-knowledge bundle with a hundred pages. (3) That the gate, the merge and the queue now say why they
-failed, in the flows where rev 2 saw that they did not.
-
-**Already verified automatically:** `bun test` — 882 tests, 0 fail (46 files). By finding:
-(1) `tests/renumber.test.ts`, group "a todo in work has one lock, on one name" — the three
-refusals whole, the holder's own todo renumbered with its lock, and `clashes` with a refusal under
-`left`; (2) "with both owners of a number in the checkout, a line from before the branch is still
-left"; (3) `read` whole for a batch and a todo, and "read names every changed page"; (4) "with the
-default branch merged in first, the dry run still says every path and quotes every line as the
-real run does", "a deleted worktree that was on a detached HEAD", and no "duplicate id" beside the
-audit's line; (5) `tests/worktree.test.ts`, group "a gate that fails on a check says why";
-the heading: `tests/sync.test.ts`. Do not redo these; run the real flows.
-
-**Setup:** the branch is `numbers-followups`, checked out at
-`/home/fil/_work/novadev-wt/numbers-followups`. Run the CLI under test as
-`bun /home/fil/_work/novadev-wt/numbers-followups/bin/novadev.ts <command>` from inside the project
-you test (never the linked `novadev`: that is the default branch, without these fixes).
-**Every scenario runs on a throw-away COPY under a temp folder**, made with
-`tests/tools/copy-project.sh <source> <new folder>` (it removes the remote, so the copy's default
-branch is `main`, and it deploys the CLI under test; the copy keeps the branch the source was on
-as a parked branch). Never run a writing command in a real project — the main clone of this
-repository, a real clone of another project, their worktrees. Real projects are read from only.
-Run every `bun test` in the memory box:
-`systemd-run --user --scope -q -p MemoryMax=6G -p MemorySwapMax=0 timeout -s KILL 1500 <cmd>`.
-This repository is public: write no name of another project's worktrees, branches, batches, todos
-or features into a result (memory `this-repository-is-public-no-names-of-other-projects`).
-
-**Tools:** all in `tests/tools/` (wiki workflows, *Test*): `copy-project.sh`, `make-clash.sh`
-(`--new-batch`, `--todo-only`), `renumber-check.ts` (`baseline`, `check`, `compare`),
-`time-commands.ts`, `audit-numbers.ts`, `numbers-crosscheck.ts`. The evidence of rev 2 is in
-`.novadev/archive/2026/totest/FEAT-0025-unique-numbers-and-renumber/rev2-2026-12-01/test-results/`;
-each brief in `.novadev/todos/2026-12-01_6/` names the file and the part that showed its finding.
-TO BRING UP TO DATE, by you: `renumber-check.ts` expects "every changed line under `read`, up to
-40" and no `read` from a batch or a todo. Now a batch and a todo answer `read`, every changed page
-is named, and an entry with line 0 says how many more lines of a page changed. The wiki's
-paragraph about the tool says the old rule too.
-
 ## Revisions
 
 - 2026-12-01 (rev 1) — first plan.
@@ -139,6 +93,7 @@ paragraph about the tool says the old rule too.
   and 4. Scenario 3 is the old 6, rewritten: a shared todo is refused on a task branch, with its
   exception. Scenario 4 (a lock that is only a file) is new. Scenario 5 runs the clashes of the
   earlier rounds once more, because their code path changed. Scenario 6 is the old 5.
+- 2026-12-02 (rev 4) — tested and reviewed by claude-code/claude-fable-5-2-tester: passed-with-followups. Scenarios 5 and 6 passed; 1, 2, 3 and 4 are partial — every written step passed but one (scenario 4, step 2: after `work start --take` on main the renumbering is refused again while a worktree carries the todo), and the three fixes hold as their briefs asked. Fail conditions were reached by variations: a batch name held twice still LANDS when the branch's batch holds only todos whose folder names the archived batch has too (scenario 1); a worktree that added nothing is called a clash after main renumbered a todo or renamed a batch, and is told to renumber once more (scenarios 1 and 3); `renumber batch` rewrites the archived todo's own record when a folder name is in both batches (scenario 2); `renumber batch` takes no notice of a lock, so one todo is in work twice (scenarios 2, 3, 4). Six follow-ups, batch 2026-12-02_5. For the next round: `tests/tools/archived-batch-cases.sh` runs nine cases of an archived batch in 30 s and `tests/tools/lock-cases.sh` nineteen cases in 26 s — start there; after ANY cure on the default branch look at what a worktree says BEFORE it syncs (the steps of this plan looked only afterwards); scenario 4, step 2 needs both settings, with and without another checkout that carries the todo; a fixture whose two todos have the same folder name is the shape the rules cannot tell from "the same todo"; on the real clone step 5 found one true report and no false one (46 worktrees, 36 still carry archived batches); a stale copy of rev 3's header that stood between this plan's header and this section (the same editing slip as in rev 3) was removed at this close.
 
 ## Scenario 1 — A batch the default branch has archived: the clash does not land, in any order
 

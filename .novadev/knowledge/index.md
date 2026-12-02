@@ -15,7 +15,7 @@ okf_version: "0.2"
 
 # Memories
 
-* [Memories](memories/index.md) - 8 lessons (6 gotchas, 2 decisions) — open the ones whose line touches your task
+* [Memories](memories/index.md) - 9 lessons (7 gotchas, 2 decisions) — open the ones whose line touches your task
 
 # Features
 

@@ -13,8 +13,8 @@ sources:
   - resource: repo:src/sync.ts
   - resource: repo:src/deploy.ts
   - resource: repo:README.md
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-02T20:02:32+01:00 }
-stale_after: 2027-03-02T20:02:32+01:00
+generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-02T20:41:26+01:00 }
+stale_after: 2027-03-02T20:41:26+01:00
 ---
 
 # Workflows
@@ -60,7 +60,7 @@ Not tests: `bun test` does not run them. They drive what fixtures cannot show �
 of a real project, with real worktrees and real merges. Each prints its usage when it is run
 without arguments. In a copy, run the CLI under test as `bun <this checkout>/bin/novadev.ts …`,
 never the linked `novadev`. Built for round `FEAT-0025-unique-numbers-and-renumber` (rev 1 and
-rev 2, 2026-12-01; rev 3, 2026-12-02).
+rev 2, 2026-12-01; rev 3 and rev 4, 2026-12-02).
 
 - `tests/tools/copy-project.sh <source checkout> <new folder> [--worktrees N] [--branches M] [--keep-default]`
   — a throw-away copy: `git clone --no-hardlinks`, the remote removed, branch `main` made and
@@ -83,11 +83,32 @@ rev 2, 2026-12-01; rev 3, 2026-12-02).
   `novadev worktree merge` merges `main` INTO the worktree first, so after one attempt "the cure
   before the default branch is merged in" no longer exists: `--no-merge-attempt` keeps it,
   `--merge-main-first` is the other order by hand. The answers stay in `<copy>-clash-run/`.
-- `tests/tools/lock-cases.sh <new folder> [<case>…]` — `novadev renumber todo` against the lock of
-  a todo in work: ten cases, each in a fresh copy, one line each (about 8 s for all). Five must be
-  refused or keep the lock (`holder`, `elsewhere`, `batch-lock`, `paused`, `own-todo`); four ask
-  whether one todo ends up in work under two names (`then-start`, `sibling`, `parked-branch`,
-  `paused-travels`: in round rev 3 all four did); `dead-worktree` is the lock of a deleted worktree.
+  Since round rev 4: `--queue-only` (the merge queue alone, before the cure and after it — no
+  `novadev worktree merge` at all), `--cure-batch <batch>` (`renumber batch` instead of
+  `renumber clashes`) and `--archive-day` (after the landing, on `main`: `doctor`, the batch's
+  `completed.md` set back, `novadev sync`, and whether the batch the fixture archived changed).
+- `tests/tools/archived-batch-cases.sh <new folder> [<case>…]` — a batch the default branch has
+  ARCHIVED and what a task branch still has of that name: nine cases, each in a fresh copy, one
+  line each (about 30 s for all), the whole output per case in a log. `two-todos` is the full run
+  of a branch that added two todos to an archived batch (records, a spark and a test task that name
+  both batches' todos; checked by `renumber-check.ts`). `same-folder` and `same-folder-cure`: a
+  second batch of the same name whose todo has the folder name of an archived one (round rev 4: it
+  lands, and the cure rewrites the archived record). `stale`, `stale-renumbered`, `stale-removed`,
+  `renamed-on-main`: worktrees that added nothing (rev 4: three of the four are called a clash).
+  `branch-archives`, `file-in-shared`: a branch that archives, and a merge that conflicts.
+- `tests/tools/lock-cases.sh <new folder> [<case>…]` — `novadev renumber` against a todo that is in
+  work, or that another place also has: nineteen cases, each in a fresh copy, one line each (about
+  26 s for all). An answer is one word with the reason of a refusal, read off its sentence
+  ("refused (one todo: the default branch has it)", "refused (a lock that is only a file)", …); a
+  refusal the tool does not know is printed as "error" — then read the log and teach the tool the
+  sentence. The ten cases of rev 3: `holder`, `elsewhere`, `batch-lock`, `paused` (refused),
+  `own-todo` (the lock follows), `then-start`, `sibling`, `parked-branch`, `paused-travels` (in
+  work twice in rev 3, refused since rev 4), `dead-worktree`. Since rev 4: `exception`,
+  `exception-window`, `exception-held` (a todo whose number really is held twice while a second
+  worktree of the same branch carries it), `exception-batch`, `exception-batch-held` (the same for
+  a batch name; rev 4: in work twice), `main-shared` (`main` renumbers one of two todos merged with
+  one number: what the worktrees say before and after their sync), `take-start`, `take-stop` (the
+  two ways out of a lock that is only a file), `clone` (a `git clone` with three committed locks).
 - `bun tests/tools/renumber-check.ts baseline <project> <folder>` before a renumbering, then
   `bun tests/tools/renumber-check.ts check <project> <answer.json> [<folder>]` after it and after
   `novadev sync`, before the commit — is the renumbering complete, and did nothing else change?
@@ -100,8 +121,11 @@ rev 2, 2026-12-01; rev 3, 2026-12-02).
   changed lines in order; a page with more changed lines has one `line: 0` entry whose count is
   right; at most 40 lines carry a number (one per page when more than 40 pages changed), spent
   page by page. It knows two owners of one number and a cure (the baseline's lines about the
-  number are gone). What differs beyond the number is printed to be read; exit 1 when a check
-  fails. Two answers of one tree (a feature, then a todo) are checked together when they are joined
+  number are gone). Since round rev 4, check 11: a batch renamed while the ARCHIVE of the same
+  checkout has a batch of the old name — no file of the archived batch changed, the old name is
+  left only where it certainly means the archived batch or is listed under `unsure`, and no ref to
+  a todo of the archived batch got the new name. What differs beyond the number is printed to be
+  read; exit 1 when a check fails. Two answers of one tree (a feature, then a todo) are checked together when they are joined
   into one `{ "renumbered": [...] }`. On a tree of 8,000 files it takes about 40 s.
   `bun tests/tools/renumber-check.ts compare <dry-run.json> <answer.json>` — does the dry run name
   what the real run did (folders, paths, mentions, the text of `unsure` and `read`, `outside`)?

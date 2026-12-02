@@ -8,15 +8,15 @@ status: stable
 area: work
 created: 2026-12-01
 tags: [numbers, renumber, feature-id, batch-name, todo-number, worktree, parallel, clash, duplicate-id, merge, dry-run]
-touches: [src/numbers.ts, src/renumber.ts, tests/numbers.test.ts, tests/renumber.test.ts, tests/tools/renumber-check.ts, tests/tools/make-clash.sh, tests/tools/audit-numbers.ts, tests/tools/numbers-crosscheck.ts, tests/tools/clash-to-merge.sh, tests/tools/lock-cases.sh]
+touches: [src/numbers.ts, src/renumber.ts, tests/numbers.test.ts, tests/renumber.test.ts, tests/tools/renumber-check.ts, tests/tools/make-clash.sh, tests/tools/audit-numbers.ts, tests/tools/numbers-crosscheck.ts, tests/tools/clash-to-merge.sh, tests/tools/lock-cases.sh, tests/tools/archived-batch-cases.sh]
 depends-on: [FEAT-0005, FEAT-0002, FEAT-0009]
 supersedes: []
 superseded-by: []
 conflicts-with: []
 sources:
   - resource: todo:2026-11-29_1/01-parallel-worktrees-same-numbers
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-02T20:02:32+01:00 }
-stale_after: 2027-12-02T20:02:32+01:00
+generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-02T20:41:26+01:00 }
+stale_after: 2027-12-02T20:41:26+01:00
 ---
 
 # FEAT-0025 — Unique numbers across worktrees, and novadev renumber
@@ -64,7 +64,7 @@ stale_after: 2027-12-02T20:02:32+01:00
   it under the same name. In work in another worktree, or in work here while the default branch or
   a sibling worktree has it too: refused, with who holds it. The lock is first of all a file: a
   `working.md` in this checkout that no worktree of the clone answers for (it came with a merge)
-  refuses too.
+  refuses too. (`renumber batch` asks neither the registry nor the file: see the known limits.)
 - Merging the default branch into the task branch does not hide a clash: with both owners in one
   checkout it is still a PROBLEM, so `novadev worktree merge` does not land it. That holds for an
   owner in the ARCHIVE too: a batch in `todos/` that holds a todo the default branch's archived
@@ -115,6 +115,7 @@ then make the folder".
 - 2026-12-02 — the five findings of the second test round: a todo in work is refused where its lock would guard one name only; older lines are left with two owners too; `read` for a batch and a todo, spent page by page; a detached worktree that is gone, a dry run that quotes as the real run, one line per clash (batch `2026-12-01_6`)
 - 2026-12-02 — test round rev 3, by a tester: passed with follow-ups. The five fixes hold as their briefs asked, on real trees and in the real flows (both orders of the clash, `novadev worktree merge`, the merge queue, a copy of a large real project with 627 concepts); the heading of held batches is true on a task branch and on the default branch. Six follow-ups beyond the plan, batch `2026-12-02_3` — the first: a batch name or a todo number held twice LANDS on the default branch through `novadev worktree merge` and the queue when the other owner is in its archive (`2026-12-01_6/01-renumber-todo-takes-no-notice-of-locks` and the four beside it confirmed; the tester's tools: `2026-12-02_2/01-test-tools-feat-0025-round-3`)
 - 2026-12-02 — three findings of the third test round: a clash with a batch the default branch has archived is a problem before and after the default branch is merged in, and `renumber batch` cures it; a todo another place has is not renumbered on a task branch; a lock that is only a file refuses (`2026-12-02_3/01`, `02`, `03`)
+- 2026-12-02 — test round rev 4, by a tester: passed with follow-ups. The three fixes hold as their briefs asked, in the real flows: the two shapes of an archived batch do not land in any order (`novadev worktree merge`, the queue alone, the cure before and after the default branch is merged in), the cure works and main archives the renamed batch on its day; the three cases of a shared todo are refused and the exception has no dead end; a lock that is only a file refuses on main, in a worktree and in a clone. On a large real clone (46 worktrees, 36 still carrying batches its default branch has archived) the new PROBLEM is said for the one worktree that really added a todo to an archived batch, and for no other. Six follow-ups beyond the plan, batch `2026-12-02_5` — the first: a batch name held twice still lands when the folder names of its todos are the same as the archived batch's (`2026-12-02_3/01`, `02`, `03` confirmed; the tester's tools: `2026-12-02_4/01-test-tools-feat-0025-round-4`)
 
 ## Known limits
 
@@ -154,6 +155,30 @@ file. Open:
 - A todo whose number really is held twice, and that a sibling worktree or a branch carries too, is
   renumbered in one of them (somebody must begin): until the two are merged it has two names, and
   `next` says so. The same on the default branch for the worktrees that still carry the old name.
+
+The fourth test round (rev 4) confirmed those three fixes and found six things beyond its plan
+(batch `2026-12-02_5`). Open:
+
+- **"The same todo" is told by its folder name.** A second batch of the name of an archived one,
+  whose todos all carry folder names the archived batch has too, is not seen: it passes the gate and
+  `novadev worktree merge` and lands; the default branch then has the name in `todos/` and in its
+  archive (`2026-12-02_5/01-batch-name-lands-when-the-todo-folder-names-are`). `renumber batch` in
+  that state rewrites the full ref in the archived todo's own record
+  (`2026-12-02_5/02-renumber-batch-rewrites-the-archived-batch-own-r`).
+- **A worktree that only still carries what the default branch renamed is called a clash**, until it
+  merges the default branch: after `renumber todo` or `renumber batch` there, and after a batch was
+  archived with a todo renumbered or taken out before. In two of the four shapes the line says
+  "Renumber yours": doing so gives the todo or the batch a third name, and the merge conflicts —
+  merge the default branch in instead
+  (`2026-12-02_5/03-a-worktree-that-added-nothing-is-called-a-clash`).
+- **`renumber batch` takes no notice of a lock**, in the registry or as a file: a batch is renamed
+  while a todo of it is in work elsewhere, and the todo can then be started under the new name too
+  (`2026-12-02_5/04-renumber-batch-takes-no-notice-of-locks`).
+- The two names of the exception can both be started until the two branches are merged; only the one
+  who renumbers is told (`2026-12-02_5/05-the-exception-leaves-both-names-to-be-started`).
+- Five small things (`2026-12-02_5/06-numbers-small-things-of-round-rev-4`) — among them: after
+  `novadev work start … --take` on a lock that is only a file, the renumbering is still refused
+  while another checkout has the todo; `novadev work stop … --take` is the way that leads to it.
 
 ## Open questions
 

@@ -1,0 +1,264 @@
+Scenario 2 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-02, round rev 4). CLI under test: branch numbers-round4 at 8bc47b8. Every run is on a throw-away copy; <scratch> is the tester's temp folder, <host> this machine.
+
+=================== s2-01: shape B (make-clash.sh --shared-batch --todo-only --archived); beta merged into main with plain git merge (no gate), novadev sync --after-merge; the worktree beta stays
+$ git merge --no-edit beta
+Merge made by the 'ort' strategy.
+ .novadev/todos/2026-12-02_4/02-beta-work/ai_completed.md | 10 ++++++++++
+ .novadev/todos/2026-12-02_4/02-beta-work/prompt.md       |  5 +++++
+ 2 files changed, 15 insertions(+)
+ create mode 100644 .novadev/todos/2026-12-02_4/02-beta-work/ai_completed.md
+ create mode 100644 .novadev/todos/2026-12-02_4/02-beta-work/prompt.md
+[exit 0]
+$ nd sync --after-merge
+complete, held in todos/ for 3 day(s) after it is done, so recent work stays visible:
+  ✓ 2026-11-12_1 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-11-29_1 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_1 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_2 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_3 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_4 — done 2026-12-02, archives 2026-12-05
+  ✓ 2026-12-01_5 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_6 — done 2026-12-02, archives 2026-12-05
+  ✓ 2026-12-02_1 — done 2026-12-02, archives 2026-12-05
+  ✓ 2026-12-02_2 — done 2026-12-02, archives 2026-12-05
+  ✓ 2026-12-02_4 — done 2026-12-02, archives 2026-12-05
+NEXT ACTIONS — you (4):
+  → 2026-12-02_3/04-renumber-refusal-for-the-lock-of-a-dead-worktree has no record yet — do the work, then record it
+  → 2026-12-02_3/05-older-lines-are-told-by-path-and-by-the-whole-li has no record yet — do the work, then record it
+  → 2026-12-02_3/06-numbers-small-things-of-round-rev-3 has no record yet — do the work, then record it
+  → postponed/tests-md-wording.md: check its trigger — "the next version bump (consumer worktrees re-sync then anyway), or a quiet moment with few open consumer worktrees"
+after merge: committed 1 file(s) of .novadev/ as 77a4c8b
+[exit 0]
+77a4c8b novadev sync after merge — 1 file(s) in .novadev/ regenerated
+ce90075 Merge branch 'beta'
+98eb305 main: 2026-12-02_4 finished and archived (clash fixture)
+$ git status --short
+[exit 0]
+.novadev/archive/2026/todos/2026-12-02_4/01-open-thing
+.novadev/archive/2026/todos/2026-12-02_4/02-alpha-work
+.novadev/todos/2026-12-02_4/02-beta-work
+.novadev/todos/2026-12-02_4/completed.md
+===== step 2, on main: novadev sync --check, novadev doctor
+[sync --check exit 0]
+  ✓ 2026-12-02_4 — done 2026-12-02, archives 2026-12-05
+$ nd doctor
+PROBLEMS (1):
+  ✗ todos/2026-12-02_4: archive/2026/todos/2026-12-02_4 already exists — this name is taken. Give the batch in todos/ a name of its own: `novadev renumber batch 2026-12-02_4` (the next free one is 2026-12-02_5; it moves the folder and what refers to it)
+notes (1):
+  · totest/FEAT-0025-unique-numbers-and-renumber: rev 4, waiting on a tester (6 scenario(s)) — /novadev-test
+[exit 1]
+===== novadev renumber batch 2026-12-02_4 --dry-run, then the real run (baseline first)
+baseline of <scratch>/s2/m written to <scratch>/s2/baseline
+[dry run exit 0]
+git status lines after the dry run: 0
+[real run exit 0]
+{
+  "renumbered": [
+    {
+      "kind": "batch",
+      "from": "2026-12-02_4",
+      "to": "2026-12-02_5",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-02_4",
+          "to": ".novadev/todos/2026-12-02_5"
+        }
+      ],
+      "rewritten": [
+        {
+          "path": ".novadev/todos/2026-12-02_5/02-beta-work/ai_completed.md",
+          "mentions": 2
+        },
+        {
+          "path": ".novadev/todos/2026-12-02_5/completed.md",
+          "mentions": 2
+        }
+      ],
+      "unsure": [
+        {
+          "path": ".novadev/archive/2026/totest/FEAT-0025-unique-numbers-and-renumber/rev3-2026-12-02/test-results/scenario-1-s1-evidence.txt",
+          "line": 66,
+          "text": "\"ref\": \"2026-12-02_4/01-todo-of-three\","
+        },
+        {
+          "path": ".novadev/archive/2026/totest/FEAT-0025-unique-numbers-and-renumber/rev3-2026-12-02/test-results/scenario-1-s1-evidence.txt",
+          "line": 67,
+          "text": "\"path\": \".novadev/todos/2026-12-02_4/01-todo-of-three\","
+        },
+        {
+          "path": ".novadev/archive/2026/totest/FEAT-0025-unique-numbers-and-renumber/rev3-2026-12-02/test-results/scenario-1-s1-evidence.txt",
+          "line": 173,
+          "text": "2026-12-02_4"
+        }
+      ],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+        "2026-12-02_4 is also in worktree <scratch>/s2/m-worktrees/beta (branch beta) under its old name, until that is merged with this: bring this renumbering there soon, and do not rename it there too.",
+        "Read the lines under \"unsure\": each names 2026-12-02_4 where novadev could not tell which batch is meant (the archive has a batch of this name too). Change the ones that mean 2026-12-02_5."
+      ]
+    }
+  ]
+}
+$ bun <checkout under test>/tests/tools/renumber-check.ts compare <scratch>/ev/s2-dry.json <scratch>/ev/s2-real.json
+batch 2026-12-02_4 → 2026-12-02_5
+ok   moved: 1 in the dry run, 1 in the real run, the same
+ok   rewritten (path and mentions): 2 in the dry run, 2 in the real run, the same
+ok   unsure: 3 in the dry run, 3 in the real run, the same
+ok   read: 0 in the dry run, 0 in the real run, the same
+ok   outside: 0 in the dry run, 0 in the real run, the same
+renumber-check compare: the dry run names what the real run did
+[exit 0]
+$ git status --short
+ D .novadev/todos/2026-12-02_4/02-beta-work/ai_completed.md
+ D .novadev/todos/2026-12-02_4/02-beta-work/prompt.md
+ D .novadev/todos/2026-12-02_4/completed.md
+?? .novadev/todos/2026-12-02_5/
+[exit 0]
+$ git diff --stat -- .novadev/archive
+[exit 0]
+===== novadev sync, the checker, novadev doctor
+[sync exit 0]
+  ✓ 2026-12-02_5 — done 2026-12-02, archives 2026-12-05
+$ bun <checkout under test>/tests/tools/renumber-check.ts check . <scratch>/ev/s2-real.json <scratch>/s2/baseline
+ok   moved: .novadev/todos/2026-12-02_4 → .novadev/todos/2026-12-02_5
+info two batches of one name here: 2026-12-02_4 is also .novadev/archive/2026/todos/2026-12-02_4 (01-open-thing, 02-alpha-work) — 0 line(s) keep the old name as the archived batch's own (its files, or a ref to one of its todos)
+ok   batch 2026-12-02_4: 0 line(s) still name the old number outside "unsure" (3 line(s) under "unsure")
+ok   0 tracked file(s) of .novadev/ are gone without a move
+info the text of 2 file(s) differs from HEAD; the lines below are every difference that is NOT old → new — read them:
+ok   0 changed file(s) the answer's "rewritten" does not name (derived files and the log aside)
+ok   0 file(s) under "rewritten" that are the same as in HEAD
+ok   0 "verified" stamp(s) lost
+ok   the log gained 0 "Update" entr(ies) for 0 recorded concept(s)
+ok   the stamps (generated, verified, stale_after) of 94 concept(s) not under "recorded" are as in HEAD (0 recorded: none)
+info the log's new lines, verbatim (0):
+ok   batch 2026-12-02_4: the 3 line(s) under "unsure" are on disk, unchanged since HEAD, and hold the old number
+ok   0 changed line(s) in 0 authored knowledge page(s); "read" (0 of 1 renumbering(s) answer it) lists 0 with a line number and names 0 page(s); every changed page is named, and each "N more" is right
+ok   2026-12-02_4 (archived): 0 of its file(s) changed, 0 are gone — the archived batch must be byte for byte as in HEAD
+ok   2026-12-02_5: 0 line(s) of the renamed batch's own files still name 2026-12-02_4 where it is not a ref to a todo of the archived batch
+ok   2026-12-02_5: 0 line(s) outside it still name one of its todos by the old batch (a full ref, or the short ref of a number only it has)
+ok   2026-12-02_4: 0 line(s) outside both batches still name it and are not under "unsure"
+ok   2026-12-02_5: 0 line(s) give the NEW name to a todo that only the archived batch has
+ok   0 change(s) outside .novadev/
+info work.md of 25 feature(s) compared with HEAD (todos and commits)
+ok   `novadev sync` lists no PROBLEMS
+ok   `novadev sync` has no "since the last commit" action
+ok   `novadev sync --check` says what it said before, the number aside (exit 0)
+ok   `novadev doctor`: the 1 line(s) of the baseline about a number held twice are gone — cured (exit 0); nothing else differs
+ok   `novadev links` says what it said before, the number aside (exit 0)
+ok   `novadev status` says what it said before, the number aside (exit 0)
+ok   `novadev todo list --json` says what it said before, the number aside (exit 0)
+ok   `novadev features` says what it said before, the number aside (exit 0)
+ok   `novadev knowledge --stale` says what it said before, the number aside (exit 0)
+ok   `novadev knowledge --drifted` says what it said before, the number aside (exit 0)
+renumber-check: every check passed
+[exit 0]
+eb39a53 main: the batch in todos/ renamed (novadev renumber batch)
+$ nd doctor
+notes (1):
+  · totest/FEAT-0025-unique-numbers-and-renumber: rev 4, waiting on a tester (6 scenario(s)) — /novadev-test
+[exit 0]
+===== the archive day: completed.md of the renamed batch set back, novadev sync
+archived: 1 item(s)
+  todos/2026-12-02_5 → archive/2026/todos/2026-12-02_5
+[sync exit 0]
+.novadev/archive/2026/todos/2026-12-02_4/01-open-thing
+.novadev/archive/2026/todos/2026-12-02_4/02-alpha-work
+.novadev/archive/2026/todos/2026-12-02_5/02-beta-work
+[no line above: neither name is in todos/]
+[no line above: the archived batch is byte for byte what the fixture archived]
+  · totest/FEAT-0025-unique-numbers-and-renumber: rev 4, waiting on a tester (6 scenario(s)) — /novadev-test
+
+=================== s2-02: the worktree beta that still carries the batch under its old name (it never merged main), after main's cure
+.novadev/todos/2026-12-02_4/01-open-thing/
+.novadev/todos/2026-12-02_4/02-beta-work/
+[sync --check exit 1]
+  ✗ todos/2026-12-02_4: on the default branch main this batch is archived, and 02-beta-work was added to it here — a batch does not come back from the archive, so the merge would leave one name with two batches. Merge the default branch in first (`novadev worktree sync`, or `git merge main` and `novadev sync --after-merge`): it archives the rest here too. Then give what is left a name of its own: `novadev renumber batch 2026-12-02_4`
+sync --check: ✗ 1 problem(s)
+$ nd renumber clashes --dry-run
+{
+  "dryRun": true,
+  "note": "Nothing was changed: this is what would change.",
+  "renumbered": [],
+  "left": [
+    "batch 2026-12-02_4: not renumbered — 2026-12-02_4 is archived on the default branch main, and this checkout still has its todos in todos/ (01-open-thing). Merge the default branch in first (`novadev worktree sync`, or `git merge main` and `novadev sync --after-merge`): it archives them here too. Then renumber the batch: it will hold only what this branch added (02-beta-work)."
+  ]
+}
+[exit 0]
+===== what the line says to do first: novadev worktree sync (from main: novadev worktree sync beta)
+$ nd worktree sync beta
+✓ project: up to date with main
+  novadev sync --after-merge: nothing in .novadev/ needed regenerating — no commit
+[exit 0]
+.novadev/archive/2026/todos/2026-12-02_4/01-open-thing/
+.novadev/archive/2026/todos/2026-12-02_4/02-alpha-work/
+.novadev/archive/2026/todos/2026-12-02_5/02-beta-work/
+[sync --check exit 0]
+$ git status --short
+[exit 0]
+
+=================== s2-03: the same state on main, but the batch in todos/ holds an OPEN todo that a worktree has in work — does novadev renumber batch on main take notice of the lock?
+main: todos/2026-12-02_4: 03-beta-open ; archive: 01-open-thing 02-alpha-work 
+  ✗ todos/2026-12-02_4: archive/2026/todos/2026-12-02_4 already exists — this name is taken. Give the batch in todos/ a name of its own: `novadev renumber batch 2026-12-02_4` (the next free one is 2026-12-02_5; it moves the folder and what refers to it)
+===== a worktree w is made for the open todo and starts work on it
+$ nd worktree create w --todo 2026-12-02_4/03-beta-open
+✓ worktree w → <scratch>/s2/lock-worktrees/w
+  branch w in: project (from project main)
+  for: 2026-12-02_4/03-beta-open — take its lock there first: novadev work start 2026-12-02_4/03-beta-open
+  Work and commit only there. When done: novadev worktree gate, then novadev worktree mr.
+[exit 0]
+  "ref": "2026-12-02_4/03-beta-open",
+  "state": "working",
+  "taken": true,
+      "state": "open"
+in work — 1 todo(s)
+  ◦ 2026-12-02_4/03-beta-open — WORKING in another worktree: <scratch>/s2/lock-worktrees/w (branch w) — claude-code/the-holder, last waypoint just now
+===== on main: novadev renumber todo 2026-12-02_4/03-beta-open --dry-run (the todo: refused, it is in work elsewhere) and novadev renumber batch 2026-12-02_4 (the command doctor names)
+$ nd renumber todo 2026-12-02_4/03-beta-open --dry-run
+{
+  "error": "2026-12-02_4/03-beta-open is in work in <scratch>/s2/lock-worktrees/w (claude-code/the-holder): its lock would go on guarding the old number only. It is renumbered where it is in work, or after that work has stopped."
+}
+[exit 1]
+[renumber batch exit 0]
+      "from": "2026-12-02_4",
+      "to": "2026-12-02_5",
+          "from": ".novadev/todos/2026-12-02_4",
+          "to": ".novadev/todos/2026-12-02_5"
+        "2026-12-02_4 is also in worktree <scratch>/s2/lock-worktrees/beta (branch beta) and in 1 more place(s) under its old name, until that is merged with this: bring this renumbering there soon, and do not rename it there too.",
+===== then: novadev todo list on main for the renamed batch, and novadev work start there by a second session
+2026-12-02_5/03-beta-open  (open)  A thing
+$ nd work start 2026-12-02_5/03-beta-open --agent claude-code/a-second-session
+{
+  "batch": "2026-12-02_5",
+  "ref": "2026-12-02_5/03-beta-open",
+  "path": ".novadev/todos/2026-12-02_5/03-beta-open/working.md",
+  "state": "working",
+  "taken": true,
+  "resumed": false,
+  "from": null,
+  "claims": [],
+  "claimsFrom": {
+    "given": [],
+    "features": {}
+  },
+  "covers": [
+    "03-beta-open"
+  ],
+  "claimNote": "this todo claims no path, so no overlap with other worktrees is checked — add some with --claim or `novadev work claim`",
+  "agent": "claude-code/a-second-session",
+  "started": "2026-12-02T20:23:58+01:00",
+  "todo": "03-beta-open",
+  "phase": null,
+  "latest": null,
+  "todos": [
+    {
+      "todo": "03-beta-open",
+      "state": "open"
+    }
+  ]
+}
+[exit 0]
+in work — 2 todo(s)
+  ● 2026-12-02_5/03-beta-open — WORKING: claude-code/a-second-session on <host> (process 3706104, alive), last waypoint just now
+  ◦ 2026-12-02_4/03-beta-open — WORKING in another worktree: <scratch>/s2/lock-worktrees/w (branch w) — claude-code/the-holder, last waypoint just now
+
+=================== s2-04: the two variations of scenario 1 that are this scenario's state — see the round's file scenario-1-s1-evidence.txt, parts s1-10 (case same-folder-cure: a file of the ARCHIVED batch is rewritten by novadev renumber batch on main) and s1-11 (case renamed-on-main: after main's cure a worktree that added nothing is told to renumber the same batch again).
