@@ -9,8 +9,8 @@ sources:
     resource: todo:2026-11-29_1/01-parallel-worktrees-same-numbers
     title: the design of the clone-wide numbers and of novadev renumber
   - resource: repo:src/numbers.ts
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-02T18:46:43+01:00 }
-stale_after: 2027-05-31T18:46:43+01:00
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-02T20:02:32+01:00 }
+stale_after: 2027-05-31T20:02:32+01:00
 ---
 The next feature id, batch name and todo number is "one past the highest" over what every
 worktree's checkout and every local branch HOLDS, read each time (`src/numbers.ts`). Nothing is
@@ -53,3 +53,11 @@ checked out.
 - A rule that leaves "lines older than the branch" must hold in every order of the cure: before
   and after the default branch is merged in, with one owner of the number and with two. The second
   round found it in one order only.
+- The same hole came back a third time in the third round, for an owner in the ARCHIVE: "both
+  owners are in this checkout" was asked of `todos/` and of the feature folders only. A state that
+  must never land is asked of the folders as they are — "a batch in `todos/` whose name the archive
+  has" — not of where the branch left the default branch. Any rule that reads the branch point
+  hides something once the default branch is merged in; write the test with that merge in it.
+- "Shared, so not renamed" needs its exception from the start: when the name or the number really
+  is held twice, somebody must begin, or `renumber clashes` has no cure while any old branch of the
+  same work exists. Refuse what cures nothing; allow what cures, and say who still has the old one.

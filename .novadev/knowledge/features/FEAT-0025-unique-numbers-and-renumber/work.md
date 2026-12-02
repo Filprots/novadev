@@ -31,6 +31,9 @@ The work that built [FEAT-0025 — Unique numbers across worktrees, and novadev 
 - `2026-12-01_6/03-renumber-read-misses-changed-knowledge-lines` — confirmed · 2026-12-02
 - `2026-12-01_6/04-numbers-small-things-of-round-rev-2` — confirmed · 2026-12-02
 - `2026-12-02_2/01-test-tools-feat-0025-round-3` — completed · 2026-12-02
+- `2026-12-02_3/01-clash-with-an-archived-batch-lands-through-the-m` — needstest · 2026-12-02
+- `2026-12-02_3/02-renumber-then-lock-puts-one-todo-in-work-twice` — needstest · 2026-12-02
+- `2026-12-02_3/03-renumber-todo-does-not-see-a-lock-that-is-only-a` — needstest · 2026-12-02
 
 ## Commits
 
@@ -52,6 +55,9 @@ The work that built [FEAT-0025 — Unique numbers across worktrees, and novadev 
 - `1cafc18` — 2026-12-01_6/03-renumber-read-misses-changed-knowledge-lines
 - `1cafc18` — 2026-12-01_6/04-numbers-small-things-of-round-rev-2
 - `7d8d856` — 2026-12-02_2/01-test-tools-feat-0025-round-3
+- `6134cf2` — 2026-12-02_3/01-clash-with-an-archived-batch-lands-through-the-m
+- `6134cf2` — 2026-12-02_3/02-renumber-then-lock-puts-one-todo-in-work-twice
+- `6134cf2` — 2026-12-02_3/03-renumber-todo-does-not-see-a-lock-that-is-only-a
 
 _Linked by `**Feature:** FEAT-0025` in each todo's record._
 <!-- novadev:work:end -->
