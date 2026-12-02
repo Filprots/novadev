@@ -1,0 +1,18 @@
+## Scenario 4 — The clash already merged, on the default branch: what is certain follows, and `sync` names a command
+
+pass — on the default branch, with the clash already merged, `sync` says the two features in ONE PROBLEM line with a command, the command works, and only what is certainly beta's follows.
+
+What I ran (copy s4): `make-clash.sh`, then on main `git merge beta` without renumbering. main then holds FEAT-0026-alpha-thing and FEAT-0026-beta-thing, and one batch 2026-12-02_2 with 01-alpha-work and 01-beta-work.
+- `novadev sync` (exit 1): "PROBLEMS (1): ✗ knowledge/features/FEAT-0026-beta-thing: duplicate id FEAT-0026 (also FEAT-0026-alpha-thing) — one of the two takes another id: `novadev renumber feature FEAT-0026-beta-thing`". Said once; `doctor` and `sync --check` say the same one line ("1 problem(s)"). The two todos are a NEXT ACTION with its command: "01-alpha-work and 01-beta-work share the number 01 … `novadev renumber todo 2026-12-02_2/01-beta-work`".
+- `novadev renumber feature FEAT-0026-beta-thing --by <actor>` (the command of the line) → FEAT-0027-beta-thing: moved the feature folder and its test task; 29 files rewritten, 404 lines under `unsure`, one line under `read`, `recorded`: the feature alone. `novadev renumber todo 2026-12-02_2/01-beta-work --by <actor>` → 02-beta-work: one line under `unsure` (beta's own record says "See `2026-12-02_2/01` and …": left, "which named 2 todos"). For both, `renumber-check.ts compare`: the dry run names what the real run did.
+- Beta's own carry the new number: its feature folder, totest/FEAT-0027-beta-thing (id, `feature:`, `todos: 2026-12-02_2/02-beta-work`), its records (`**Feature:** FEAT-0027`, `**Test:** FEAT-0027-beta-thing`, "It is FEAT-0027 here.").
+- Alpha's: `git status` on its feature folder and its todo shows only the two DERIVED files tests.md and work.md, which listed beta's round and beta's todo while both held the id and now list alpha's own. feature.md and every record of alpha: byte for byte the same.
+- `unsure`: `renumber-check.ts check` (both answers, with the baseline): all 404 + 1 lines are on disk, unchanged since HEAD, and hold the bare old number; every check passed; afterwards `sync --check` exit 0 and `doctor` clean.
+- The known limit, as the plan says: on the default branch the whole folder name is rewritten in old lines too — 12 files of the archive, four briefs, the open plan of this round and one memory (`this-archive-names-the-clash-fixture`, the line under `read`: "`FEAT-0026-alpha-thing` and `FEAT-0027-beta-thing`, and batches of 2026-12-01.").
+
+Noticed: among the `unsure` lines are alpha's own record lines ("**Feature:** FEAT-0026" in 01-alpha-work/ai_completed.md). They are left, which is right; novadev lists them because only the feature being renumbered has "certain" todos.
+
+**Tested by:** claude-code/claude-fable-5-2-tester
+
+
+Attached: scenario-4-s4-evidence.txt

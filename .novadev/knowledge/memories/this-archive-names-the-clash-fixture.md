@@ -9,8 +9,8 @@ sources:
     resource: todo:2026-12-01_5/01-test-tools-feat-0025-round-2
     title: round rev 2 of FEAT-0025-unique-numbers-and-renumber, scenarios 3 and 4
   - resource: repo:tests/tools/make-clash.sh
-generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T18:51:19+01:00 }
-stale_after: 2027-05-30T18:51:19+01:00
+generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-02T19:25:49+01:00 }
+stale_after: 2027-05-31T19:25:49+01:00
 ---
 The results of the test rounds of FEAT-0025 are archived in this repository, and they quote the
 fixture: the next free feature id of the day (`FEAT-0026`), the folder names
@@ -20,13 +20,18 @@ again.[^found]
 
 What that does to a run on a copy:
 
-- `unsure` is long for a reason of this tree only: 285 lines (the clash before the default branch
-  is merged in) or 211 (after), nearly all in `archive/…/totest/FEAT-0025-…/`. Filter them out
-  before you read the rest.
+- `unsure` is long for a reason of this tree only, and it grows with every archived round: 586
+  lines (the clash before the default branch is merged in) or 519 (after) in round rev 3 — 285 and
+  211 in rev 2 — nearly all in `archive/…/totest/FEAT-0025-…/`. Filter them out before you read the
+  rest.
 - With two owners of the id in one checkout, the lines of the archive that hold the WHOLE folder
-  name are rewritten (85 lines in 7 files in round rev 2). That one is a real finding
-  (`2026-12-01_6/02-renumber-two-owners-rewrites-older-lines`), not noise — but it
-  can only show here, where old text names the new folder.
+  name were rewritten in round rev 2 (85 lines in 7 files) — a real finding, fixed
+  (`2026-12-01_6/02-renumber-two-owners-rewrites-older-lines`): in round rev 3 no file of the
+  archive changes on a task branch, in either order. It can only show here, where old text names
+  the new folder. On the default branch itself (the clash already merged) the whole folder name is
+  still rewritten in old lines too — 12 files of the archive in rev 3: the known limit. And a file
+  that MOVED on the branch has no old lines
+  (`2026-12-02_3/05-older-lines-are-told-by-path-and-by-the-whole-li`).
 - On the default branch of the copy a batch made minutes ago shares its name with batches the
   archived evidence speaks of: `rewritten` then names archived result files.
 

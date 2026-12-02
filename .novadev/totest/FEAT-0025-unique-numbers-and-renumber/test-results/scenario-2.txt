@@ -1,0 +1,20 @@
+## Scenario 2 — `read`: a batch and a todo answer it, and every changed page is named
+
+pass — a batch and a todo answer `read`, every changed knowledge page is named, the count in each "N more" entry is right, and the dry run lists what the real run lists — on this repository and on a copy of the large real project.
+
+How I checked: `tests/tools/renumber-check.ts`, brought up to date for this round (check 10: every changed authored page named, its FIRST changed lines listed in order, one `line: 0` entry with the right count, at most 40 lines with a number or one per page, the limit spent page by page). I tried the checker against six planted faults first (a wrong count, a page taken out, a first line taken out, a 41st line, the `line: 0` entry taken out, a page changed by hand): a FAIL for each, and "every check passed" without them (part s2-04).
+
+- Step 1 (copy s2): with the parked branch still there the batch is refused ("… is also on branch numbers-followups … it is one batch"); `git branch -D` it.
+- Step 2: `novadev renumber batch 2026-11-12_1` → 2026-11-12_3. The answer's keys: kind, from, to, moved, rewritten, unsure, read, next. `read`: 8 lines in 7 pages (six feature pages, wiki/workflows.md) — all 8 changed lines of authored pages; `next`: "Read the lines under "read": knowledge pages that named 2026-11-12_1 and now name 2026-11-12_3. A page may have meant something else by it (a batch of another project, an example): put that line back." Dry run = real run; after `novadev sync` the checker passed every check.
+- Step 3: `novadev renumber todo 2026-11-29_1/01 --to 7`: `read` has 8 lines in 6 pages (four feature pages, one memory's `todo:` source, wiki/workflows.md), `next` says to read them; dry run = real run; every check passed.
+- Step 4, rev 2's reproduction: 45 rows "covered by FEAT-0009." in FEAT-0001's page and one line in wiki/conventions.md; `novadev renumber feature FEAT-0009 --dry-run`: `read` has 41 entries — 40 with a line number and one with `line: 0`. All 6 changed pages are named. The wiki line is there: "| FEAT-0026 | the OLD id of a repository that was merged in: it must stay |" (rev 2: rewritten and not listed). The feature page: its first 33 changed lines (67–99) and "… and 12 more changed line(s) in this page" — 33 + 12 = 45. The real run answered the same; the checker counted 52 changed lines in 6 pages and passed.
+- Step 5, a copy of the large real project (8,058 files under .novadev/, 627 concepts, 158 batches in todos/):
+  - The batch that most knowledge pages name (98 pages): dry run 222 ms, real run 225 ms, the same answer. `read`: 102 entries — one line for each of the 98 pages (more than 40 pages changed, so one line each) and 4 entries "… and 1 more changed line(s) in this page"; 98 + 4 = the 102 changed lines the checker counted. Every check passed (39 s).
+  - The feature run of rev 2 again (FEAT-0001-<slug> → FEAT-0047-<slug>, `--by`): 1,259 files rewritten; 141 changed lines in 18 authored pages; `read` has 41 entries — 40 with a line number, all 18 pages named, and the one page with 112 mentions lists its first 11 lines and "… and 101 more changed line(s) in this page". (rev 2: that page came last in path order, and the others were listed only by that luck.) Every check passed: `recorded` is the feature alone, the stamps of 735 other concepts are as before, the stale and drifted lists are the same.
+
+How long `read` is, and whether a person can act on it: for the feature, 41 entries (207 lines of JSON in an answer of 5,300 lines): yes — every page is there, and the one long page says how many more. For the batch, 102 entries (512 lines of JSON): a person can read 98 one-line entries, but 90 of them hold a WHOLE todo ref of the batch (88 are `resource: todo:<batch>/<todo>` source lines), which cannot mean anything else; the 8 lines that hold the bare batch name are not set apart. Not a defect by this plan; a remark for the builder. Three of the 98 lines are cut at 200 characters, so the number may be past the cut.
+
+**Tested by:** claude-code/claude-fable-5-2-tester
+
+
+Attached: scenario-2-s2-evidence.txt

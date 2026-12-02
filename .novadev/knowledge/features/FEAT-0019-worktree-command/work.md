@@ -22,7 +22,7 @@ The work that built [FEAT-0019 — novadev worktree: one worktree per task acros
 - `2026-11-12_2/02-todo-is-the-unit-of-work` — completed · 2026-11-12 · archived
 - `2026-11-12_2/03-claims-warn-protected-paths-lock` — completed · 2026-11-12 · archived
 - `2026-11-12_2/04-merge-queue` — completed · 2026-11-12 · archived
-- `2026-12-01_6/05-worktree-gate-shows-the-end-of-the-failed-check` — needstest · 2026-12-02
+- `2026-12-01_6/05-worktree-gate-shows-the-end-of-the-failed-check` — confirmed · 2026-12-02
 
 ## Commits
 

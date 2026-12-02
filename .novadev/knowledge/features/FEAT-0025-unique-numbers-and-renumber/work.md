@@ -26,10 +26,11 @@ The work that built [FEAT-0025 — Unique numbers across worktrees, and novadev 
 - `2026-12-01_2/07-renumber-batch-the-default-branch-also-has` — completed · 2026-12-01
 - `2026-12-01_3/01-renumber-todo-the-default-branch-also-has` — confirmed · 2026-12-01
 - `2026-12-01_5/01-test-tools-feat-0025-round-2` — completed · 2026-12-01
-- `2026-12-01_6/01-renumber-todo-takes-no-notice-of-locks` — needstest · 2026-12-02
-- `2026-12-01_6/02-renumber-two-owners-rewrites-older-lines` — needstest · 2026-12-02
-- `2026-12-01_6/03-renumber-read-misses-changed-knowledge-lines` — needstest · 2026-12-02
-- `2026-12-01_6/04-numbers-small-things-of-round-rev-2` — needstest · 2026-12-02
+- `2026-12-01_6/01-renumber-todo-takes-no-notice-of-locks` — confirmed · 2026-12-02
+- `2026-12-01_6/02-renumber-two-owners-rewrites-older-lines` — confirmed · 2026-12-02
+- `2026-12-01_6/03-renumber-read-misses-changed-knowledge-lines` — confirmed · 2026-12-02
+- `2026-12-01_6/04-numbers-small-things-of-round-rev-2` — confirmed · 2026-12-02
+- `2026-12-02_2/01-test-tools-feat-0025-round-3` — completed · 2026-12-02
 
 ## Commits
 
@@ -50,6 +51,7 @@ The work that built [FEAT-0025 — Unique numbers across worktrees, and novadev 
 - `1cafc18` — 2026-12-01_6/02-renumber-two-owners-rewrites-older-lines
 - `1cafc18` — 2026-12-01_6/03-renumber-read-misses-changed-knowledge-lines
 - `1cafc18` — 2026-12-01_6/04-numbers-small-things-of-round-rev-2
+- `7d8d856` — 2026-12-02_2/01-test-tools-feat-0025-round-3
 
 _Linked by `**Feature:** FEAT-0025` in each todo's record._
 <!-- novadev:work:end -->

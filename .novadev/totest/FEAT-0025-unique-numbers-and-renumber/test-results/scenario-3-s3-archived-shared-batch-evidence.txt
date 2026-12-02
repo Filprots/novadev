@@ -1,0 +1,42 @@
+Scenario 3, a further run — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-02, round rev 3).
+
+=================== s3-Y (copy s3y)
+
+===== FINDING 5, the shape the real clone shows today (scenario 5: 'the batch: shared, archived on main'): a TODO-number clash in a batch both sides share, which main has since finished and archived. Copy s3y
+copy: <scratch>/s3y  branch: main  worktrees: 1  branches: 2
+      "ref": "2026-12-02_2/01-open-thing",
+$ <checkout under test>/tests/tools/make-clash.sh <scratch>/s3y claude-code/claude-fable-5-2-tester --todo-only
+clash: id=none batch=2026-12-02_2 number=02 alpha=<scratch>/s3y-worktrees/alpha beta=<scratch>/s3y-worktrees/beta
+[exit 0]
+$ nd archive 2026-12-02_2
+archived todos/2026-12-02_2 → archive/2026/todos/2026-12-02_2
+remember to commit the move.
+[exit 0]
+.novadev/archive/2026/todos/2026-12-02_2/01-open-thing/
+.novadev/archive/2026/todos/2026-12-02_2/02-alpha-work/
+.novadev/todos/2026-12-02_2/01-open-thing/
+.novadev/todos/2026-12-02_2/02-beta-work/
+3:  ✗ todos/2026-12-02_2/02-beta-work: "2026-12-02_2/02" is 02-alpha-work on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-02_2/02-beta-work` (`novadev renumber clashes` does every one)
+21:sync --check: ✗ 1 problem(s)
+$ nd worktree gate beta
+✗ gate FAILED for beta
+  - project: `novadev sync --check` failed:
+$ nd worktree merge beta --yes
+✓ on the newest default branch — project: up to date with main
+  novadev sync --after-merge: committed 1 file(s) of .novadev/ as c751598
+✓ the gate passed on the merged result
+✓ merged beta into project main
+  novadev sync --after-merge: nothing in .novadev/ needed regenerating — no commit
+Next: novadev worktree remove beta. Pushing is not novadev's.
+[exit 0]
+e81e2c1 Merge beta (worktree beta)
+c751598 novadev sync after merge — 1 file(s) in .novadev/ regenerated
+.novadev/archive/2026/todos/2026-12-02_2/01-open-thing/
+.novadev/archive/2026/todos/2026-12-02_2/02-alpha-work/
+.novadev/todos/2026-12-02_2/02-beta-work/
+--- in beta afterwards (novadev worktree merge merged main into it, or tried to):
+c751598 novadev sync after merge — 1 file(s) in .novadev/ regenerated
+01be27e Merge branch 'main' into beta
+.novadev/archive/2026/todos/2026-12-02_2/01-open-thing/
+.novadev/archive/2026/todos/2026-12-02_2/02-alpha-work/
+.novadev/todos/2026-12-02_2/02-beta-work/

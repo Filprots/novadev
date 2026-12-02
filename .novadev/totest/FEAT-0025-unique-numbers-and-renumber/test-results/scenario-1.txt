@@ -1,0 +1,23 @@
+## Scenario 1 — New numbers: three worktrees, a deleted worktree, a deleted worktree on a detached HEAD
+
+pass — every new number was one past the highest of the whole clone, and no number that a deleted worktree's commit holds was given out again — also for the worktree on a detached HEAD, which rev 2 saw fail.
+
+What I ran (copy s1, CLI under test at f0561bc; highest id before: FEAT-0025, newest batch 2026-12-02_1):
+- Step 2: worktrees one, two, three (`novadev worktree create`); `features --new` in each gave FEAT-0026, FEAT-0027, FEAT-0028, and `file-todo file --new-batch` gave 2026-12-02_2, _3, _4. On main `features --new fourth` → FEAT-0029.
+- Step 3: commit in worktree one, `rm -rf` its folder, no prune (`git worktree list`: "[one] prunable"). On main `features --new after-delete` → FEAT-0030. FEAT-0026 is only in the commit of branch one; it was not given again.
+- Step 4: `git worktree add --detach <folder> main`; in it `features --new in-detached` → FEAT-0031 and, beyond the plan, a todo in a fresh batch → 2026-12-02_5; commit; `rm -rf`. `git worktree list`: "(detached HEAD) prunable". On main `features --new after-detached-delete` → FEAT-0032 (rev 2: the detached worktree's id again); `file-todo plan` → 2026-12-02_6; the filed todo → 2026-12-02_6/01.
+- `novadev sync --check` and `novadev doctor` on main afterwards: no line about a number held twice, no stack trace. Their 9 problems are the unfilled feature templates I made (missing "area", the placeholder description, no "generated" stamp).
+
+Beyond the steps, all as it should be:
+- A todo NUMBER through a detached commit: main committed batch 2026-12-02_6; a second detached worktree filed into it (`file-todo plan` there: reused, nextNumber 2 → 02-second-in-detached), committed, was deleted; main's next todo in that batch → 03.
+- In the sibling worktree two: next feature FEAT-0033, next batch 2026-12-02_7.
+- A detached worktree that is locked with `git worktree lock` and gone: its FEAT-0034 was not given again (main → FEAT-0035).
+- Timing with 5 worktree entries, 3 of them gone, three runs: `features --new` 58–64 ms, `file-todo plan` 65–67 ms, `sync --check` 215–229 ms, `doctor` 192–199 ms. Nothing slow, no error for a missing folder.
+- After `git worktree prune` git no longer names the detached commits; nothing can look at them then (not a defect: the commits are unreachable).
+
+Choice I made: step 2 says "one filed todo (`--new-batch`)" — I used `file-todo file <payload> --new-batch` in each worktree, as the Revisions line of rev 2 advises.
+
+**Tested by:** claude-code/claude-fable-5-2-tester
+
+
+Attached: scenario-1-s1-evidence.txt

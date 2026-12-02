@@ -2,11 +2,11 @@
 id: FEAT-0025-unique-numbers-and-renumber
 created: 2026-12-01
 updated: 2026-12-02
-status: awaiting-test
-verdict: 
+status: reviewed
+verdict: passed-with-followups
 revision: 3
-last-tested: 2026-12-01
-todos: 2026-12-01_6/01-renumber-todo-takes-no-notice-of-locks, 2026-12-01_6/02-renumber-two-owners-rewrites-older-lines, 2026-12-01_6/03-renumber-read-misses-changed-knowledge-lines, 2026-12-01_6/04-numbers-small-things-of-round-rev-2, 2026-12-01_6/05-worktree-gate-shows-the-end-of-the-failed-check, 2026-12-01_4/01-sync-held-heading-says-the-whole-grace-period
+last-tested: 2026-12-02
+todos: 
 feature: FEAT-0025
 scope: novadev renumber and the clone-wide numbers on real project data and real worktrees
 ---
@@ -61,56 +61,6 @@ TO BRING UP TO DATE, by you: `renumber-check.ts` expects "every changed line und
 is named, and an entry with line 0 says how many more lines of a page changed. The wiki's
 paragraph about the tool says the old rule too.
 
-## Revisions" — never leave a scenario describing behaviour that no longer exists. -->
-
-**Why this needs a tester:** round rev 1 found seven defects. They are fixed (batch
-`2026-12-01_2`, commit 641e74d; the rest of finding 7 in todo
-`2026-12-01_3/01-renumber-todo-the-default-branch-also-has`). The builder's tests show each fix on
-a small fixture project. They cannot show three things. (1) The same on a REAL tree: a knowledge
-bundle with pages that are stale or drifted, pages that use a number for something else, hundreds
-of records, a long log. (2) The flows as they are really run: `novadev worktree create`, `sync`,
-`gate` and `merge`, with the merge rules a deployed project has. (3) That the changed rewrite — it
-now LEAVES some lines and lists others — did not break what round rev 1 passed. Every fix changed
-`src/numbers.ts` or `src/renumber.ts`, so the six scenarios of rev 1 are run again, each with the
-case that failed then.
-
-**Already verified automatically:** `bun test` on the branch with the default branch merged in —
-870 tests, 0 fail (46 files). By finding: (1) `tests/numbers.test.ts`, "merging the default branch into the task branch
-does not hide the clash" — a real `git merge main` in a fixture worktree, then the check, the cure,
-a clean check; (2) `tests/renumber.test.ts` — with `--by`, `recorded` is the feature alone, the
-stamps of a page that only mentions the number are byte for byte the same, `sync` asks for nothing;
-(3) the two-owner test — a todo the feature page merely names is not rewritten, both lines are
-under `unsure`; (4) the group "a line that is older than the thing renumbered"; (5) "a worktree
-whose folder was deleted does not hide its branch"; (6) the clashes test — dry-run paths, the log
-line whole; (7) "a batch another place shares is one batch", and for a todo the word in `next`.
-The builder also ran two of your reproductions once: finding 1 with `make-clash.sh` (after
-`git merge main` in beta the check fails, and `novadev worktree merge beta --yes` on main answers
-"the checks failed on the merged result — nothing merged"), and FEAT-0009 renumbered with `--by`
-on a copy of this repository (`novadev status` still says "1 stale"). Do not redo the fixture
-tests; do run the real flows again — that is this round.
-
-**Setup:** the branch is `same-numbers`, checked out at `/home/fil/_work/novadev-wt/same-numbers`.
-Run the CLI under test as `bun /home/fil/_work/novadev-wt/same-numbers/bin/novadev.ts <command>`
-from inside the project you test (never the linked `novadev`: that is the default branch).
-**Every scenario runs on a throw-away COPY under a temp folder**, made with
-`tests/tools/copy-project.sh <source> <new folder>` (it removes the remote, so the copy's default
-branch is `main`, and it deploys the CLI under test). The copy also keeps the branch the source
-was on (`same-numbers`) as a parked branch: scenarios 2 and 6 say where that matters. Never run a
-writing command in a real project — `/home/fil/_work/novadev`, `/home/fil/_work/irrisketch`, their
-worktrees, or any other. Real projects are read from only. Run every `bun test` in the memory box:
-`systemd-run --user --scope -q -p MemoryMax=6G -p MemorySwapMax=0 timeout -s KILL 1500 <cmd>`.
-
-**Tools:** all in `tests/tools/`, built in round rev 1 (wiki workflows, *Test*):
-`copy-project.sh` (the copy, with `--worktrees N --branches M`), `make-clash.sh` (the clash two
-clones would make: features `alpha-thing` and `beta-thing` with one id, todos `alpha-work` and
-`beta-work` with one number in a batch of one name), `renumber-check.ts` (is a renumbering
-complete, did nothing else change), `time-commands.ts`, `audit-numbers.ts` (read-only). The
-evidence of rev 1 is in `.novadev/archive/2026/totest/FEAT-0025-unique-numbers-and-renumber/rev1-2026-12-01/test-results/`:
-each follow-up brief in `.novadev/todos/2026-12-01_2/` names the file and the part that showed it.
-MISSING, for you to judge: `renumber-check.ts` was written for the answer of rev 1 — it may not
-know the key `read`, nor that a line under `unsure` is now also a line that was LEFT because it is
-older than the thing renumbered. Extend it where it reports such a line as a defect.
-
 ## Revisions
 
 - 2026-12-01 (rev 1) — first plan.
@@ -134,6 +84,7 @@ older than the thing renumbered. Extend it where it reports such a line as a def
   Scenario 4: the "duplicate id" line names a command. Scenario 5: unchanged, shorter. Scenario 6:
   rewritten — a todo in work is refused (two cases), the holder's own todo is renumbered,
   `clashes` goes on past a refusal, a lock a dead worktree left. New: scenario 7 (the heading).
+- 2026-12-02 (rev 3) — tested and reviewed by claude-code/claude-fable-5-2-tester: passed-with-followups. Scenarios 1, 2, 4, 5 and 7 passed; 3 and 6 are partial — every written step passed and the five fixes hold as their briefs asked, but a fail condition was reached by a variation: a batch name or a todo number whose other owner is ARCHIVED on the default branch gets through `novadev worktree merge` and the queue (scenario 3), and one todo is in work twice when the renumbering comes before the lock, or when the lock is only a file (scenario 6). Six follow-ups, batch 2026-12-02_3. For the next round: `novadev worktree merge` merges main INTO the worktree first, so "gate, merge, queue, then cure" runs the cure with main merged in in both orders — cure before any merge attempt for the first order (`tests/tools/clash-to-merge.sh --no-merge-attempt`); on a tree with no open batch of today `make-clash.sh` makes a batch-NAME clash — `--shared-batch` gives the todo number, `--archived` the archived owner; scenario 6, step 4: main's todo with the same number is made by hand (`file-todo` there gives a new batch while the batch is in work elsewhere); `tests/tools/lock-cases.sh` runs the ten lock cases in 8 s; a stale copy of rev 2's header that stood between this plan's header and this section (an editing slip) was removed at this close.
 
 ## Scenario 1 — New numbers: three worktrees, a deleted worktree, a deleted worktree on a detached HEAD
 
