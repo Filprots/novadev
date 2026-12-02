@@ -26,10 +26,16 @@
 //   9. (round rev 2) every line under `unsure` is on disk as the answer says it, is the same as in HEAD (it was
 //      LEFT: older than the thing renumbered, or not attributable — with two owners the whole folder name in it
 //      may have followed) and really holds the old number;
-//  10. (round rev 2) every line under `read` is on disk as the answer says it and differs from HEAD, and every
-//      changed line of an authored knowledge page (not derived, not the log, not the renumbered feature's own
-//      folder) is under `read` — up to the 40 the answer lists, then one line that says more changed. A batch
-//      or a todo answers no `read`: the knowledge lines it changed are printed, to be read.
+//  10. (round rev 2, brought up to date in rev 3) `read` — for a feature, a batch and a todo alike. Every entry
+//      with a line number is on disk as the answer says it and differs from HEAD. EVERY changed authored
+//      knowledge page (not derived, not the log, not the renumbered feature's own folder) is named: its first
+//      changed lines in order, and — when more of its lines changed than are listed — ONE entry with `line: 0`
+//      and the text "… and N more changed line(s) in this page", with N right. The entries with a real line
+//      number are at most 40 (READ_LISTED), or one per page when more than 40 pages changed; the limit is spent
+//      page by page (two pages that both have lines left differ by at most one listed line), and it is spent
+//      whole before any page says "more". With SEVERAL renumberings in one answer a changed line cannot be
+//      given to one of them from the disk alone: then every changed page must be named by one of them, every
+//      listed line must have changed, and the listed and counted lines together must cover what changed.
 // `compare` reads two answers — `--dry-run` and the real run — and says where `moved`, `rewritten` (paths and
 // mentions), `unsure`, `read` and `outside` differ.
 // It writes nothing in the project but what `novadev sync` writes. Exit 1 when a check fails.
@@ -305,7 +311,7 @@ items.forEach((item, index) => {
     else if (!rules(item).old.some((re) => new RegExp(re.source).test(now))) wrongUnsure.push(`${u.path}:${u.line}: does not hold the old number: ${cut(now)}`);
   }
   if (item.unsure.length > 0) say(wrongUnsure.length === 0, `${item.kind} ${item.from}: the ${item.unsure.length} line(s) under "unsure" are on disk, unchanged since HEAD, and hold the old number`, wrongUnsure);
-  const listed = (item.read ?? []).filter((r) => r.path !== '…');
+  const listed = (item.read ?? []).filter((r) => r.line !== 0);
   const wrongRead: string[] = [];
   for (const r of listed) {
     const path = later(r.path, index);
@@ -314,29 +320,99 @@ items.forEach((item, index) => {
     if (now === undefined || cut(now) !== r.text) wrongRead.push(`${r.path}:${r.line}: on disk it is not the line answered — ${now === undefined ? '(no such line)' : cut(now)}`);
     else if (now === then) wrongRead.push(`${r.path}:${r.line}: the same as in HEAD — it did not change: ${cut(now)}`);
   }
-  if (item.read !== undefined) say(wrongRead.length === 0, `${item.kind} ${item.from}: the ${listed.length} line(s) under "read" are on disk and differ from HEAD${listed.length < item.read.length ? ' (and one line says more changed)' : ''}`, wrongRead);
+  if (item.read !== undefined) say(wrongRead.length === 0, `${item.kind} ${item.from}: the ${listed.length} line(s) under "read" are on disk and differ from HEAD${listed.length < item.read.length ? ` (and ${item.read.length - listed.length} entr(ies) with line 0 say how many more)` : ''}`, wrongRead);
 });
 // Every changed line of an authored knowledge page — not derived, not the log, not the folder of a renumbered feature, not a recorded concept's stamps.
 const own = items.flatMap((item) => (item.kind === 'feature' ? item.moved.map((move) => later(move.to, items.indexOf(item))) : []));
 const changedLines: string[] = [];
 for (const [path, content] of text) {
-  if (!path.startsWith(KNOWLEDGE) || !path.endsWith('.md') || DERIVED_FILE.test(path) || path === LOG || own.some((folder) => path.startsWith(`${folder}/`))) continue;
+  if (!path.startsWith(KNOWLEDGE) || !/\.(md|txt|json|ya?ml)$/i.test(path) || DERIVED_FILE.test(path) || path === LOG || own.some((folder) => path.startsWith(`${folder}/`))) continue;
   const then = atHead(before(path))?.split('\n');
   if (then === undefined) continue;
   content.split('\n').forEach((line, at) => {
     if (line !== then[at]) changedLines.push(`${path}:${at + 1}: ${cut(line)}`);
   });
 }
-const readLines = new Set(items.flatMap((item, index) => (item.read ?? []).filter((r) => r.path !== '…').map((r) => `${later(r.path, index)}:${r.line}: ${r.text}`)));
-const saysMore = items.some((item) => (item.read ?? []).some((r) => r.path === '…'));
-const unlisted = changedLines.filter((line) => !readLines.has(line));
-if (items.some((item) => item.kind === 'feature')) {
-  const ok = saysMore ? readLines.size === READ_LISTED : unlisted.length === 0;
-  say(ok, `${changedLines.length} changed line(s) of authored knowledge pages; "read" lists ${readLines.size}${saysMore ? ` and says more changed (the limit is ${READ_LISTED})` : ''}; ${saysMore ? 'not listed, by the limit' : 'not listed'}: ${unlisted.length}`, saysMore ? [] : unlisted);
-} else {
-  console.log(`info a batch or a todo answers no "read": ${changedLines.length} line(s) of authored knowledge pages changed — read them:`);
-  for (const line of changedLines.slice(0, 40)) console.log(`       ${line.slice(0, 260)}`);
+// `read` since round rev 3: every changed page named, the limit spent page by page, `line: 0` counts the rest.
+const MORE = /^… and (\d+) more changed line\(s\) in this page$/;
+const changedByPage = new Map<string, string[]>();
+for (const line of changedLines) {
+  const path = line.slice(0, line.indexOf(':'));
+  changedByPage.set(path, [...(changedByPage.get(path) ?? []), line]);
 }
+const readWrong: string[] = [];
+const perItem = items.map((item, index) => {
+  const pages = new Map<string, { listed: string[]; more: number[]; bad: string[] }>();
+  for (const r of item.read ?? []) {
+    const path = later(r.path, index);
+    const page = pages.get(path) ?? { listed: [], more: [], bad: [] };
+    if (r.line === 0) {
+      const count = MORE.exec(r.text);
+      if (count === null) page.bad.push(`${path}: an entry with line 0 that does not say how many more lines changed: ${r.text}`);
+      else page.more.push(Number(count[1]));
+    } else page.listed.push(`${path}:${r.line}: ${r.text}`);
+    pages.set(path, page);
+  }
+  return pages;
+});
+const withRead = items.filter((item) => item.read !== undefined).length;
+let listedTotal = 0;
+if (items.length === 1) {
+  const pages = perItem[0]!;
+  const item = items[0]!;
+  for (const [path, changedHere] of changedByPage) {
+    const page = pages.get(path);
+    if (page === undefined || page.listed.length === 0) {
+      readWrong.push(`${path}: ${changedHere.length} changed line(s), and "read" does not name the page — the first: ${changedHere[0]}`);
+      continue;
+    }
+    const first = changedHere.slice(0, page.listed.length);
+    if (JSON.stringify(first) !== JSON.stringify(page.listed)) readWrong.push(`${path}: "read" does not list the page's FIRST ${page.listed.length} changed line(s), in order — listed: ${page.listed.map((l) => l.slice(path.length + 1, path.length + 8)).join(' ')}; changed: ${changedHere.slice(0, page.listed.length + 2).map((l) => l.slice(path.length + 1, path.length + 8)).join(' ')}`);
+    const rest = changedHere.length - page.listed.length;
+    if (rest > 0 && (page.more.length !== 1 || page.more[0] !== rest)) readWrong.push(`${path}: ${changedHere.length} line(s) changed, ${page.listed.length} are listed — the entry with line 0 should say ${rest} more; it says: ${page.more.length === 0 ? '(no such entry)' : page.more.join(', ')}`);
+    if (rest <= 0 && page.more.length > 0) readWrong.push(`${path}: every changed line is listed, and an entry with line 0 still says ${page.more.join(', ')} more`);
+  }
+  for (const [path, page] of pages) {
+    readWrong.push(...page.bad);
+    if (!changedByPage.has(path)) readWrong.push(`${path}: under "read", and no line of it differs from HEAD (or it is not an authored knowledge page)`);
+  }
+  listedTotal = [...pages.values()].reduce((sum, page) => sum + page.listed.length, 0);
+  const limit = Math.max(READ_LISTED, changedByPage.size);
+  if (listedTotal > limit) readWrong.push(`"read" lists ${listedTotal} line(s) with a line number: more than the limit of ${READ_LISTED}${changedByPage.size > READ_LISTED ? ` (${changedByPage.size} pages changed: one line each)` : ''}`);
+  // Spent page by page: among the pages that still have lines left, nobody got two more than another; and the limit is spent whole first.
+  const short = [...changedByPage].filter(([path, changedHere]) => changedHere.length > (pages.get(path)?.listed.length ?? 0)).map(([path]) => pages.get(path)?.listed.length ?? 0);
+  if (short.length > 0 && Math.max(...short) - Math.min(...short) > 1) readWrong.push(`the limit is not spent page by page: pages that have more changed lines list between ${Math.min(...short)} and ${Math.max(...short)} line(s)`);
+  if (short.length > 0 && listedTotal < limit) readWrong.push(`a page says "more" though only ${listedTotal} of ${limit} line(s) are listed`);
+  if (changedLines.length > 0 && item.read === undefined) readWrong.push(`the answer of this ${item.kind} has no "read" key, and ${changedLines.length} line(s) of authored knowledge pages changed`);
+} else {
+  // Several renumberings in one answer: together they must name every changed page and account for every changed line.
+  for (const [path, changedHere] of changedByPage) {
+    const named = perItem.map((pages) => pages.get(path)).filter((page) => page !== undefined && page.listed.length > 0);
+    if (named.length === 0) {
+      readWrong.push(`${path}: ${changedHere.length} changed line(s), and no renumbering's "read" names the page — the first: ${changedHere[0]}`);
+      continue;
+    }
+    const listed = new Set(named.flatMap((page) => page!.listed));
+    const counted = named.reduce((sum, page) => sum + page!.more.reduce((a, b) => a + b, 0), 0);
+    if (listed.size + counted < changedHere.length) readWrong.push(`${path}: ${changedHere.length} line(s) changed; the renumberings list ${listed.size} and count ${counted} more — fewer than changed`);
+  }
+  perItem.forEach((pages, index) => {
+    const n = [...pages.values()].reduce((sum, page) => sum + page.listed.length, 0);
+    listedTotal += n;
+    if (n > Math.max(READ_LISTED, pages.size)) readWrong.push(`${items[index]!.kind} ${items[index]!.from}: "read" lists ${n} line(s) with a line number: more than the limit of ${READ_LISTED}`);
+    for (const [path, page] of pages) {
+      readWrong.push(...page.bad);
+      if (!changedByPage.has(path)) readWrong.push(`${path}: under "read" of ${items[index]!.from}, and no line of it differs from HEAD`);
+    }
+  });
+}
+say(
+  readWrong.length === 0,
+  `${changedLines.length} changed line(s) in ${changedByPage.size} authored knowledge page(s); "read" (${withRead} of ${items.length} renumbering(s) answer it) lists ${listedTotal} with a line number and names ${new Set(perItem.flatMap((pages) => [...pages.keys()])).size} page(s); every changed page is named, and each "N more" is right`,
+  readWrong,
+);
+const longest = [...changedByPage].sort((x, y) => y[1].length - x[1].length).slice(0, 3);
+if (longest.length > 0) console.log(`info the pages with most changed lines: ${longest.map(([path, list]) => `${path} (${list.length})`).join(', ')}`);
 
 // 4 — nothing outside .novadev/
 const outside = sh('git', ['status', '--porcelain']).stdout.split('\n').filter((line) => line !== '' && !line.slice(3).replace(/^"/, '').startsWith('.novadev/'));
