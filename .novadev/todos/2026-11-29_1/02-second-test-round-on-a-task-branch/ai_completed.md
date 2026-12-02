@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-01
 **Feature:** FEAT-0006, FEAT-0004
-**Commits:** 3237ba3
+**Commits:** 303c377
 
 ## Prompt
 A second test round cannot be opened on a task branch, so fixes found by a tester cannot be re-tested before the merge (Filipp, 2026-11-29, from the <another project> session). `novadev totest --round` answered "still holds unreviewed results" for a round that was reviewed; gates written on the branch for the follow-up todos became five problems on the default branch after the merge, because it archives the reviewed round from under them.

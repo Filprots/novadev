@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-01
 **Feature:** FEAT-0025
-**Commits:** 1bd4644
+**Commits:** 641e74d
 
 ## Prompt
 The tester of round FEAT-0025-unique-numbers-and-renumber (rev 1): after the default branch is merged into a task branch, a number held twice is no longer seen — the gate passes, `renumber clashes` finds nothing, and `novadev worktree merge` lands it.

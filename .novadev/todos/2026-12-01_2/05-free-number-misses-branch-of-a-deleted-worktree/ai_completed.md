@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-01
 **Feature:** FEAT-0025
-**Commits:** 1bd4644
+**Commits:** 641e74d
 
 ## Prompt
 The tester: a worktree whose folder was deleted without `git worktree prune` hides its branch from the allocation — `features --new` gives its id out again.

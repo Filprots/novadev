@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-01
 **Feature:** FEAT-0025
-**Commits:** 1bd4644
+**Commits:** 641e74d
 
 ## Prompt
 The tester: with one owner, `novadev renumber` rewrites every bare mention — also lines that never meant the renumbered thing (an example "(FEAT-0026, 0027, 0028 …)" in a page, an old id of a repository that was merged in) — and lists none of them to be read.

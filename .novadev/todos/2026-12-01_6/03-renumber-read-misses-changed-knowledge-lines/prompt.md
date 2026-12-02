@@ -8,7 +8,7 @@
 
 ## Context from the conversation
 
-Found by the tester of round FEAT-0025-unique-numbers-and-renumber (rev 2, 2026-12-01), which gates todo 2026-12-01_3/01-renumber-todo-the-default-branch-also-has; that todo's ai_confirmed.md has the whole review. Tester: claude-code/claude-fable-5-2-tester. CLI tested: branch same-numbers at 3bb430c (src/ and bin/ unchanged since). Tools: tests/tools/copy-project.sh makes the throw-away copy, tests/tools/make-clash.sh the clash, tests/tools/renumber-check.ts checks a run (wiki workflows, Test). Scenario 2 (second pass, and step 7).
+Found by the tester of round FEAT-0025-unique-numbers-and-renumber (rev 2, 2026-12-01), which gates todo 2026-12-01_3/01-renumber-todo-the-default-branch-also-has; that todo's ai_confirmed.md has the whole review. Tester: claude-code/claude-fable-5-2-tester. CLI tested: branch same-numbers at 8b5e692 (src/ and bin/ unchanged since). Tools: tests/tools/copy-project.sh makes the throw-away copy, tests/tools/make-clash.sh the clash, tests/tools/renumber-check.ts checks a run (wiki workflows, Test). Scenario 2 (second pass, and step 7).
 
 Reproduction of (1): on a copy of this repository, after `git branch -D same-numbers` in the copy (the batch is shared otherwise): `novadev renumber batch 2026-11-12_1` — keys of the answer: kind, from, to, moved, rewritten, unsure, next; 11 lines of authored knowledge pages changed (feature pages, a memory's `todo:` source, wiki/workflows.md). `novadev renumber todo 2026-11-29_1/01 --to 7`: 9 lines. On a copy of the large real project, `renumber batch <a batch 98 knowledge pages name>`: 102 lines. tests/tools/renumber-check.ts prints them ("a batch or a todo answers no read").
 

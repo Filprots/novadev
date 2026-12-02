@@ -1,10 +1,10 @@
-Scenario 5 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01, round rev 2). Copy s5 (tests/tools/copy-project.sh of the checkout under test at e188c49, --worktrees 40 --branches 20). nd = bun <checkout under test>/bin/novadev.ts; the other CLI = bun <the main clone>/bin/novadev.ts (the default branch at 3bbec31).
+Scenario 5 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01, round rev 2). Copy s5 (tests/tools/copy-project.sh of the checkout under test at 1a9d662, --worktrees 40 --branches 20). nd = bun <checkout under test>/bin/novadev.ts; the other CLI = bun <the main clone>/bin/novadev.ts (the default branch at a8e9ec5).
 
 =================== s5-01-timing
 ===== step 1: a copy with 40 worktrees and 20 parked branches
 copy: <scratch>/s5  branch: main  worktrees: 41  branches: 62
 (made in 2 s)
-the default branch CLI: the main clone at 3bbec31 (Merge second-test-round: `novadev totest --round <task>` works on a t
+the default branch CLI: the main clone at a8e9ec5 (Merge second-test-round: `novadev totest --round <task>` works on a t
 ===== step 2: tests/tools/time-commands.ts in worktree w07 — the CLI under test against the default branch's CLI, 3 runs each
 in <scratch>/s5-wt/w07 — 3 run(s) each, milliseconds
 

@@ -8,7 +8,7 @@ With `--by`, `novadev renumber` records an "update" for every wiki page, memory 
 
 ## Context from the conversation
 
-Found by the tester of round FEAT-0025-unique-numbers-and-renumber (rev 1, 2026-12-01), which gates todo 2026-11-29_1/01-parallel-worktrees-same-numbers; that todo's ai_confirmed.md has the whole review. Tester: claude-code/claude-fable-5-2-tester. CLI tested: branch same-numbers at 2c6aefe.
+Found by the tester of round FEAT-0025-unique-numbers-and-renumber (rev 1, 2026-12-01), which gates todo 2026-11-29_1/01-parallel-worktrees-same-numbers; that todo's ai_confirmed.md has the whole review. Tester: claude-code/claude-fable-5-2-tester. CLI tested: branch same-numbers at 64abdfa.
 
 Reproduction on a copy of this repository (seen in copy s2b): 1. Set `stale_after: 2026-06-01T00:00:00+02:00` in knowledge/features/FEAT-0015-todo-command/feature.md (it names FEAT-0009) and commit; `novadev sync` lists "… is past its stale_after (2026-06-01) — re-check it …". 2. `novadev renumber feature FEAT-0009 --by <actor>`, `novadev sync`. The page now has `stale_after: 2027-12-01…`; the NEXT ACTION is gone, doctor's note is gone, `novadev status` says "0 stale" (was "1 stale"). 3. The same for drift: add `- resource: repo:src/work.ts` to the sources of FEAT-0014 (stamped 2026-11-12; src/work.ts changed 2026-11-27), commit — sync lists it as drifted; `novadev renumber batch 2026-11-12_1 --by <actor>` — `novadev knowledge --drifted` lists nothing.
 

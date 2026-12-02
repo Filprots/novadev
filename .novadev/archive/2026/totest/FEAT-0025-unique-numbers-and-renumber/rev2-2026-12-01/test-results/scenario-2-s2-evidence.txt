@@ -1,4 +1,4 @@
-Scenario 2 — evidence, as written (tester claude-code/claude-fable-5-2-tester, 2026-12-01, round rev 2). Copy: <scratch>/s2 (tests/tools/copy-project.sh of the checkout under test at 3bb430c); nd = bun <checkout under test>/bin/novadev.ts. The checker is tests/tools/renumber-check.ts as extended in this round (todo 2026-12-01_5/01-test-tools-feat-0025-round-2).
+Scenario 2 — evidence, as written (tester claude-code/claude-fable-5-2-tester, 2026-12-01, round rev 2). Copy: <scratch>/s2 (tests/tools/copy-project.sh of the checkout under test at 8b5e692); nd = bun <checkout under test>/bin/novadev.ts. The checker is tests/tools/renumber-check.ts as extended in this round (todo 2026-12-01_5/01-test-tools-feat-0025-round-2).
 
 =================== s2-01-plant
 ===== step 1: plant a stale page and a drifted page, commit
@@ -655,7 +655,7 @@ $ nd renumber batch 2026-12-01_4 --to 2026-12-01_9
 $ git status --porcelain
 [exit 0]
 $ git branch -D same-numbers
-Deleted branch same-numbers (was 3bb430c).
+Deleted branch same-numbers (was 8b5e692).
 [exit 0]
 [exit 0]
 {
@@ -808,8 +808,8 @@ totest — 1 open round(s): 1 for a tester, 0 ask(s) waiting on a person
 +++ b/.novadev/knowledge/features/FEAT-0025-unique-numbers-and-renumber/work.md
 -- `2026-12-01_3/01-renumber-todo-the-default-branch-also-has` — needstest · 2026-12-01
 +- `2026-12-01_3/02-renumber-todo-the-default-branch-also-has` — needstest · 2026-12-01
--- `cb12dbc` — 2026-12-01_3/01-renumber-todo-the-default-branch-also-has
-+- `cb12dbc` — 2026-12-01_3/02-renumber-todo-the-default-branch-also-has
+-- `28bbda1` — 2026-12-01_3/01-renumber-todo-the-default-branch-also-has
++- `28bbda1` — 2026-12-01_3/02-renumber-todo-the-default-branch-also-has
 --- a/.novadev/knowledge/log.md
 +++ b/.novadev/knowledge/log.md
 -* **Update**: [Unique numbers across worktrees, and novadev renumber](features/FEAT-0025-unique-numbers-and-renumber/feature.md) — A clash is a PROBLEM also after the task branch merged the default b

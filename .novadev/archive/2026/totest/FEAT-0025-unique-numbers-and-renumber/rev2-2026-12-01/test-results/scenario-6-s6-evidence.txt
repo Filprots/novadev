@@ -1,4 +1,4 @@
-Scenario 6 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01, round rev 2). Copy s6 (tests/tools/copy-project.sh of the checkout under test at e188c49). nd = bun <checkout under test>/bin/novadev.ts.
+Scenario 6 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01, round rev 2). Copy s6 (tests/tools/copy-project.sh of the checkout under test at 1a9d662). nd = bun <checkout under test>/bin/novadev.ts.
 
 =================== s6-01-shared-batch
 ===== step 1: on main two todos in one batch, committed; a worktree for the first; its lock and one waypoint

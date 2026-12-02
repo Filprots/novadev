@@ -4,7 +4,7 @@
 
 ## Parallel worktrees give the same number to different features and to different same-day todos; nothing warns before the merge and nothing renumbers
 
-Filipp, 2026-11-29, in the session of the project <another project>: "File a todo in novadev to fix the issue with name overlaps". He said it on the lead's finding: "three parallel worktrees each gave their feature the number `FEAT-0001`, and I found no command to renumber."
+Filipp, 2026-11-29, in the session of the project <another project>: "File a todo in novadev to fix the issue with name overlaps". They said it on the lead's finding: "three parallel worktrees each gave their feature the number `FEAT-0001`, and I found no command to renumber."
 
 ## Context from the conversation
 

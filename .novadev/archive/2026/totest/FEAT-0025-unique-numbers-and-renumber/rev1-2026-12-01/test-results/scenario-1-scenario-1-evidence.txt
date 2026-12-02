@@ -1,4 +1,4 @@
-Scenario 1 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01). Copy: tester25/s1 (tests/tools/copy-project.sh), CLI under test: bun /home/fil/_work/novadev-wt/same-numbers/bin/novadev.ts at 2c6aefe.
+Scenario 1 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01). Copy: tester25/s1 (tests/tools/copy-project.sh), CLI under test: bun /home/fil/_work/novadev-wt/same-numbers/bin/novadev.ts at 64abdfa.
 
 =================== 01-create-one.txt
 ✓ worktree one → <scratch>/s1-worktrees/one

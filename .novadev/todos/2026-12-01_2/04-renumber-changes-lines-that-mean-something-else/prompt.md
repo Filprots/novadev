@@ -8,7 +8,7 @@ When only one folder holds the number, `novadev renumber` replaces it wherever i
 
 ## Context from the conversation
 
-Found by the tester of round FEAT-0025-unique-numbers-and-renumber (rev 1, 2026-12-01), which gates todo 2026-11-29_1/01-parallel-worktrees-same-numbers; that todo's ai_confirmed.md has the whole review. Tester: claude-code/claude-fable-5-2-tester. CLI tested: branch same-numbers at 2c6aefe.
+Found by the tester of round FEAT-0025-unique-numbers-and-renumber (rev 1, 2026-12-01), which gates todo 2026-11-29_1/01-parallel-worktrees-same-numbers; that todo's ai_confirmed.md has the whole review. Tester: claude-code/claude-fable-5-2-tester. CLI tested: branch same-numbers at 64abdfa.
 
 Reproduction of (2): tests/tools/make-clash.sh on a copy of this repository; in beta `novadev renumber clashes --by <actor>`, `novadev sync`, commit; on main `git merge beta`. Compare line 72 of .novadev/totest/FEAT-0025-unique-numbers-and-renumber/test-plan.md with the fork point. The answer's `rewritten` names that file (1 mention).
 

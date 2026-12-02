@@ -8,7 +8,7 @@
 
 ## Context from the conversation
 
-Found by the tester of round FEAT-0025-unique-numbers-and-renumber (rev 1, 2026-12-01), which gates todo 2026-11-29_1/01-parallel-worktrees-same-numbers; that todo's ai_confirmed.md has the whole review. Tester: claude-code/claude-fable-5-2-tester. CLI tested: branch same-numbers at 2c6aefe.
+Found by the tester of round FEAT-0025-unique-numbers-and-renumber (rev 1, 2026-12-01), which gates todo 2026-11-29_1/01-parallel-worktrees-same-numbers; that todo's ai_confirmed.md has the whole review. Tester: claude-code/claude-fable-5-2-tester. CLI tested: branch same-numbers at 64abdfa.
 
 Reproduction of (1) (seen in copy s3): tests/tools/make-clash.sh; in beta `novadev renumber clashes --dry-run`, then `novadev renumber clashes --by <actor>`. The batch item of the dry run lists .novadev/knowledge/features/FEAT-0026-beta-thing/work.md and .novadev/totest/FEAT-0026-beta-thing/test-plan.md; the real run lists both under FEAT-0027-beta-thing. Everything else is the same.
 

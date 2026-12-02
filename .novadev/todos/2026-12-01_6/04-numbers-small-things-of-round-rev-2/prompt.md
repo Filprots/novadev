@@ -8,7 +8,7 @@
 
 ## Context from the conversation
 
-Found by the tester of round FEAT-0025-unique-numbers-and-renumber (rev 2, 2026-12-01), which gates todo 2026-12-01_3/01-renumber-todo-the-default-branch-also-has; that todo's ai_confirmed.md has the whole review. Tester: claude-code/claude-fable-5-2-tester. CLI tested: branch same-numbers at 3bb430c (src/ and bin/ unchanged since). Tools: tests/tools/copy-project.sh makes the throw-away copy, tests/tools/make-clash.sh the clash, tests/tools/renumber-check.ts checks a run (wiki workflows, Test). None of the three made a scenario fail.
+Found by the tester of round FEAT-0025-unique-numbers-and-renumber (rev 2, 2026-12-01), which gates todo 2026-12-01_3/01-renumber-todo-the-default-branch-also-has; that todo's ai_confirmed.md has the whole review. Tester: claude-code/claude-fable-5-2-tester. CLI tested: branch same-numbers at 8b5e692 (src/ and bin/ unchanged since). Tools: tests/tools/copy-project.sh makes the throw-away copy, tests/tools/make-clash.sh the clash, tests/tools/renumber-check.ts checks a run (wiki workflows, Test). None of the three made a scenario fail.
 
 Reproduction of (1) (copy s3b): tests/tools/make-clash.sh; in beta `git merge main`, `novadev sync --after-merge`; `novadev renumber clashes --dry-run`, then `--by <actor>`. The todo's `unsure` line: dry run "The beta thing (FEAT-0026), for the clash fixture. See `2026-12-01_4/02` and `2026-12-01_4/03-beta-work`.", real run "The beta thing (FEAT-0027), …". `bun tests/tools/renumber-check.ts compare <dry.json> <real.json>` shows it.
 

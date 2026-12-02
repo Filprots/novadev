@@ -8,7 +8,7 @@ When two feature folders hold one id in one checkout, `novadev renumber feature`
 
 ## Context from the conversation
 
-Found by the tester of round FEAT-0025-unique-numbers-and-renumber (rev 1, 2026-12-01), which gates todo 2026-11-29_1/01-parallel-worktrees-same-numbers; that todo's ai_confirmed.md has the whole review. Tester: claude-code/claude-fable-5-2-tester. CLI tested: branch same-numbers at 2c6aefe.
+Found by the tester of round FEAT-0025-unique-numbers-and-renumber (rev 1, 2026-12-01), which gates todo 2026-11-29_1/01-parallel-worktrees-same-numbers; that todo's ai_confirmed.md has the whole review. Tester: claude-code/claude-fable-5-2-tester. CLI tested: branch same-numbers at 64abdfa.
 
 Reproduction (seen in copy s4b): 1. tests/tools/copy-project.sh makes the throw-away copy, tests/tools/make-clash.sh builds the feature + batch clash (wiki workflows, Test). Run make-clash.sh, then get both features into one checkout (in beta: `git merge main`, `novadev sync --after-merge`). 2. Add one sentence to knowledge/features/FEAT-0026-beta-thing/feature.md: "Not to be confused with the alpha thing of `2026-12-01_1/01-alpha-work`." Commit. 3. `novadev renumber feature FEAT-0026-beta-thing --dry-run` lists .novadev/todos/2026-12-01_1/01-alpha-work/ai_completed.md (2 mentions) under `rewritten`; `unsure` has 3 lines instead of 5. 4. The real run changes alpha's record: `**Feature:** FEAT-0026` → `**Feature:** FEAT-0027`, "The alpha thing (FEAT-0026)" → "(FEAT-0027)". After `novadev sync` there is no PROBLEM; alpha's work.md lists no todo, beta's lists both.
 

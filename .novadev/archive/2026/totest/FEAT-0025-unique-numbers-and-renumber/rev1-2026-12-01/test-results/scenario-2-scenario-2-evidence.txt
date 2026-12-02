@@ -1,4 +1,4 @@
-Scenario 2 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01). Copy: tester25/s2 (tests/tools/copy-project.sh). CLI under test: bun /home/fil/_work/novadev-wt/same-numbers/bin/novadev.ts at 2c6aefe. Checker: tests/tools/renumber-check.ts.
+Scenario 2 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01). Copy: tester25/s2 (tests/tools/copy-project.sh). CLI under test: bun /home/fil/_work/novadev-wt/same-numbers/bin/novadev.ts at 64abdfa. Checker: tests/tools/renumber-check.ts.
 
 =================== 01-before.txt
 ## step 1 — FEAT-0009-todo-filing before
@@ -13,7 +13,7 @@ Scenario 2 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01)
 - `6b42886` — 2026-11-12_1/05-file-todo-new-batch
 - `c107377` — 2026-11-24_1/01-todo-recipient
 - `0e88111` — 2026-11-24_1/01-todo-recipient
-- `6a6e92b` — 2026-11-29_1/01-parallel-worktrees-same-numbers
+- `a77afb0` — 2026-11-29_1/01-parallel-worktrees-same-numbers
 # files under .novadev/ that name FEAT-0009 (count of lines):
 .novadev/totest/FEAT-0025-unique-numbers-and-renumber/test-plan.md:6
 .novadev/todos/2026-11-12_1/05-file-todo-new-batch/ai_completed.md:1
@@ -405,7 +405,7 @@ index 0000000..0c187d3
 +- `6b42886` — 2026-11-12_1/05-file-todo-new-batch
 +- `c107377` — 2026-11-24_1/01-todo-recipient
 +- `0e88111` — 2026-11-24_1/01-todo-recipient
-+- `6a6e92b` — 2026-11-29_1/01-parallel-worktrees-same-numbers
++- `a77afb0` — 2026-11-29_1/01-parallel-worktrees-same-numbers
 +
 +_Linked by `**Feature:** FEAT-0026` in each todo's record._
 +<!-- novadev:work:end -->

@@ -2,7 +2,7 @@
 
 pass — four feature ids, each one past the last, and four batch names; no clash line anywhere.
 
-What I ran: a copy made with tests/tools/copy-project.sh (clone --no-hardlinks, remote removed, branch main), then the CLI under test (bun …/same-numbers/bin/novadev.ts at 2c6aefe). `worktree create one|two|three`; in each worktree `features --new thing-<n>` and `file-todo file <payload>`, nothing committed; in the main checkout `features --new fourth` and `new x`.
+What I ran: a copy made with tests/tools/copy-project.sh (clone --no-hardlinks, remote removed, branch main), then the CLI under test (bun …/same-numbers/bin/novadev.ts at 64abdfa). `worktree create one|two|three`; in each worktree `features --new thing-<n>` and `file-todo file <payload>`, nothing committed; in the main checkout `features --new fourth` and `new x`.
 
 What I saw: one → FEAT-0026-thing-one and 2026-12-01_1/01-todo-of-one; two → FEAT-0027-thing-two and 2026-12-01_2/01-todo-of-two; three → FEAT-0028-thing-three and 2026-12-01_3/01-todo-of-three; main → FEAT-0029-fourth and 2026-12-01_4/01-x. The copy starts with 25 features, so no id skipped. Every command took 0.06–0.07 s, exit 0, no stack trace. `sync --check` in each of the four checkouts names no number held twice (0 lines match share the number / two owners / another batch of this name / must be renumbered / duplicate); it exits 1 only for the unfilled scaffold of the new feature (no area, placeholder description, no generated stamp, stale index) — that is `features --new` as it always was.
 

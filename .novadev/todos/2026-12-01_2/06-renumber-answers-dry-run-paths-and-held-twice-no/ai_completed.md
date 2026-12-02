@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-01
 **Feature:** FEAT-0025
-**Commits:** 1bd4644
+**Commits:** 641e74d
 
 ## Prompt
 The tester: `renumber clashes --dry-run` names files of a later clash at their path before the earlier renumbering; and the log note of a renumbered feature always says "was held twice".

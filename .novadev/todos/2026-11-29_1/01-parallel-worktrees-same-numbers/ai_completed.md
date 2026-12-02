@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-01
 **Feature:** FEAT-0025, FEAT-0005, FEAT-0002, FEAT-0009
-**Commits:** 6a6e92b
+**Commits:** a77afb0
 
 ## Prompt
 Parallel worktrees give the same number to different features and to different same-day todos; nothing warns before the merge and nothing renumbers. Filipp, 2026-11-29: "File a todo in novadev to fix the issue with name overlaps" — on the lead's finding in <another project>: three worktrees each made `FEAT-0001`, and there was no command to renumber. The brief left the choice between four directions to the owner and the builder.

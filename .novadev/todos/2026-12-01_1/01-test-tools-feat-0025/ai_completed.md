@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-01
 **Feature:** FEAT-0025
-**Commits:** c0900b9
+**Commits:** e061ce1
 
 ## Prompt
 The test plan of round `FEAT-0025-unique-numbers-and-renumber` names tools that are missing, for the tester to build: a script that makes the throw-away copy of a real project and its worktrees; a checker that proves a renumbering is complete; a timer for scenario 5.

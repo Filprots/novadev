@@ -1,4 +1,4 @@
-Scenario 4 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01). Copy: tester25/s4, clash built by tests/tools/make-clash.sh, then 'git merge beta' on main without renumbering. CLI under test: bun /home/fil/_work/novadev-wt/same-numbers/bin/novadev.ts at 2c6aefe.
+Scenario 4 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01). Copy: tester25/s4, clash built by tests/tools/make-clash.sh, then 'git merge beta' on main without renumbering. CLI under test: bun /home/fil/_work/novadev-wt/same-numbers/bin/novadev.ts at 64abdfa.
 
 =================== 00-make-clash.txt
 clash: id=FEAT-0026 batch=2026-12-01_1 number=01 alpha=<scratch>/s4-worktrees/alpha beta=<scratch>/s4-worktrees/beta

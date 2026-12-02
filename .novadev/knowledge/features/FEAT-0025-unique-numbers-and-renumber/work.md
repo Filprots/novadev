@@ -29,19 +29,19 @@ The work that built [FEAT-0025 — Unique numbers across worktrees, and novadev 
 
 ## Commits
 
-- `6a6e92b` — 2026-11-29_1/01-parallel-worktrees-same-numbers
-- `c0900b9` — 2026-12-01_1/01-test-tools-feat-0025
-- `1bd4644` — 2026-12-01_2/01-clash-not-seen-after-default-branch-merged-in
-- `1bd4644` — 2026-12-01_2/02-renumber-by-restamps-pages-and-clears-stale-and
-- `1bd4644` — 2026-12-01_2/03-renumber-takes-a-todo-the-feature-page-names-as
-- `1bd4644` — 2026-12-01_2/04-renumber-changes-lines-that-mean-something-else
-- `1bd4644` — 2026-12-01_2/05-free-number-misses-branch-of-a-deleted-worktree
-- `1bd4644` — 2026-12-01_2/06-renumber-answers-dry-run-paths-and-held-twice-no
-- `1bd4644` — 2026-12-01_2/07-renumber-batch-the-default-branch-also-has
-- `cb12dbc` — 2026-12-01_3/01-renumber-todo-the-default-branch-also-has
-- `471eca3` — 2026-12-01_5/01-test-tools-feat-0025-round-2
-- `e188c49` — 2026-12-01_5/01-test-tools-feat-0025-round-2
-- `aab2e13` — 2026-12-01_5/01-test-tools-feat-0025-round-2
+- `a77afb0` — 2026-11-29_1/01-parallel-worktrees-same-numbers
+- `e061ce1` — 2026-12-01_1/01-test-tools-feat-0025
+- `641e74d` — 2026-12-01_2/01-clash-not-seen-after-default-branch-merged-in
+- `641e74d` — 2026-12-01_2/02-renumber-by-restamps-pages-and-clears-stale-and
+- `641e74d` — 2026-12-01_2/03-renumber-takes-a-todo-the-feature-page-names-as
+- `641e74d` — 2026-12-01_2/04-renumber-changes-lines-that-mean-something-else
+- `641e74d` — 2026-12-01_2/05-free-number-misses-branch-of-a-deleted-worktree
+- `641e74d` — 2026-12-01_2/06-renumber-answers-dry-run-paths-and-held-twice-no
+- `641e74d` — 2026-12-01_2/07-renumber-batch-the-default-branch-also-has
+- `28bbda1` — 2026-12-01_3/01-renumber-todo-the-default-branch-also-has
+- `3c3736d` — 2026-12-01_5/01-test-tools-feat-0025-round-2
+- `1a9d662` — 2026-12-01_5/01-test-tools-feat-0025-round-2
+- `565022a` — 2026-12-01_5/01-test-tools-feat-0025-round-2
 
 _Linked by `**Feature:** FEAT-0025` in each todo's record._
 <!-- novadev:work:end -->

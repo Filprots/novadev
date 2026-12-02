@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-01
 **Feature:** FEAT-0025
-**Commits:** 1bd4644
+**Commits:** 641e74d
 
 ## Prompt
 The tester: with two owners of an id, a todo the feature page merely names ("not to be confused with …") counted as the feature's own, and the other owner's `**Feature:**` line was rewritten without a word.

@@ -15,8 +15,8 @@ superseded-by: []
 conflicts-with: []
 sources:
   - resource: todo:2026-11-29_1/01-parallel-worktrees-same-numbers
-generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T18:51:19+01:00 }
-stale_after: 2027-12-01T18:51:19+01:00
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-02T18:23:06+01:00 }
+stale_after: 2027-12-02T18:23:06+01:00
 ---
 
 # FEAT-0025 — Unique numbers across worktrees, and novadev renumber
@@ -34,7 +34,7 @@ stale_after: 2027-12-01T18:51:19+01:00
   - a feature id, a batch name or a todo number of a task branch that the default branch gave to
     something else: a PROBLEM there, so `sync --check` and the worktree gate fail before the merge
     — also after the task branch has merged the default branch (test round rev 1 found that case
-    passing; fixed in commit 1bd4644);
+    passing; fixed in commit 641e74d);
   - the same against a sibling worktree or local branch: a NEXT ACTION on both sides (a sibling
     that only carries the default branch's folder is not a second owner: told once);
   - a number that existed where the branch left the default branch is a rename, not a clash —

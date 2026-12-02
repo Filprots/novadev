@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-01
 **Feature:** FEAT-0025
-**Commits:** 1bd4644
+**Commits:** 641e74d
 
 ## Prompt
 The tester: a batch the default branch also has, renumbered in a worktree — the lock follows the new name, so in the other checkouts the same todo is free under the old name until the merge.

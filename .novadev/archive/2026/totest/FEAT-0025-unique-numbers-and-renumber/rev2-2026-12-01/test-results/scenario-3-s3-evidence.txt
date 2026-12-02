@@ -1,4 +1,4 @@
-Scenario 3 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01, round rev 2). Copies s3 (order A), s3b (order B), s3c (a todo-only clash, order B, the queue), s3d and s3e (beyond the steps); each made with tests/tools/copy-project.sh of the checkout under test at 471eca3 and tests/tools/make-clash.sh. nd = bun <checkout under test>/bin/novadev.ts.
+Scenario 3 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01, round rev 2). Copies s3 (order A), s3b (order B), s3c (a todo-only clash, order B, the queue), s3d and s3e (beyond the steps); each made with tests/tools/copy-project.sh of the checkout under test at 3c3736d and tests/tools/make-clash.sh. nd = bun <checkout under test>/bin/novadev.ts.
 
 =================== s3-01-orderA
 ===== step 1: copy s3, make-clash.sh
@@ -11,8 +11,8 @@ $ git worktree list
 <scratch>/s3-worktrees/beta  94c5cbc [beta]
 [exit 0]
 8bfcb71 alpha: FEAT-0026-alpha-thing and 2026-12-01_4/02-alpha-work
-471eca3 test(tools): renumber-check knows the answer of round rev 2 — the stamps of every 
-3bb430c record(2026-12-01_3/01): the rest of finding 7, and round rev 2 of FEAT-0025 opene
+3c3736d test(tools): renumber-check knows the answer of round rev 2 — the stamps of every 
+8b5e692 record(2026-12-01_3/01): the rest of finding 7, and round rev 2 of FEAT-0025 opene
 --- main holds:
 FEAT-0026-alpha-thing
 --- beta holds:
@@ -709,7 +709,7 @@ main after the queue: 5e34707 alpha: FEAT-0026-alpha-thing and 2026-12-01_5/01-a
 =================== s3-14-siblings-queue
 ===== beyond (copy s3e): two SIBLINGS hold one number, main holds neither (make-clash.sh --new-batch, then main set back to before alpha's merge)
 clash: id=FEAT-0026 batch=2026-12-01_5 number=01 alpha=<scratch>/s3e-worktrees/alpha beta=<scratch>/s3e-worktrees/beta
-main: 471eca3 test(tools): renumber-check knows the answer of round rev 2 — 
+main: 3c3736d test(tools): renumber-check knows the answer of round rev 2 — 
 0
 --- in alpha:
 [sync --check exit 0]

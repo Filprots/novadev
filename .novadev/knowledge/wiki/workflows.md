@@ -13,8 +13,8 @@ sources:
   - resource: repo:src/sync.ts
   - resource: repo:src/deploy.ts
   - resource: repo:README.md
-generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T18:51:19+01:00 }
-stale_after: 2027-03-01T18:51:19+01:00
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-02T18:23:06+01:00 }
+stale_after: 2027-03-02T18:23:06+01:00
 ---
 
 # Workflows
@@ -164,7 +164,7 @@ So do the clone-wide numbers and `novadev renumber` (todo 2026-11-29_1/01, 2026-
 change, but a task branch whose number the default branch gave to something else now fails
 `novadev sync --check` until `novadev renumber clashes` is run there — also after that branch has
 merged the default branch (the first test round found that case passing; fixed in batch
-`2026-12-01_2`, commit 1bd4644).
+`2026-12-01_2`, commit 641e74d).
 So does `totest --round` on a task branch (todo 2026-11-29_1/02, 2026-12-01): no layout change, but
 `sync --check` now fails where a gate names a closed round — a consumer worktree in that state must
 open the new round before its gate passes again.

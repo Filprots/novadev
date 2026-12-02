@@ -1,4 +1,4 @@
-Scenario 3 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01). Copy: tester25/s3 (tests/tools/copy-project.sh), clash built by tests/tools/make-clash.sh. CLI under test: bun /home/fil/_work/novadev-wt/same-numbers/bin/novadev.ts at 2c6aefe.
+Scenario 3 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01). Copy: tester25/s3 (tests/tools/copy-project.sh), clash built by tests/tools/make-clash.sh. CLI under test: bun /home/fil/_work/novadev-wt/same-numbers/bin/novadev.ts at 64abdfa.
 
 =================== 00-make-clash.txt
 clash: id=FEAT-0026 batch=2026-12-01_1 number=01 alpha=<scratch>/s3-worktrees/alpha beta=<scratch>/s3-worktrees/beta
@@ -350,7 +350,7 @@ notes (3):
 
 =================== 11-prose-line.txt
 ## a line that meant neither feature was changed by beta's renumbering and came to main with the merge
-at the fork point (2c6aefe):
+at the fork point (64abdfa):
 72:**Expect (pass):** four different feature ids, each one past the last (FEAT-0026, 0027, 0028,
 on main after the merge:
 72:**Expect (pass):** four different feature ids, each one past the last (FEAT-0027, 0027, 0028,

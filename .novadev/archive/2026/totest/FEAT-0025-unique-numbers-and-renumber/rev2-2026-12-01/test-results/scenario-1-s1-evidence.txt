@@ -1,4 +1,4 @@
-Scenario 1 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01, round rev 2). Copy: <scratch>/s1 (tests/tools/copy-project.sh of the checkout under test at 3bb430c). Every command is the CLI under test (nd = bun <checkout under test>/bin/novadev.ts).
+Scenario 1 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01, round rev 2). Copy: <scratch>/s1 (tests/tools/copy-project.sh of the checkout under test at 8b5e692). Every command is the CLI under test (nd = bun <checkout under test>/bin/novadev.ts).
 
 =================== s1-01-create
 ### features at the start: 25 — highest FEAT-0025-unique-numbers-and-renumber
@@ -19,10 +19,10 @@ $ nd worktree create three
   Work and commit only there. When done: novadev worktree gate, then novadev worktree mr.
 [exit 0]
 $ git worktree list
-<scratch>/s1                 3bb430c [main]
-<scratch>/s1-worktrees/one   3bb430c [one]
-<scratch>/s1-worktrees/three 3bb430c [three]
-<scratch>/s1-worktrees/two   3bb430c [two]
+<scratch>/s1                 8b5e692 [main]
+<scratch>/s1-worktrees/one   8b5e692 [one]
+<scratch>/s1-worktrees/three 8b5e692 [three]
+<scratch>/s1-worktrees/two   8b5e692 [two]
 [exit 0]
 
 =================== s1-02-three
@@ -278,10 +278,10 @@ sync --check: ✗ 3 problem(s); 4 stale derived file(s)
 .novadev/knowledge/features/FEAT-0026-thing-one
 [exit 0]
 $ git worktree list
-<scratch>/s1                 3bb430c [main]
+<scratch>/s1                 8b5e692 [main]
 <scratch>/s1-worktrees/one   97e249b [one] prunable
-<scratch>/s1-worktrees/three 3bb430c [three]
-<scratch>/s1-worktrees/two   3bb430c [two]
+<scratch>/s1-worktrees/three 8b5e692 [three]
+<scratch>/s1-worktrees/two   8b5e692 [two]
 [exit 0]
 --- in the main checkout (it holds FEAT-0029-fourth and 2026-12-01_8, uncommitted; worktrees two and three hold 0027/0028, _6/_7, uncommitted)
 $ nd features --new after-delete
@@ -324,11 +324,11 @@ created .novadev/knowledge/features/FEAT-0032-thing-four/feature.md
   `novadev sync` then writes work.md and tests.md beside it, and the index.
 [exit 0]
 $ git worktree list
-<scratch>/s1                 3bb430c [main]
+<scratch>/s1                 8b5e692 [main]
 <scratch>/s1-worktrees/four  65ca27a [four] locked
 <scratch>/s1-worktrees/one   97e249b [one] prunable
-<scratch>/s1-worktrees/three 3bb430c [three]
-<scratch>/s1-worktrees/two   3bb430c [two]
+<scratch>/s1-worktrees/three 8b5e692 [three]
+<scratch>/s1-worktrees/two   8b5e692 [two]
 [exit 0]
 $ nd features --new after-locked-delete
 created .novadev/knowledge/features/FEAT-0033-after-locked-delete/feature.md
@@ -345,12 +345,12 @@ created .novadev/knowledge/features/FEAT-0034-thing-five/feature.md
 [exit 0]
 c80428c five: its feature, on a detached HEAD
 $ git worktree list
-<scratch>/s1                 3bb430c [main]
+<scratch>/s1                 8b5e692 [main]
 <scratch>/s1-worktrees/five  c80428c (detached HEAD) prunable
 <scratch>/s1-worktrees/four  65ca27a [four] locked
 <scratch>/s1-worktrees/one   97e249b [one] prunable
-<scratch>/s1-worktrees/three 3bb430c [three]
-<scratch>/s1-worktrees/two   3bb430c [two]
+<scratch>/s1-worktrees/three 8b5e692 [three]
+<scratch>/s1-worktrees/two   8b5e692 [two]
 [exit 0]
 $ nd features --new after-detached-delete
 created .novadev/knowledge/features/FEAT-0034-after-detached-delete/feature.md
@@ -360,9 +360,9 @@ created .novadev/knowledge/features/FEAT-0034-after-detached-delete/feature.md
 [exit 0]
 ===== (c) after git worktree prune
 $ git worktree list
-<scratch>/s1                 3bb430c [main]
-<scratch>/s1-worktrees/three 3bb430c [three]
-<scratch>/s1-worktrees/two   3bb430c [two]
+<scratch>/s1                 8b5e692 [main]
+<scratch>/s1-worktrees/three 8b5e692 [three]
+<scratch>/s1-worktrees/two   8b5e692 [two]
 [exit 0]
 $ nd features --new after-prune
 created .novadev/knowledge/features/FEAT-0035-after-prune/feature.md

@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-01
 **Feature:** FEAT-0025
-**Commits:** 471eca3, e188c49, aab2e13
+**Commits:** 3c3736d, 1a9d662, 565022a
 
 ## Prompt
 The test plan of round rev 2 of `FEAT-0025-unique-numbers-and-renumber` says about the tools: "MISSING, for you to judge: `renumber-check.ts` was written for the answer of rev 1 — it may not know the key `read`, nor that a line under `unsure` is now also a line that was LEFT because it is older than the thing renumbered. Extend it where it reports such a line as a defect."
@@ -10,15 +10,15 @@ The test plan of round rev 2 of `FEAT-0025-unique-numbers-and-renumber` says abo
 ## What I did
 Three tools changed or added in `tests/tools/`. No change under `src/` or `bin/`.
 
-- `renumber-check.ts` (471eca3, e188c49):
+- `renumber-check.ts` (3c3736d, 1a9d662):
   - new checks — 8: the stamps (`generated`, `verified`, `stale_after`) of every concept that is not under `recorded` are byte for byte as in HEAD; 9: every line under `unsure` is on disk as answered, was left, and holds the old number; 10: every line under `read` is on disk and changed, and every changed line of an authored knowledge page is under `read`, up to the limit of 40 (a batch or a todo answers no `read`: the knowledge lines it changed are printed);
   - new mode `compare <dry-run.json> <answer.json>`: folders, paths with mention counts, `unsure`, `read`, `outside`;
   - the baseline also keeps `knowledge --stale` and `knowledge --drifted`;
   - it knows what renumber leaves alone by design (`skills/`, `metrics/`, `novadev.json`, an index line derived from them): counted, not failed — the two FAIL lines of rev 1's third pass are gone;
   - it knows two owners of a number and several renumberings in one answer: per renumbering a line of HEAD may be untouched, rewritten, or have only its whole name rewritten; a `work.md` that listed the todos of both features may list its own;
   - it knows a cure: when the baseline's lines about a number held twice are gone, that is said as the cure, and what else differs is printed to be read.
-- `make-clash.sh` (e188c49): `--new-batch` (alpha files into a fresh batch — on this tree `file-todo` otherwise reuses the open batch of today, and the clash is a todo number in a shared batch, not a batch name) and `--todo-only` (two recorded todos, no feature; with `--new-batch` the complete batch of rev 1's finding 1). The actor may stand anywhere after the copy.
-- `numbers-crosscheck.ts` (aab2e13, new): a second opinion on the numbers audit with none of its code — per worktree of a clone, every number held twice in the checkout and against the default branch's tip and archive. Read-only.
+- `make-clash.sh` (1a9d662): `--new-batch` (alpha files into a fresh batch — on this tree `file-todo` otherwise reuses the open batch of today, and the clash is a todo number in a shared batch, not a batch name) and `--todo-only` (two recorded todos, no feature; with `--new-batch` the complete batch of rev 1's finding 1). The actor may stand anywhere after the copy.
+- `numbers-crosscheck.ts` (565022a, new): a second opinion on the numbers audit with none of its code — per worktree of a clone, every number held twice in the checkout and against the default branch's tip and archive. Read-only.
 
 Documented in the wiki's workflows page (*Test → Tools for a tester's round*) and in the new memory `this-archive-names-the-clash-fixture`.
 

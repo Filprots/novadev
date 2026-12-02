@@ -8,7 +8,7 @@ When a batch is on the default branch and a worktree renumbers it, the other che
 
 ## Context from the conversation
 
-Found by the tester of round FEAT-0025-unique-numbers-and-renumber (rev 1, 2026-12-01), which gates todo 2026-11-29_1/01-parallel-worktrees-same-numbers; that todo's ai_confirmed.md has the whole review. Tester: claude-code/claude-fable-5-2-tester. CLI tested: branch same-numbers at 2c6aefe.
+Found by the tester of round FEAT-0025-unique-numbers-and-renumber (rev 1, 2026-12-01), which gates todo 2026-11-29_1/01-parallel-worktrees-same-numbers; that todo's ai_confirmed.md has the whole review. Tester: claude-code/claude-fable-5-2-tester. CLI tested: branch same-numbers at 64abdfa.
 
 Reproduction (seen in copy s6, the setup of scenario 6): 1. On main `novadev file-todo file` with two parts → 2026-12-01_1/01-first-thing, 02-second-thing; commit. 2. `novadev worktree create w --todo 2026-12-01_1/01-first-thing`; in w `novadev work start 2026-12-01_1/01-first-thing --agent <actor>`. 3. In w `novadev renumber batch 2026-12-01_1` → 2026-12-01_2. 4. On main: `novadev todo list` shows "2026-12-01_1/01-first-thing (open)"; `novadev work start 2026-12-01_1/01-first-thing --agent <another actor>` answers "taken": true; `novadev status` says "in work — 2 todo(s)": one todo under two names. For comparison, a worktree that has the batch as 2026-12-01_2 is refused ("is in work in another worktree").
 

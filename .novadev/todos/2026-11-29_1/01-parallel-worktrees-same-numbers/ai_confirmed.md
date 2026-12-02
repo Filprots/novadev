@@ -21,7 +21,7 @@ Every scenario passed as the plan defines pass and fail. Runs beyond the plan's 
 - **Scenario 6 — pass.** After `renumber batch` in the worktree, the lock file, the registry entries, `status` in both checkouts and `worktree mr` name the new batch; the waypoint and the stop work on the new ref; no lock is left under the old name. The same holds for `renumber todo`. (`scenario-6-scenario-6-evidence.txt`)
 
 ## Tools built for it
-Todo `2026-12-01_1/01-test-tools-feat-0025`, commit c0900b9, all in `tests/tools/`: `copy-project.sh` (the throw-away copy, with worktrees and parked branches), `make-clash.sh` (the clash two clones would make), `renumber-check.ts` (is a renumbering complete, and did nothing else change), `time-commands.ts` (the timer), `audit-numbers.ts` (the audit in every worktree of a clone, read-only). Documented in the wiki's workflows page (*Test*) and in the memory `a-clone-of-a-worktree-has-the-wrong-default-branch`.
+Todo `2026-12-01_1/01-test-tools-feat-0025`, commit e061ce1, all in `tests/tools/`: `copy-project.sh` (the throw-away copy, with worktrees and parked branches), `make-clash.sh` (the clash two clones would make), `renumber-check.ts` (is a renumbering complete, and did nothing else change), `time-commands.ts` (the timer), `audit-numbers.ts` (the audit in every worktree of a clone, read-only). Documented in the wiki's workflows page (*Test*) and in the memory `a-clone-of-a-worktree-has-the-wrong-default-branch`.
 
 ## Escalated to the human
 none

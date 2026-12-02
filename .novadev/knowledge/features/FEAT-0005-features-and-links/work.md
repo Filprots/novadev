@@ -27,7 +27,7 @@ The work that built [FEAT-0005 — Features registry and the link graph](feature
 - `72e0194` — 2026-11-10_2/05-history-features-and-links
 - `01411ee` — 2026-11-10_2/05-history-features-and-links
 - `185be32` — 2026-11-10_2/05-history-features-and-links
-- `6a6e92b` — 2026-11-29_1/01-parallel-worktrees-same-numbers
+- `a77afb0` — 2026-11-29_1/01-parallel-worktrees-same-numbers
 
 _Linked by `**Feature:** FEAT-0005` in each todo's record._
 <!-- novadev:work:end -->

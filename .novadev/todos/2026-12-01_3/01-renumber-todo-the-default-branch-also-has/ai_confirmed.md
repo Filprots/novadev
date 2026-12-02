@@ -19,7 +19,7 @@ Round rev 2. Every scenario passed as the plan defines pass and fail, and the se
 - **Scenario 6 — pass.** A batch the default branch also has is refused with the sentence the plan quotes, nothing moves, and on main the todo stays in work under the worktree's lock (`work start` by another actor is refused). A batch of the worktree alone is renamed; the lock, the registry, `status` in both checkouts and `worktree mr` name the new ref; waypoint and stop work on it. A todo the default branch also has is renumbered, the lock follows, and `next` holds the one line about the default branch. What main shows afterwards, and my judgement, are under *Conclusion*. (`scenario-6-s6-evidence.txt`, `scenario-6-s6-held-elsewhere-evidence.txt`)
 
 ## Tools built for it
-Todo `2026-12-01_5/01-test-tools-feat-0025-round-2`, commits 471eca3, e188c49, aab2e13, all in `tests/tools/`:
+Todo `2026-12-01_5/01-test-tools-feat-0025-round-2`, commits 3c3736d, 1a9d662, 565022a, all in `tests/tools/`:
 - `renumber-check.ts` extended: the stamps of every concept that is not recorded, the lines under `unsure` and `read`, a `compare` mode for a dry run against the real run, two owners of a number, a cure, and what renumber leaves alone by design. Tested against six planted faults before use.
 - `make-clash.sh`: `--new-batch` and `--todo-only`.
 - `numbers-crosscheck.ts` (new): a second opinion on the numbers audit, read-only.
@@ -45,7 +45,7 @@ Scenario 6, step 4 — the judgement the builder asked for. After the step `main
 
 Nothing found in this round lets a number be held twice on the default branch. The follow-ups are about what a renumbering does to locks, to old text and to what it lists for reading.
 
-`bun test`, the whole suite in a memory box after the last tool commit (aab2e13, tools only): 870 pass, 0 fail, 46 files, 208 s.
+`bun test`, the whole suite in a memory box after the last tool commit (565022a, tools only): 870 pass, 0 fail, 46 files, 208 s.
 
 ## Follow-ups
 `2026-12-01_6/01-renumber-todo-takes-no-notice-of-locks`, `2026-12-01_6/02-renumber-two-owners-rewrites-older-lines`, `2026-12-01_6/03-renumber-read-misses-changed-knowledge-lines`, `2026-12-01_6/04-numbers-small-things-of-round-rev-2`, `2026-12-01_6/05-worktree-gate-shows-the-end-of-the-failed-check`

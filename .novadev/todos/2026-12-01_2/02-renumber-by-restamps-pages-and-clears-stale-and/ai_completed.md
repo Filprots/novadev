@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-01
 **Feature:** FEAT-0025
-**Commits:** 1bd4644
+**Commits:** 641e74d
 
 ## Prompt
 The tester: `renumber … --by` re-stamps every concept that names the number, so a stale or drifted page is no longer listed though nobody re-read it (115 of 622 concepts on a copy of a real project).

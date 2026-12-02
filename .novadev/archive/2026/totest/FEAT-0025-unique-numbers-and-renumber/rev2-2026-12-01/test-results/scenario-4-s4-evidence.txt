@@ -1,4 +1,4 @@
-Scenario 4 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01, round rev 2). Copies s4 and s4b (tests/tools/copy-project.sh of the checkout under test at e188c49, tests/tools/make-clash.sh, then git merge beta on main). nd = bun <checkout under test>/bin/novadev.ts.
+Scenario 4 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-01, round rev 2). Copies s4 and s4b (tests/tools/copy-project.sh of the checkout under test at 1a9d662, tests/tools/make-clash.sh, then git merge beta on main). nd = bun <checkout under test>/bin/novadev.ts.
 
 =================== s4-01-merged
 ===== step 1: copy s4, make-clash.sh, then git merge beta into main WITHOUT renumbering

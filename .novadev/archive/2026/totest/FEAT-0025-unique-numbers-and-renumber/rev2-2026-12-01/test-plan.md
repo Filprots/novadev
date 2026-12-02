@@ -18,7 +18,7 @@ scope: novadev renumber and the clone-wide numbers on real project data and real
      "## Revisions" — never leave a scenario describing behaviour that no longer exists. -->
 
 **Why this needs a tester:** round rev 1 found seven defects. They are fixed (batch
-`2026-12-01_2`, commit 1bd4644; the rest of finding 7 in todo
+`2026-12-01_2`, commit 641e74d; the rest of finding 7 in todo
 `2026-12-01_3/01-renumber-todo-the-default-branch-also-has`). The builder's tests show each fix on
 a small fixture project. They cannot show three things. (1) The same on a REAL tree: a knowledge
 bundle with pages that are stale or drifted, pages that use a number for something else, hundreds
@@ -69,7 +69,7 @@ older than the thing renumbered. Extend it where it reports such a line as a def
 
 - 2026-12-01 (rev 1) — first plan.
 - 2026-12-01 (rev 1) — tested and reviewed by claude-code/claude-fable-5-2-tester: passed-with-followups. Every scenario passed as written; runs beyond the steps found seven problems, filed as batch 2026-12-01_2 (the first: after the default branch is merged into the task branch the clash is not seen, and `novadev worktree merge` lands it). For the next round: the missing tools now exist in `tests/tools/` (wiki workflows, *Test*); **Setup** is not enough as written — a clone keeps origin/HEAD, so novadev calls `same-numbers` the default branch until the remote is removed (`tests/tools/copy-project.sh` does it); scenario 3 should also be run with the default branch merged into `beta` before step 3 and with `novadev worktree merge`, and scenario 2 on a page that is stale or drifted.
-- 2026-12-01 (rev 2) — the seven findings of rev 1 are fixed (commit 1bd4644), and the rest of
+- 2026-12-01 (rev 2) — the seven findings of rev 1 are fixed (commit 641e74d), and the rest of
   finding 7 (todo `2026-12-01_3/01`). Scenario 1: new step 5 (a deleted worktree folder).
   Scenario 2: expectations rewritten — `recorded` is the feature alone, the stamps of other pages
   stay, a stale and a drifted page stay listed, the new key `read`; the batch step is now a batch
