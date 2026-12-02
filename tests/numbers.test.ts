@@ -296,6 +296,60 @@ describe('a number of this branch that the default branch gave to something else
     expect(numberClashes(wt)).toEqual([]);
   });
 
+  test('a batch the default branch has ARCHIVED: what this branch added to it is a problem before the default branch is merged in and after, and is cured after', () => {
+    const { main, wts } = clone(1, (root) => todo(root, '2026-10-02_1/01-old', { 'ai_completed.md': completed('01-old') }));
+    const wt = wts[0]!;
+    todo(wt, '2026-10-02_1/02-mine', { 'ai_completed.md': completed('02-mine') });
+    run(wt, 'sync');
+    commitAll(wt, 'a todo added to the batch');
+    // What `novadev sync` does on the default branch once the batch is due.
+    Bun.spawnSync({ cmd: ['mkdir', '-p', join(main, '.novadev/archive/2026/todos')] });
+    git(main, 'mv', '.novadev/todos/2026-10-02_1', '.novadev/archive/2026/todos/2026-10-02_1');
+    run(main, 'sync');
+    commitAll(main, 'archived');
+
+    // Before the merge: the todos the default branch archived are still in todos/ here. Its merge moves them.
+    const before = run(wt, 'sync', '--check');
+    expect(before.code).toBe(1);
+    expect(before.stdout).toContain(
+      '✗ todos/2026-10-02_1: on the default branch main this batch is archived, and 02-mine was added to it here — a batch does not come back from the archive, so the merge would leave one name with two batches. ' +
+        'Merge the default branch in first (`novadev worktree sync`, or `git merge main` and `novadev sync --after-merge`): it archives the rest here too. Then give what is left a name of its own: `novadev renumber batch 2026-10-02_1`\n',
+    );
+    const early = JSON.parse(run(wt, 'renumber', 'clashes').stdout);
+    expect(early.renumbered).toEqual([]);
+    expect(early.left).toEqual([
+      'batch 2026-10-02_1: not renumbered — 2026-10-02_1 is archived on the default branch main, and this checkout still has its todos in todos/ (01-old). ' +
+        'Merge the default branch in first (`novadev worktree sync`, or `git merge main` and `novadev sync --after-merge`): it archives them here too. Then renumber the batch: it will hold only what this branch added (02-mine).',
+    ]);
+
+    // After it — what `novadev worktree merge` checks: both batches of the name are in this checkout, and it is STILL a problem.
+    git(wt, 'merge', '-q', '--no-edit', '-X', 'ours', 'main');
+    run(wt, 'sync');
+    commitAll(wt, 'the default branch merged in');
+    expect(exists(wt, '.novadev/todos/2026-10-02_1/02-mine/ai_completed.md')).toBe(true);
+    expect(exists(wt, '.novadev/archive/2026/todos/2026-10-02_1/01-old/ai_completed.md')).toBe(true);
+    const after = run(wt, 'sync', '--check');
+    expect(after.code).toBe(1);
+    expect(after.stdout).toContain(
+      '✗ todos/2026-10-02_1: there is another batch of this name on the default branch main, in its archive (01-old) — the merge would leave one number with two owners. ' +
+        'Renumber yours on this branch, before the merge: `novadev renumber batch 2026-10-02_1` (`novadev renumber clashes` does every one)\n',
+    );
+
+    const cured = JSON.parse(run(wt, 'renumber', 'clashes').stdout);
+    expect(cured.renumbered.map((r: { kind: string; from: string; to: string }) => [r.kind, r.from, r.to])).toEqual([['batch', '2026-10-02_1', '2026-10-02_2']]);
+    expect(exists(wt, '.novadev/todos/2026-10-02_2/02-mine/ai_completed.md')).toBe(true);
+    expect(exists(wt, '.novadev/todos/2026-10-02_1')).toBe(false);
+    expect(exists(wt, '.novadev/archive/2026/todos/2026-10-02_1/01-old/ai_completed.md')).toBe(true);
+    run(wt, 'sync');
+    commitAll(wt, 'renumbered');
+    expect(run(wt, 'sync', '--check').code).toBe(0);
+    expect(numberClashes(wt)).toEqual([]);
+    // A worktree that only still carries the batch — it added nothing — has nothing to cure: the merge archives it there.
+    const stale = join(tempDir(), 'stale');
+    git(main, 'worktree', 'add', '-q', '-b', 'task/stale', stale, 'main~1');
+    expect(numberClashes(stale)).toEqual([]);
+  });
+
   test('a branch that already merged the default branch has nothing left to say', () => {
     const { main, wts } = clone(1);
     commitFeature(main, 'FEAT-0001', 'alpha');

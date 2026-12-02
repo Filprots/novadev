@@ -139,7 +139,7 @@ export function sweepBatches(nd: string, move = true): string[] {
     if (existsSync(dest)) {
       fail(
         `archive already contains ${m[1]}/todos/${batch} — todos/${batch} is a duplicate name.\n` +
-          `  Rename it to the next free number for that day, then run \`novadev sync\` again.`,
+          `  Give it a name of its own — \`novadev renumber batch ${batch}\` — then run \`novadev sync\` again.`,
       );
     }
     rmSync(markerPath, { force: true }); // the marker only means "waiting in todos/"

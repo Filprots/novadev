@@ -64,7 +64,7 @@ export function doctor(): void {
       let free = 1;
       while (taken.has(free)) free++;
       problems.push(
-        `todos/${batch}: archive/${m[1]}/todos/${batch} already exists — this name is taken. Rename it to ${m[1]}-${m[2]}-${m[3]}_${free} (\`novadev new\` picks the free number for you)`,
+        `todos/${batch}: archive/${m[1]}/todos/${batch} already exists — this name is taken. Give the batch in todos/ a name of its own: \`novadev renumber batch ${batch}\` (the next free one is ${m[1]}-${m[2]}-${m[3]}_${free}; it moves the folder and what refers to it)`,
       );
     }
     for (const todo of listDirs(batchDir)) {

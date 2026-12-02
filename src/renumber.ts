@@ -37,7 +37,13 @@
 //     the number is rewritten and gets no new stamp: nobody re-read it, so who wrote it and when it is due
 //     for a re-check stay as they were (the knowledge audit knows what was renumbered: numbers.ts);
 //   - a batch that another place of the clone shares — the default branch, a sibling — is one batch: it is
-//     not renamed here (that would split it); the todo that clashes is renumbered instead;
+//     not renamed here (that would split it); the todo that clashes is renumbered instead. A todo another
+//     place has under the same name is one todo in the same way: on a task branch it is not renumbered.
+//     The exception to both: the number or the name really IS held twice and the default branch does not
+//     have this one — then somebody must begin, and `next` says who else still has the old one. On the
+//     default branch a shared todo is renumbered: that is the cure for two that were merged with one number;
+//   - a batch in todos/ whose name this checkout's ARCHIVE also has is two batches of one name: the one in
+//     todos/ is renamed with what certainly is its own, and the archived one is not touched;
 //   - `--dry-run` changes nothing and answers what would change.
 //
 // It answers JSON on stdout, and errors as `{ "error": … }` with a non-zero exit. Derived files (work.md,
@@ -45,7 +51,8 @@
 // `next` in the answer says so.
 import { existsSync, lstatSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { filesAtCommits, filesMentioning } from './git.ts';
+import { projectDefaultBranch } from './branch.ts';
+import { filesAtCommits, filesMentioning, headSummary } from './git.ts';
 import { parseEvents, recordEvents } from './knowledge-log.ts';
 import {
   BATCH_RE,
@@ -81,8 +88,9 @@ import {
   todoRefToken,
   todoShortToken,
 } from './numbers.ts';
-import { registryLocks, removeRegistryEntry, samePlace, worktreeAt, writeRegistryLock, writeRegistryWorktree } from './registry.ts';
+import { registryDir, registryLocks, removeRegistryEntry, samePlace, worktreeAt, writeRegistryLock, writeRegistryWorktree } from './registry.ts';
 import { resolveActor } from './todo-meta.ts';
+import { lockHolding } from './work.ts';
 
 const USAGE =
   'usage: novadev renumber feature <FEAT-NNNN-slug> [--to <FEAT-MMMM>] [--by <actor>] [--dry-run]\n' +
@@ -261,6 +269,15 @@ function linesWith(docs: readonly Doc[], token: RegExp, skip: (doc: Doc) => bool
   }
   return out;
 }
+
+/** Is this checkout on the project's default branch? Only there is a thing other places also carry renumbered for all of them. */
+function onDefaultBranch(root: string): boolean {
+  const name = projectDefaultBranch(root);
+  return name !== null && headSummary(root)?.branch === name;
+}
+
+/** `on branch x`, or `on branch x and in 2 more place(s)`: who else carries a thing under its old name. */
+const whoElse = (others: readonly Place[]): string => `${others[0]!.where}${others.length > 1 ? ` and in ${others.length - 1} more place(s)` : ''}`;
 
 /** What the answer says about `read`. */
 const readNote = (from: string, to: string, such: string): string =>
@@ -477,14 +494,31 @@ export function renumberBatch(root: string, raw: string, opts: RenumberOptions =
   if (!isDirectory(join(nd, 'todos', batch))) {
     throw new Error(here.batches.has(batch) ? `${batch} is archived: an archived batch keeps its name. Renumber the batch that is still in todos/.` : `No batch ${batch} in todos/.`);
   }
-  // One batch in two places — the default branch has it, or a sibling does — is not this checkout's to rename:
-  // the others would keep the old name, and the batch would be two. What clashes there is a todo's number.
   const mine = here.batches.get(batch) ?? [];
-  const shares = (place: Place) => (place.batches.get(batch) ?? []).some((folder) => mine.includes(folder));
-  const sharedWith = places.find((place) => place.isDefault && shares(place)) ?? places.find(shares);
-  if (sharedWith !== undefined) {
-    throw new Refused(`${batch} is also ${sharedWith.where}, with the same todos (${(sharedWith.batches.get(batch) ?? []).filter((folder) => mine.includes(folder)).slice(0, 3).join(', ')}): it is one batch, and renaming it here would split it. Renumber the todo that clashes instead: \`novadev renumber todo ${batch}/<folder>\`.`);
+  const base = places.find((place) => place.isDefault);
+  const theirs = base?.batches.get(batch) ?? [];
+  // This checkout's own archive has a batch of this name: one name, two batches, here. That is what this cures.
+  const twoHere = here.archived.has(batch);
+  // The default branch has ARCHIVED the batch, and this checkout still carries its todos in todos/: the merge of
+  // the default branch moves those to the archive here too. Renamed before that, they would be moved twice.
+  if (!twoHere && base?.archived.has(batch) === true && mine.some((folder) => theirs.includes(folder))) {
+    throw new Refused(
+      `${batch} is archived ${base.where}, and this checkout still has its todos in todos/ (${mine.filter((folder) => theirs.includes(folder)).slice(0, 3).join(', ')}). ` +
+        `Merge the default branch in first (\`novadev worktree sync\`, or \`git merge ${base.branch}\` and \`novadev sync --after-merge\`): it archives them here too. ` +
+        `Then renumber the batch: it will hold only what this branch added (${mine.filter((folder) => !theirs.includes(folder)).slice(0, 3).join(', ')}).`,
+    );
   }
+  // One batch in two places is not this checkout's to rename: the others would keep the old name, and the batch
+  // would be two. With the default branch that is never wanted — what clashes there is a todo's number. With a
+  // sibling or a branch it is refused too, unless the NAME is held twice: then one of them must begin, and the
+  // answer says who else still has the old name.
+  const shares = (place: Place) => (place.batches.get(batch) ?? []).some((folder) => mine.includes(folder));
+  const sharedText = (place: Place) =>
+    `${batch} is also ${place.where}, with the same todos (${(place.batches.get(batch) ?? []).filter((folder) => mine.includes(folder)).slice(0, 3).join(', ')}): it is one batch, and renaming it here would split it. Renumber the todo that clashes instead: \`novadev renumber todo ${batch}/<folder>\`.`;
+  if (!twoHere && base !== undefined && shares(base)) throw new Refused(sharedText(base));
+  const others = places.filter((place) => !place.isDefault && shares(place));
+  const heldTwice = twoHere || base?.archived.has(batch) === true || numberClashes(root, places).some((clash) => clash.kind === 'batch' && clash.mine === batch);
+  if (others.length > 0 && !heldTwice) throw new Refused(sharedText(others[0]!));
   const to = opts.to ?? freeBatchName(root, batch.slice(0, 10), places);
   if (!BATCH_RE.test(to)) throw new Error(`--to must be a batch name like ${batch.slice(0, 10)}_2 — not "${to}".`);
   if (to === batch) throw new Error(`The batch is already ${to}.`);
@@ -494,12 +528,41 @@ export function renumberBatch(root: string, raw: string, opts: RenumberOptions =
 
   const moves: Moved[] = [{ from: `${ROOT_DIR_NAME}/todos/${batch}`, to: `${ROOT_DIR_NAME}/todos/${to}` }];
   const docs = carried ?? load(root);
-  // A batch folder is one folder: its name means one batch in this checkout, wherever it is written.
-  // … unless the line is older than the batch: a batch this branch made is not meant by a line from before the branch.
-  const from = partedAt(root, places);
-  const before = from !== null && !from.holdings.batches.has(batch) ? olderLines(root, docs, batchToken(batch), from.commit) : null;
-  replaceIn(docs, batchToken(batch), to, undefined, before?.kept);
-  const unsure = before?.unsure ?? [];
+  let unsure: Unsure[] = [];
+  let unsureNote: string | null = null;
+  if (twoHere) {
+    // Two batches of one name in this checkout: the one in todos/ and the one in the archive. Only what
+    // certainly means the one in todos/ follows — its own files, and the refs to its todos; a bare name
+    // that could mean either is listed, untouched.
+    const own = `${ROOT_DIR_NAME}/todos/${batch}`;
+    const archivedDirs = listDirs(join(nd, 'archive')).flatMap((year) => [join(nd, 'archive', year, 'todos', batch), join(nd, 'archive', year, batch)]).filter(isDirectory);
+    const archivedTodos = archivedDirs.flatMap((dir) => listDirs(dir));
+    const numbersThere = new Set(archivedTodos.map((folder) => todoNumber(folder)).filter((n): n is string => n !== null).map(Number));
+    const numbersHere = new Set(mine.map((folder) => todoNumber(folder)).filter((n): n is string => n !== null).map(Number));
+    // A ref to one of the ARCHIVED batch's todos — its folder, or a number only it has — names that one for certain.
+    const theirRefs = [...archivedTodos.map(escape), ...[...numbersThere].filter((n) => !numbersHere.has(n)).map((n) => `0*${n}`)];
+    const bare = new RegExp(`(?<![0-9A-Za-z_-])${escape(batch)}(?![0-9])${theirRefs.length > 0 ? `(?!/(?:${theirRefs.join('|')})(?![a-z0-9-]))` : ''}`, 'g');
+    // Inside its own folder the name is this batch's — but for such a ref.
+    replaceIn(docs, bare, to, (doc) => under(doc.path, own));
+    for (const folder of mine) {
+      replaceIn(docs, todoRefToken(batch, folder), `${to}/${folder}`);
+      const number = todoNumber(folder);
+      // The short ref of a number only this batch has can mean nothing else.
+      if (number !== null && !numbersThere.has(Number(number))) replaceIn(docs, todoShortToken(batch, number), `${to}/${number}`);
+    }
+    // What still names the batch, outside both batches' own files: it could mean either.
+    const archivedPaths = archivedDirs.map((dir) => dir.slice(root.length + 1));
+    unsure = linesWith(docs, bare, (doc) => under(doc.path, own) || archivedPaths.some((path) => under(doc.path, path)), moves);
+    if (unsure.length > 0) unsureNote = `Read the lines under "unsure": each names ${batch} where novadev could not tell which batch is meant (the archive has a batch of this name too). Change the ones that mean ${to}.`;
+  } else {
+    // A batch folder is one folder: its name means one batch in this checkout, wherever it is written.
+    // … unless the line is older than the batch: a batch this branch made is not meant by a line from before the branch.
+    const from = partedAt(root, places);
+    const before = from !== null && !from.holdings.batches.has(batch) ? olderLines(root, docs, batchToken(batch), from.commit) : null;
+    replaceIn(docs, batchToken(batch), to, undefined, before?.kept);
+    unsure = before?.unsure ?? [];
+    if (unsure.length > 0) unsureNote = `Read the lines under "unsure": each names ${batch} in a line that was there before this branch made the batch. It was left as it is: it cannot mean it. Change one only when you know it should follow.`;
+  }
   const read = changedKnowledge(docs, [], moves);
   if (opts.dryRun !== true) moveRegistry(root, batch, { batch: to });
   const rewritten = finish(root, docs, moves, opts.dryRun === true);
@@ -513,7 +576,8 @@ export function renumberBatch(root: string, raw: string, opts: RenumberOptions =
     ...(read.length > 0 ? { read } : {}),
     next: [
       SYNC_NEXT,
-      ...(unsure.length > 0 ? [`Read the lines under "unsure": each names ${batch} in a line that was there before this branch made the batch. It was left as it is: it cannot mean it. Change one only when you know it should follow.`] : []),
+      ...(others.length > 0 ? [`${batch} is also ${whoElse(others)} under its old name, until that is merged with this: bring this renumbering there soon, and do not rename it there too.`] : []),
+      ...(unsureNote !== null ? [unsureNote] : []),
       ...(read.length > 0 ? [readNote(batch, to, 'a batch of another project, an example')] : []),
     ],
   };
@@ -557,8 +621,9 @@ export function renumberTodo(root: string, raw: string, opts: RenumberOptions = 
   }
   // Who else carries the old number in this batch: with nobody, `<batch>/01` means this todo wherever it is written.
   const sharing = folders.filter((f) => f !== folder && todoNumber(f) !== null && Number(todoNumber(f)) === Number(number));
-  // The default branch holds this very todo: there it keeps the old number until the merge.
-  const onDefault = places.find((place) => place.isDefault && (place.batches.get(batch) ?? []).includes(folder));
+  // Who else has this very todo, under the same name.
+  const alsoAt = places.filter((place) => (place.batches.get(batch) ?? []).includes(folder));
+  const onDefault = alsoAt.find((place) => place.isDefault);
   // A todo in work has ONE lock, on one name. Renumbered where its lock is not — or where another checkout
   // still shows it under the old name — it would be in work under one name and free under the other.
   const locks = registryLocks(root).filter((lock) => lock.batch === batch && (lock.covers === null || lock.covers.includes(folder)));
@@ -569,12 +634,45 @@ export function renumberTodo(root: string, raw: string, opts: RenumberOptions = 
         'It is renumbered where it is in work, or after that work has stopped.',
     );
   }
+  // The lock is first of all a FILE (working.md); the registry is its mirror for the other worktrees. A lock
+  // file here that the registry does not know for this worktree came with a merge, or from another clone
+  // (a paused lock travels): nobody of this clone answers for it, and every checkout that has the file reads
+  // the todo as in work under the old name.
+  const fileLock = registryDir(root) === null ? null : lockHolding(nd, batch, folder);
+  if (fileLock !== null && !locks.some((lock) => samePlace(lock.worktree, root))) {
+    const whose = fileLock.state === 'ok' ? `${fileLock.lock.state} by ${fileLock.lock.agent}` : 'a lock that cannot be read';
+    throw new Refused(
+      `${batch}/${folder} has a lock in this checkout (${whose}) that no worktree of this clone answers for: it came with a merge, or from another clone. ` +
+        `Every checkout that has that file reads the todo as in work under its old name. Resume it here (\`novadev work start ${batch}/${folder} --take\`) or end it (\`novadev work stop ${batch}/${folder} --take\`), then renumber.`,
+    );
+  }
   if (locks.length > 0) {
-    const also = onDefault ?? places.find((place) => place.checkout && (place.batches.get(batch) ?? []).includes(folder));
+    const also = onDefault ?? alsoAt.find((place) => place.checkout);
     if (also !== undefined) {
       throw new Refused(
         `${batch}/${folder} is in work here, and it is also ${also.where} under the same name: renumbered now, it would read "open" there, with no holder, until the merge. ` +
           'A todo both hold clashes with nothing, so it needs no new number. If it must change: stop the work (`novadev work stop`), then renumber it.',
+      );
+    }
+  }
+  // A todo other places have under the same name is ONE todo. Renumbered in one of them it has two names until
+  // they are merged, and work can start on each. On the default branch that is how two todos that were merged
+  // with one number are cured: the others get it with their next merge. On a task branch it is refused — unless
+  // the todo's number really is held twice and the default branch does not have this todo: then somebody must
+  // begin, and the answer says who else still has the old name.
+  const others = alsoAt.filter((place) => !place.isDefault && !(onDefault !== undefined && place.branch === onDefault.branch));
+  if (!onDefaultBranch(root)) {
+    if (onDefault !== undefined) {
+      throw new Refused(
+        `${batch}/${folder} is also ${onDefault.where} under the same name: it is one todo. Renumbered here it would have two names until the merge, and work could start on each. ` +
+          'A todo both hold clashes with nothing. If another todo of this branch took its number, renumber that one; two todos that are both on the default branch are renumbered there.',
+      );
+    }
+    const heldTwice = sharing.length > 0 || numberClashes(root, places).some((clash) => clash.kind === 'todo' && clash.mine === `${batch}/${folder}`);
+    if (others.length > 0 && !heldTwice) {
+      throw new Refused(
+        `${batch}/${folder} is also ${whoElse(others)} under the same name, and nothing holds its number twice: it needs no new number. ` +
+          'Renumbered here it would have two names until the two are merged, and work could start on each.',
       );
     }
   }
@@ -618,8 +716,8 @@ export function renumberTodo(root: string, raw: string, opts: RenumberOptions = 
     ...(read.length > 0 ? { read } : {}),
     next: [
       SYNC_NEXT,
-      ...(onDefault !== undefined
-        ? [`${batch}/${folder} is also ${onDefault.where}, and keeps its old number there until this branch is merged: work that starts on the one name does not guard the other. Merge this branch soon, or renumber the todo on the default branch instead.`]
+      ...(others.length > 0
+        ? [`${batch}/${folder} is also ${whoElse(others)} under its old number, until that is merged with this: work that starts there on the old name is not guarded. Bring this renumbering there soon.`]
         : []),
       ...(olderNote !== null ? [olderNote] : []),
       ...(unsure.length > 0 && olderNote === null

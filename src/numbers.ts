@@ -28,7 +28,12 @@ import { insideWorktree, samePlace } from './registry.ts';
 const TODO_NUMBER_RE = /^(\d+)-/;
 
 /** What one place holds: its feature folders, and per batch — in `todos/` and in the archive — its todo folders. */
-export type Holdings = { readonly features: readonly string[]; readonly batches: ReadonlyMap<string, readonly string[]> };
+export type Holdings = {
+  readonly features: readonly string[];
+  readonly batches: ReadonlyMap<string, readonly string[]>;
+  /** The batch names that are in the ARCHIVE there. A name can be in `todos/` too: then one name has two batches. */
+  readonly archived: ReadonlySet<string>;
+};
 
 /** Another place of the same clone, and what it holds. */
 export type Place = Holdings & {
@@ -51,10 +56,12 @@ export const featureIdOf = (folder: string): string | null => FEATURE_DIR_RE.exe
  */
 export function holdingsHere(nd: string): Holdings {
   const batches = new Map<string, string[]>();
+  const archived = new Set<string>();
   const collect = (dir: string, withTodos: boolean) => {
     for (const batch of listDirs(dir)) {
       if (!BATCH_RE.test(batch)) continue;
       batches.set(batch, [...(batches.get(batch) ?? []), ...(withTodos ? listDirs(join(dir, batch)) : [])]);
+      if (!withTodos) archived.add(batch);
     }
   };
   collect(join(nd, 'todos'), true);
@@ -62,7 +69,7 @@ export function holdingsHere(nd: string): Holdings {
     collect(join(nd, 'archive', year, 'todos'), false);
     collect(join(nd, 'archive', year), false); // pre-0.6.0: batches sat directly under the year
   }
-  return { features: listDirs(join(nd, 'knowledge', 'features')).filter((name) => FEATURE_DIR_RE.test(name)), batches };
+  return { features: listDirs(join(nd, 'knowledge', 'features')).filter((name) => FEATURE_DIR_RE.test(name)), batches, archived };
 }
 
 /** What the tree of `ref` holds, asked of git. Null when git cannot tell. */
@@ -71,6 +78,7 @@ function holdingsAtRef(root: string, ref: string): Holdings | null {
   if (folders === null) return null;
   const features: string[] = [];
   const batches = new Map<string, string[]>();
+  const archived = new Set<string>();
   for (const path of folders) {
     const parts = path.split('/').slice(1); // without `.novadev`
     if (parts[0] === 'knowledge' && parts.length === 3 && FEATURE_DIR_RE.test(parts[2]!)) features.push(parts[2]!);
@@ -78,10 +86,11 @@ function holdingsAtRef(root: string, ref: string): Holdings | null {
     const at = parts[0] === 'todos' ? 1 : parts[0] === 'archive' ? (parts[2] === 'todos' ? 3 : 2) : -1;
     const batch = at < 0 ? undefined : parts[at];
     if (batch === undefined || !BATCH_RE.test(batch)) continue;
+    if (parts[0] === 'archive') archived.add(batch);
     if (parts.length === at + 1) batches.set(batch, batches.get(batch) ?? []);
     if (parts.length === at + 2) batches.set(batch, [...(batches.get(batch) ?? []), parts[at + 1]!]);
   }
-  return { features, batches };
+  return { features, batches, archived };
 }
 
 /**
@@ -192,6 +201,12 @@ export type Clash = {
   /** The same at the other place. */
   readonly theirs: string;
   readonly place: Place;
+  /**
+   * A batch only: the other place has this name in its ARCHIVE, and this checkout's batch in `todos/`
+   * holds todos that one does not (`added`). `mergeFirst`: this checkout still carries, in `todos/`,
+   * todos the other place archived — its merge moves them; what is left is then renamed.
+   */
+  readonly archived?: { readonly added: readonly string[]; readonly mergeFirst: boolean };
 };
 
 /** Two todo folders of one batch in `todos/` of this checkout that carry one number: `<batch>/01` names both. */
@@ -258,6 +273,16 @@ export function numberClashes(root: string, places: readonly Place[] = otherPlac
     for (const batch of openBatches) {
       const theirTodos = place.batches.get(batch);
       if (theirTodos === undefined) continue;
+      // The default branch has ARCHIVED a batch of this name. A batch does not come back from the archive:
+      // whatever this checkout's batch in `todos/` holds beyond it would land as a second batch of one name
+      // (and `novadev sync` there would stop on the day it is due). This is asked of the folders, never of
+      // the merge base: it holds before the default branch is merged in and after.
+      if (place.isDefault && place.archived.has(batch)) {
+        const mine = here.batches.get(batch) ?? [];
+        const added = mine.filter((folder) => !theirTodos.includes(folder));
+        if (added.length > 0) clashes.push({ kind: 'batch', mine: batch, theirs: batch, place, archived: { added, mergeFirst: mine.some((folder) => theirTodos.includes(folder)) } });
+        continue;
+      }
       const found: Clash[] = [];
       for (const mine of here.batches.get(batch) ?? []) {
         const number = todoNumber(mine);
@@ -314,9 +339,15 @@ export function auditNumbers(root: string): { problems: string[]; actions: strin
       clash.kind === 'feature'
         ? `knowledge/features/${clash.mine}: ${featureIdOf(clash.mine)} is ${clash.theirs} ${clash.place.where}`
         : clash.kind === 'batch'
-          ? `todos/${clash.mine}: there is another batch of this name ${clash.place.where} (${(clash.place.batches.get(clash.mine) ?? []).slice(0, 3).join(', ')})`
+          ? `todos/${clash.mine}: there is another batch of this name ${clash.place.where}${clash.archived !== undefined ? ', in its archive' : ''} (${(clash.place.batches.get(clash.mine) ?? []).slice(0, 3).join(', ')})`
           : `todos/${clash.mine}: "${clash.mine.split('/')[0]}/${todoNumber(clash.mine.split('/')[1]!)}" is ${clash.theirs.split('/')[1]} ${clash.place.where}`;
-    if (clash.place.isDefault) problems.push(`${what} — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: ${cure} (\`novadev renumber clashes\` does every one)`);
+    if (clash.archived?.mergeFirst === true) {
+      // This checkout still has, in todos/, what the default branch archived: its merge moves those; then the rest is renamed.
+      problems.push(
+        `todos/${clash.mine}: ${clash.place.where} this batch is archived, and ${clash.archived.added.slice(0, 3).join(', ')} ${clash.archived.added.length === 1 ? 'was' : 'were'} added to it here — ` +
+          `a batch does not come back from the archive, so the merge would leave one name with two batches. Merge the default branch in first (\`novadev worktree sync\`, or \`git merge ${clash.place.branch}\` and \`novadev sync --after-merge\`): it archives the rest here too. Then give what is left a name of its own: ${cure}`,
+      );
+    } else if (clash.place.isDefault) problems.push(`${what} — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: ${cure} (\`novadev renumber clashes\` does every one)`);
     else actions.push(`${what} — one of the two must be renumbered before both are merged: ${cure} here, or the same there`);
   }
   const featureIds = clashes.filter((clash) => clash.kind === 'feature' && clash.place.isDefault).map((clash) => featureIdOf(clash.mine)!);

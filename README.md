@@ -219,6 +219,13 @@ such a refusal under `left` and renumbers the rest. A batch and a todo answer `r
 does. A gate that fails on `novadev sync --check` quotes its PROBLEM lines, not only its last lines.
 `novadev sync` says "held in todos/ for N day(s) after it is done" (it said "for N more day(s)").
 
+Also since 2026-12-02 (still 0.18.0): a batch that the default branch has ARCHIVED and that a task
+branch added a todo to is a PROBLEM in `novadev sync` there, before and after the default branch is
+merged in — until now `novadev worktree merge` landed it, and `novadev sync` on the default branch
+stopped on the day the batch was due. `novadev renumber todo` on a task branch refuses a todo that
+another place has under the same name, and a todo whose lock is only a file. `novadev doctor` and
+the archive's "duplicate name" message name the command: `novadev renumber batch`.
+
 ## The system
 
 ```
@@ -1073,12 +1080,16 @@ is the net.
 | two todos of one open batch carry one number | the checkout that made one of them; the default branch when both are there already | a NEXT ACTION: `<batch>/01` names both |
 | a feature id, a batch name or a todo number of this branch is something else on the default branch | the task branch | a **PROBLEM**: `sync --check` and the worktree gate fail, before the merge |
 | the same against a sibling worktree or a local branch | both of them | a NEXT ACTION: one of the two renumbers |
+| a batch the default branch has ARCHIVED holds a todo this branch added | the task branch | a **PROBLEM**: a batch does not come back from the archive, so the merge would leave one name with two batches |
 
 A number that was already there when the branch left the default branch is never a clash: one
 side renamed a folder. On the default branch itself nothing is said about the others — the cure
 is the task branch's. Merging the default branch into the task branch does not hide a clash: with
 both owners in one checkout it is still a PROBLEM, so `novadev worktree merge` and the merge
-queue, which check the merged result, do not land it.
+queue, which check the merged result, do not land it. That holds for an owner in the archive too:
+a batch in `todos/` whose name the default branch's archive has is asked of the folders, not of the
+branch point. When this checkout still has the archived todos in `todos/`, the line says to merge
+the default branch in first — its merge archives them here — and to rename what is left.
 
 **`novadev renumber` gives a number another one and rewrites every reference to it:**
 
@@ -1107,13 +1118,25 @@ novadev renumber feature FEAT-0001-dark-mode --to FEAT-0012 --by claude-code/cla
   and for a line that holds the whole folder name.
 - A batch that another place of the clone shares — the default branch or a sibling holds its
   todos — is not renamed: that would split it. The answer says so; renumber the todo that clashes.
+  One exception: a batch whose NAME is held twice (the default branch made another batch of that
+  name, or archived one) is renamed though a sibling worktree or a branch shares it — somebody must
+  begin — and `next` says who still has the old name.
+- A batch in `todos/` whose name this checkout's own archive also has is two batches of one name.
+  `renumber batch` renames the one in `todos/`: its own files and the refs to its todos follow, the
+  archived batch is not touched, and a bare name that could mean either is answered under `unsure`.
 - A todo in work has one lock, on one name. So `renumber todo` refuses a todo that is in work in
   another worktree, and one that is in work here while the default branch or a sibling worktree has
   it under the same name: it would be in work under one name and free under the other. The answer
   says who holds it. The holder renumbers a todo only its own worktree has, and the lock follows.
-- A todo nobody holds, which the default branch also has, is renumbered on a task branch, and
-  `next` says what follows: there it keeps its old number until the merge. Merge soon, or renumber
-  it on the default branch instead.
+- A lock is first of all a file (`working.md`). A lock file in this checkout that no worktree of
+  the clone answers for — it came with a merge, or from another clone — refuses the renumbering
+  too: resume it here or end it first.
+- A todo that another place has under the same name is one todo. On a task branch it is not
+  renumbered: it would have two names until the merge, and work could start on each. What needs a
+  new number is a todo only this checkout has. Two exceptions. On the default branch it is
+  renumbered — that is how two todos that were merged with one number are cured. And a todo the
+  default branch does not have, whose number really is held twice, is renumbered though a sibling
+  worktree or a branch carries it too; `next` then says who still has the old number.
 - `--dry-run` changes nothing and answers what would change.
 - The lock this worktree holds on the batch or the todo follows it. A lock in another worktree is
   that worktree's, and is left as it is.
