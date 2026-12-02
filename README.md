@@ -212,6 +212,13 @@ refused with "still holds unreviewed results". A todo whose `ai_needstest.md` na
 is now a problem in `sync` and `doctor`, with what to do. Rounds, records and locks keep their
 layout; on the default branch `sync` archives as before.
 
+Since 2026-12-02 (still 0.18.0; run `novadev deploy`): `novadev renumber todo` refuses a todo that is
+in work where its lock would guard one name only — in work in another worktree, or in work here while
+the default branch or a sibling worktree has it under the same name. `novadev renumber clashes` says
+such a refusal under `left` and renumbers the rest. A batch and a todo answer `read` as a feature
+does. A gate that fails on `novadev sync --check` quotes its PROBLEM lines, not only its last lines.
+`novadev sync` says "held in todos/ for N day(s) after it is done" (it said "for N more day(s)").
+
 ## The system
 
 ```
@@ -1096,23 +1103,31 @@ novadev renumber feature FEAT-0001-dark-mode --to FEAT-0012 --by claude-code/cla
 - A line that is older than the thing renumbered is left as it is. When the feature, the batch or
   the todo was made on this branch, a line that already held the number where the branch left the
   default branch cannot mean it — an example in a page, an id of something else. Such lines are
-  answered under `unsure`.
+  answered under `unsure`. That holds too when two owners of the number are already in one checkout,
+  and for a line that holds the whole folder name.
 - A batch that another place of the clone shares — the default branch or a sibling holds its
   todos — is not renamed: that would split it. The answer says so; renumber the todo that clashes.
-- A todo that the default branch also holds may be renumbered on a task branch, and the answer's
-  `next` says what follows from it: on the default branch it keeps its old number until the merge,
-  and a lock on the one name does not guard the other. Merge soon, or renumber it on the default
-  branch instead.
+- A todo in work has one lock, on one name. So `renumber todo` refuses a todo that is in work in
+  another worktree, and one that is in work here while the default branch or a sibling worktree has
+  it under the same name: it would be in work under one name and free under the other. The answer
+  says who holds it. The holder renumbers a todo only its own worktree has, and the lock follows.
+- A todo nobody holds, which the default branch also has, is renumbered on a task branch, and
+  `next` says what follows: there it keeps its old number until the merge. Merge soon, or renumber
+  it on the default branch instead.
 - `--dry-run` changes nothing and answers what would change.
 - The lock this worktree holds on the batch or the todo follows it. A lock in another worktree is
   that worktree's, and is left as it is.
 - Nothing outside `.novadev/` is touched. Tracked files there that name the old feature id are
   answered under `outside`.
 - The answer is JSON: `renumbered` (each with `from`, `to`, `moved`, `rewritten`, `unsure`, `read`,
-  `recorded`, `next`), and for `clashes` also `left` — the numbers a sibling also took, which are
-  not this command's to decide. `read` lists the lines of wiki pages, memories and other features'
-  pages that were changed: a page may have meant something else by the number, and only a reader
-  can tell. Then run `novadev sync`: it rewrites the derived files.
+  `recorded`, `next`), and for `clashes` also `left` — what was not renumbered, each with its
+  reason: a number a sibling also took (not this command's to decide), and a clash that is not this
+  checkout's to cure now (a todo in work elsewhere, a batch another place shares). The others are
+  renumbered all the same. `read` lists the lines of wiki pages, memories and other features' pages
+  that were changed, for a feature, a batch and a todo: a page may have meant something else by the
+  number, and only a reader can tell. Every changed page is named — its first changed line, then
+  more of each page in turn up to 40 lines, and an entry that says how many more of its lines
+  changed. Then run `novadev sync`: it rewrites the derived files.
 
 **Renumber on the branch, before the merge.** There the number still means one thing, and every
 mention can follow. Once two owners of a number are in one checkout, a bare `FEAT-0001` or

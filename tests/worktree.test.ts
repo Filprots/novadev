@@ -3,8 +3,8 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync, lstatSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseWorktreeSettings } from '../src/worktree.ts';
-import { feature, git, project, read, run, setManifest, tempDir, todo, write } from './helpers.ts';
+import { failedExcerpt, parseWorktreeSettings } from '../src/worktree.ts';
+import { completed, feature, git, project, read, run, setManifest, tempDir, todo, write } from './helpers.ts';
 
 function quiet(repo: string): void {
   git(repo, 'config', 'user.name', 'novadev tests');
@@ -132,6 +132,37 @@ describe('gate and mr', () => {
     expect(failed.stdout).toContain('project: 1 uncommitted change(s)');
     expect(failed.stdout).toContain('project: whitespace errors');
     expect(failed.stdout).toContain('project: changed outside the claims (src, repos/irrippr/a.js): docs/notes.md');
+  });
+});
+
+describe('a gate that fails on a check says why (todo 2026-12-01_6/05)', () => {
+  test('the lines that name what is wrong come first, then the end of the output', () => {
+    const output = ['PROBLEMS (2):', '  ✗ todos/a: broken', '  ✗ todos/b: broken too', '', 'NEXT ACTIONS — you (6):', '  → one', '  → two', '  → three', '  → four', '  → five', '  → six', '', 'sync --check: ✗ 2 problem(s)'].join('\n');
+    expect(failedExcerpt(output)).toEqual(['✗ todos/a: broken', '✗ todos/b: broken too', '  → four', '  → five', '  → six', '', 'sync --check: ✗ 2 problem(s)']);
+    // A check that marks nothing is quoted by its end, as before; more than ten marked lines are counted.
+    expect(failedExcerpt('a\nb\nc\nd\ne\nf\ng')).toEqual(['c', 'd', 'e', 'f', 'g']);
+    const many = failedExcerpt(Array.from({ length: 12 }, (_, at) => `  ✗ problem ${at + 1}`).join('\n'));
+    expect(many.slice(9)).toEqual(['✗ problem 10', '… and 2 more']);
+  });
+
+  test('`worktree gate` prints the PROBLEM line of `novadev sync --check`, not only its last lines; the queue keeps it too', () => {
+    const { main, wts } = superRepo();
+    expect(run(main, 'worktree', 'create', 'w1').code).toBe(0);
+    const wt = join(wts, 'w1');
+    write(wt, 'src/app.ts', 'export const app = 1;\n');
+    // One problem (a record that names a feature that is not there), and enough waiting work to fill the end of the output.
+    todo(wt, '2026-11-10_2/01-broken', { 'ai_completed.md': completed('01-broken').replace('none — test fixture', 'FEAT-0042') });
+    for (let n = 2; n <= 8; n++) todo(wt, `2026-11-10_2/0${n}-open`);
+    commit(wt, 'a broken link');
+    const problem = '✗ 2026-11-10_2/01-broken: **Feature:** FEAT-0042 does not exist in knowledge/features/';
+    expect(run(wt, 'sync', '--check').stdout).toContain(problem);
+    const gate = run(main, 'worktree', 'gate', 'w1');
+    expect(gate.code).toBe(1);
+    expect(gate.stdout).toContain('  - project: `novadev sync --check` failed:\n      ' + problem);
+    expect(gate.stdout).toContain('sync --check: ✗ 1 problem(s)');
+    expect(run(main, 'worktree', 'queue', 'add', 'w1').code).toBe(0);
+    expect(run(main, 'worktree', 'queue', 'run').code).toBe(1);
+    expect(run(main, 'worktree', 'queue', 'list').stdout).toContain('the checks failed on the merged result: project: `novadev sync --check` failed: ' + problem);
   });
 });
 

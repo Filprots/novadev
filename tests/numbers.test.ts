@@ -78,6 +78,16 @@ describe('the next free number looks at the whole clone', () => {
     expect(run(main, 'features', '--new', 'next').stdout).toContain('FEAT-0002-next');
   });
 
+  test('a deleted worktree that was on a detached HEAD has no branch to answer for it: its commit does', () => {
+    const { main } = clone(0);
+    const wt = join(tempDir(), 'detached');
+    git(main, 'worktree', 'add', '-q', '--detach', wt, 'main');
+    commitFeature(wt, 'FEAT-0001', 'in-detached');
+    Bun.spawnSync({ cmd: ['rm', '-rf', wt] });
+    expect(freeFeatureId(main)).toBe('FEAT-0002');
+    expect(run(main, 'features', '--new', 'next').stdout).toContain('FEAT-0002-next');
+  });
+
   test('two worktrees that file on the same day open different batches, and `novadev new` the one after', () => {
     const { main, wts } = clone(2);
     expect(file(wts[0]!, 'alpha-work')).toBe(`${TODAY}_1/01-alpha-work`);
@@ -266,8 +276,12 @@ describe('a number of this branch that the default branch gave to something else
     expect(check.code).toBe(1);
     expect(check.stdout).toContain('✗ knowledge/features/FEAT-0001-beta: FEAT-0001 is FEAT-0001-alpha on the default branch main');
     expect(check.stdout).toContain('✗ todos/2026-10-02_1/01-beta-work: "2026-10-02_1/01" is 01-alpha-work on the default branch main');
-    // One line per number: the same two todos are not also listed as "share the number".
+    // One line per number: the same two todos are not also listed as "share the number", and the feature
+    // is not said a second time by the older "duplicate id" line, which does not know whose it is.
     expect(check.stdout).not.toContain('share the number');
+    expect(check.stdout).not.toContain('duplicate id');
+    expect(check.stdout).toContain('sync --check: ✗ 2 problem(s)');
+    expect(run(wt, 'doctor').stdout).not.toContain('duplicate id');
 
     const cured = JSON.parse(run(wt, 'renumber', 'clashes', '--by', 'claude-code/test').stdout);
     expect(cured.renumbered.map((r: { from: string; to: string }) => [r.from, r.to])).toEqual([

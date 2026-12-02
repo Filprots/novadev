@@ -1031,7 +1031,9 @@ the folders and rewrites every reference under `.novadev/`; it answers JSON. Rea
 (lines it left as they were: older than what you renumbered, or not attributable because two
 owners of the number are already in one checkout), `read` (lines of knowledge pages it
 changed — a page may have meant something else) and `outside` (files outside `.novadev/`
-that name the old feature id), and fix by hand what is wrong. Merging the default branch
+that name the old feature id), and fix by hand what is wrong. `renumber clashes` also answers
+`left`: what it did not renumber, with the reason — a todo that is in work in another worktree
+is renumbered by its holder, there. Merging the default branch
 into your branch does not make a clash go away: cure it, do not merge around it.
 A number a SIBLING worktree also took is a NEXT ACTION on both sides: one of
 the two renumbers — agree with the other builder or ask the lead, do not both do it. Two

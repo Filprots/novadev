@@ -86,7 +86,8 @@ export function auditLinks(root: string): Audit {
   const byId = new Map<string, Feature>();
   for (const f of features) {
     if (byId.has(f.id)) {
-      problems.push(`${FEATURES}/${f.file}: duplicate id ${f.id} (also ${byId.get(f.id)!.file})`);
+      // The wording up to the id is read by numbers.ts (`withoutDuplicateIds`): on a task branch its audit says this clash, with whose it is.
+      problems.push(`${FEATURES}/${f.file}: duplicate id ${f.id} (also ${byId.get(f.id)!.file}) — one of the two takes another id: \`novadev renumber feature ${f.file}\``);
       continue;
     }
     byId.set(f.id, f);

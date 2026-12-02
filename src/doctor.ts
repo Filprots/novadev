@@ -30,7 +30,7 @@ import { auditLinks } from './links.ts';
 import { auditMetrics } from './metrics-audit.ts';
 import { auditPlacement } from './placement.ts';
 import { auditTodoLinks } from './todo-links.ts';
-import { auditNumbers } from './numbers.ts';
+import { auditNumbers, withoutDuplicateIds } from './numbers.ts';
 import { auditTodoRecipients } from './todo-recipient.ts';
 import { auditTodoMeta } from './todo-meta.ts';
 import { auditLead } from './lead.ts';
@@ -259,7 +259,7 @@ export function doctor(): void {
 
   // --- features + the link graph (shared with `novadev links`) ---
   const audit = auditLinks(root);
-  problems.push(...audit.problems);
+  problems.push(...withoutDuplicateIds(audit.problems, numbers.featureIds));
   notes.push(...audit.notes);
   for (const fix of audit.fixes) {
     problems.push(`${fix.label} — run \`novadev links --fix\``);
