@@ -1,7 +1,7 @@
 ---
 type: Wiki Page
 title: Workflows
-description: "Exact commands to install (bun link), run (bun bin/novadev.ts vs the linked novadev, which is this working tree), test (bun test, ~110–175 s, 870 tests; a tester's tools in tests/tools/), and release a version (the bump places, migrations, migrate-repo + deploy here and in consumer projects); no CI, no hooks, no secrets."
+description: "Exact commands to install (bun link), run (bun bin/novadev.ts vs the linked novadev, which is this working tree), test (bun test, ~110–175 s, 882 tests; a tester's tools in tests/tools/), and release a version (the bump places, migrations, migrate-repo + deploy here and in consumer projects); no CI, no hooks, no secrets."
 tags: [workflows, install, run, test, release, version, deploy, dogfooding]
 sources:
   - resource: repo:package.json
@@ -13,8 +13,8 @@ sources:
   - resource: repo:src/sync.ts
   - resource: repo:src/deploy.ts
   - resource: repo:README.md
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-02T18:23:06+01:00 }
-stale_after: 2027-03-02T18:23:06+01:00
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-02T18:46:43+01:00 }
+stale_after: 2027-03-02T18:46:43+01:00
 ---
 
 # Workflows
@@ -42,7 +42,7 @@ No build step, no install step: there are no dependencies. Bun >= 1.4 is require
 ## Test
 
 ```sh
-bun test                     # the whole suite: 870 tests in 46 files, ~110–175 s (verified 2026-12-01, branch same-numbers with master merged in: 172 s)
+bun test                     # the whole suite: 882 tests in 46 files, ~110–175 s (verified 2026-12-02, branch numbers-followups: 156 s)
 bun test tests/work.test.ts  # one file
 bun test -t "novadev work stop"   # by test name
 ```
@@ -168,6 +168,10 @@ merged the default branch (the first test round found that case passing; fixed i
 So does `totest --round` on a task branch (todo 2026-11-29_1/02, 2026-12-01): no layout change, but
 `sync --check` now fails where a gate names a closed round — a consumer worktree in that state must
 open the new round before its gate passes again.
+Batch `2026-12-01_6` and todo `2026-12-01_4/01` (2026-12-02) change only what commands refuse and
+print: `renumber todo` refuses a todo in work where its lock would guard one name only, a failed
+gate quotes the PROBLEM lines, and `novadev sync` words the heading of held batches anew. No derived
+file changes.
 
 ## Editing the playbooks
 

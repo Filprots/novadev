@@ -17,8 +17,8 @@ sources:
   - resource: commit:bc17f04
   - resource: commit:72e0194
   - resource: commit:0910083
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T15:58:56+01:00 }
-stale_after: 2027-12-01T15:58:56+01:00
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-02T18:46:43+01:00 }
+stale_after: 2027-12-02T18:46:43+01:00
 ---
 
 # FEAT-0004 — Archive with a grace period
@@ -60,6 +60,7 @@ written on every branch: it is derived alike everywhere.
 - 2026-10-25 — 0.14.0 (commit 6655fee): a locked batch is never complete nor archived
 - 2026-11-10 — archiving on the default branch only (`2026-11-10_1/04-archive-only-on-default-branch`): a task branch lists what the default branch will archive; `"defaultBranch"` in novadev.json names it
 - 2026-12-01 — `archiveRound` / `roundDestination`: `totest --round` archives one closed round on any branch (`2026-11-29_1/02-second-test-round-on-a-task-branch`)
+- 2026-12-02 — `novadev sync` no longer says "held … for N more day(s)": the heading says how long a finished batch stays, each line its own date, and a batch past its date that nothing archived here says so (`2026-12-01_4/01-sync-held-heading-says-the-whole-grace-period`)
 
 ## Open questions
 

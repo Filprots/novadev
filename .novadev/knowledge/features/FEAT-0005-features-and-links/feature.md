@@ -18,8 +18,8 @@ sources:
   - resource: commit:72e0194
   - resource: commit:01411ee
   - resource: commit:185be32
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T16:09:59+01:00 }
-stale_after: 2027-12-01T16:09:59+01:00
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-02T18:46:43+01:00 }
+stale_after: 2027-12-02T18:46:43+01:00
 ---
 
 # FEAT-0005 — Features registry and the link graph
@@ -55,6 +55,7 @@ folders.
 - 2026-10-11 — 0.12.0 (commit 185be32): the registry moves into the knowledge bundle; `feature-status`, YAML lists
 - 2026-11-10 — a record's commits resolve in the repository they name (`irrippr@abc1234`, see [FEAT-0016](../FEAT-0016-sub-repos/feature.md)); work.md shows the repos (`2026-11-10_1/02-multi-repo-commits`)
 - 2026-12-01 — `features --new` takes the next id nobody in the clone holds; a feature id held twice is said before the merge and cured with `novadev renumber feature` ([FEAT-0025](../FEAT-0025-unique-numbers-and-renumber/feature.md); `2026-11-29_1/01-parallel-worktrees-same-numbers`)
+- 2026-12-02 — the "duplicate id" line names the command that cures it (`novadev renumber feature`); on a task branch the numbers audit says the clash instead, once (`2026-12-01_6/04-numbers-small-things-of-round-rev-2`)
 
 ## Open questions
 

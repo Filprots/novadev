@@ -15,8 +15,8 @@ superseded-by: []
 conflicts-with: []
 sources:
   - resource: todo:2026-11-10_1/07-worktree-command
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-12T15:39:48+01:00 }
-stale_after: 2027-11-12T15:39:48+01:00
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-02T18:46:43+01:00 }
+stale_after: 2027-12-02T18:46:43+01:00
 ---
 
 # FEAT-0019 — novadev worktree: one worktree per task across repositories
@@ -69,6 +69,7 @@ the project's default branch from `src/branch.ts`.
 - 2026-11-12 — the gate reads the claims of the batches locked in the worktree; `worktree claim` (`2026-11-12_1/01-worktree-gate-reads-batch-claims`, `2026-11-12_1/04-worktree-batch-claims-files-only`)
 - 2026-11-12 — a worktree knows its todos: `create --todo`, `Todo:` lines in the merge request (`2026-11-12_2/02-todo-is-the-unit-of-work`)
 - 2026-11-12 — the gate under `"claims": "notice"` (fails only on an unheld protected file, lists shared files; `2026-11-12_2/03-claims-warn-protected-paths-lock`); `merge --yes` checks the merged result first and the merge queue (FEAT-0022, `2026-11-12_2/04-merge-queue`); the reason for a second paused 0.17.0 part-lock (`2026-11-12_2/01-merge-refuses-second-paused-part`); *Required reviewers* in `mr` (FEAT-0021)
+- 2026-12-02 — a gate, a merge and the queue that fail on a check quote the lines that name what is wrong (`✗ …`, the PROBLEMS of `novadev sync --check`) before its last lines; the queue's reason keeps the first of them (`2026-12-01_6/05-worktree-gate-shows-the-end-of-the-failed-check`)
 
 ## Open questions
 

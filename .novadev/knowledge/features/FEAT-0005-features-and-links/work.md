@@ -18,6 +18,7 @@ The work that built [FEAT-0005 — Features registry and the link graph](feature
 - `2026-11-10_1/02-multi-repo-commits` — completed · 2026-11-10 · archived
 - `2026-11-10_2/05-history-features-and-links` — completed · 2026-11-10 · archived
 - `2026-11-29_1/01-parallel-worktrees-same-numbers` — confirmed · 2026-12-01
+- `2026-12-01_6/04-numbers-small-things-of-round-rev-2` — needstest · 2026-12-02
 
 ## Commits
 
@@ -28,6 +29,7 @@ The work that built [FEAT-0005 — Features registry and the link graph](feature
 - `01411ee` — 2026-11-10_2/05-history-features-and-links
 - `185be32` — 2026-11-10_2/05-history-features-and-links
 - `a77afb0` — 2026-11-29_1/01-parallel-worktrees-same-numbers
+- `1cafc18` — 2026-12-01_6/04-numbers-small-things-of-round-rev-2
 
 _Linked by `**Feature:** FEAT-0005` in each todo's record._
 <!-- novadev:work:end -->
