@@ -37,6 +37,8 @@ export type Place = Holdings & {
   readonly branch: string | null;
   /** The committed tip of the project's default branch — what a task branch will be merged into. */
   readonly isDefault: boolean;
+  /** Its files are a checkout somebody can work in (another worktree) — not only commits of a branch. */
+  readonly checkout: boolean;
 };
 
 export const todoNumber = (folder: string): string | null => TODO_NUMBER_RE.exec(folder)?.[1] ?? null;
@@ -105,19 +107,24 @@ export function otherPlaces(root: string): Place[] {
   for (const w of live) {
     if (samePlace(w.path, mine.path)) continue;
     const there = join(w.path, below);
-    if (!existsSync(join(there, ROOT_DIR_NAME))) continue;
+    if (!existsSync(join(there, ROOT_DIR_NAME))) {
+      // Its branch is asked below. On a detached HEAD there is no branch: git still names the commit, so that is asked.
+      const holdings = w.branch === null && w.head !== null ? holdingsAtRef(root, w.head) : null;
+      if (holdings !== null) places.push({ ...holdings, where: `in commit ${w.head!.slice(0, 7)} of a worktree whose folder is gone (${w.path})`, branch: null, isDefault: false, checkout: false });
+      continue;
+    }
     if (w.branch !== null) read.add(w.branch);
-    places.push({ ...holdingsHere(novadevDir(there)), where: `in worktree ${w.path}${w.branch === null ? '' : ` (branch ${w.branch})`}`, branch: w.branch, isDefault: false });
+    places.push({ ...holdingsHere(novadevDir(there)), where: `in worktree ${w.path}${w.branch === null ? '' : ` (branch ${w.branch})`}`, branch: w.branch, isDefault: false, checkout: true });
   }
   for (const branch of localBranches(root) ?? []) {
     if (read.has(branch)) continue;
     const holdings = holdingsAtRef(root, branch);
-    if (holdings !== null) places.push({ ...holdings, where: `on branch ${branch}`, branch, isDefault: false });
+    if (holdings !== null) places.push({ ...holdings, where: `on branch ${branch}`, branch, isDefault: false, checkout: false });
   }
   const base = projectDefaultBranch(root);
   if (base !== null && headSummary(root)?.branch !== base) {
     const holdings = holdingsAtRef(root, base);
-    if (holdings !== null) places.push({ ...holdings, where: `on the default branch ${base}`, branch: base, isDefault: true });
+    if (holdings !== null) places.push({ ...holdings, where: `on the default branch ${base}`, branch: base, isDefault: true, checkout: false });
   }
   return places;
 }
@@ -284,7 +291,7 @@ export function partedAt(root: string, places: readonly Place[] = otherPlaces(ro
 }
 
 /** What `novadev sync` and `novadev doctor` say about the numbers: what breaks a merge, and what somebody must renumber. */
-export function auditNumbers(root: string): { problems: string[]; actions: string[] } {
+export function auditNumbers(root: string): { problems: string[]; actions: string[]; featureIds: string[] } {
   const nd = novadevDir(root);
   const places = otherPlaces(root);
   const base = places.find((place) => place.isDefault) ?? null;
@@ -312,7 +319,20 @@ export function auditNumbers(root: string): { problems: string[]; actions: strin
     if (clash.place.isDefault) problems.push(`${what} — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: ${cure} (\`novadev renumber clashes\` does every one)`);
     else actions.push(`${what} — one of the two must be renumbered before both are merged: ${cure} here, or the same there`);
   }
-  return { problems, actions };
+  const featureIds = clashes.filter((clash) => clash.kind === 'feature' && clash.place.isDefault).map((clash) => featureIdOf(clash.mine)!);
+  return { problems, actions, featureIds };
+}
+
+/**
+ * `problems` without the "duplicate id" lines (links.ts) of the feature ids the numbers audit named as a
+ * PROBLEM: with both owners in one checkout the two lines say one clash, and the audit's line also says
+ * whose it is and the command — one line per number held twice.
+ */
+export function withoutDuplicateIds(problems: readonly string[], featureIds: readonly string[]): string[] {
+  return problems.filter((line) => {
+    const id = /: duplicate id (FEAT-\d+) /.exec(line)?.[1];
+    return id === undefined || !featureIds.includes(id);
+  });
 }
 
 // ---------------------------------------------------------------------------

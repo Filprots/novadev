@@ -34,6 +34,7 @@ import {
   readFrontmatter,
   requireProjectRoot,
   todoState,
+  todayStamp,
 } from './lib.ts';
 import { type SourceChange, auditKnowledge } from './knowledge.ts';
 import { auditLinks } from './links.ts';
@@ -43,7 +44,7 @@ import { auditPlacement } from './placement.ts';
 import { afterMergeRefusal, commitAfterMerge, MERGE_DRIVER, hasMergeRules, mergeDriverConfigured, repairLogFile } from './merge-rules.ts';
 import { merged, reviewIsPartial } from './review.ts';
 import { auditTodoLinks, depName, linkReader } from './todo-links.ts';
-import { auditNumbers } from './numbers.ts';
+import { auditNumbers, withoutDuplicateIds } from './numbers.ts';
 import { addressedTodos, auditTodoRecipients, recipientUnknown } from './todo-recipient.ts';
 import { auditLead } from './lead.ts';
 import { auditClaimPolicy } from './claim-policy.ts';
@@ -154,7 +155,7 @@ export async function sync(args: string[]): Promise<void> {
   // … and a number held twice (numbers.ts): two todos of one batch, or a feature id, a batch name or a todo
   // number of this branch that the default branch, or a sibling worktree, gave to something else.
   const numbers = auditNumbers(root);
-  const problems = [...inWork.problems, ...audit.problems, ...todoMeta.problems, ...recipients.problems, ...numbers.problems, ...todoLinks.problems, ...metricsAudit.problems, ...placement.problems, ...knowledge.problems];
+  const problems = [...inWork.problems, ...withoutDuplicateIds(audit.problems, numbers.featureIds), ...todoMeta.problems, ...recipients.problems, ...numbers.problems, ...todoLinks.problems, ...metricsAudit.problems, ...placement.problems, ...knowledge.problems];
   if (problems.length > 0) {
     console.log(`\nPROBLEMS (${problems.length}):`);
     for (const p of problems) console.log(`  ✗ ${p}`);
@@ -172,11 +173,13 @@ export async function sync(args: string[]): Promise<void> {
     .map((b) => ({ b, on: batchCompletedOn(join(nd, 'todos', b)) }))
     .filter((x) => x.on !== null);
   if (holding.length > 0) {
-    console.log(
-      `\ncomplete, held in todos/ for ${grace} more day(s) so recent work stays visible:`,
-    );
+    // The number is the setting — how long a finished batch stays — not what is left of it: each line has its own date.
+    console.log(`\ncomplete, held in todos/ for ${grace} day(s) after it is done, so recent work stays visible:`);
+    const today = todayStamp();
     for (const h of holding) {
-      console.log(`  ✓ ${h.b} — done ${h.on}, archives ${addDays(h.on!, grace)}`);
+      const due = addDays(h.on!, grace);
+      // Past its date and still here: nothing was archived in this run (`--check`, or a branch that is not the default branch).
+      console.log(`  ✓ ${h.b} — done ${h.on}, ${due > today ? `archives ${due}` : `held until ${due}: the next \`novadev sync\` on the default branch archives it`}`);
     }
   }
 

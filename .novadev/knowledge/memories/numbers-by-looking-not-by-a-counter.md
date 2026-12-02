@@ -9,8 +9,8 @@ sources:
     resource: todo:2026-11-29_1/01-parallel-worktrees-same-numbers
     title: the design of the clone-wide numbers and of novadev renumber
   - resource: repo:src/numbers.ts
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T17:02:11+01:00 }
-stale_after: 2027-05-30T17:02:11+01:00
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-02T18:46:43+01:00 }
+stale_after: 2027-05-31T18:46:43+01:00
 ---
 The next feature id, batch name and todo number is "one past the highest" over what every
 worktree's checkout and every local branch HOLDS, read each time (`src/numbers.ts`). Nothing is
@@ -44,3 +44,12 @@ checked out.
 - A page that only mentions a renumbered number gets no new stamp. A stamp says somebody wrote or
   re-read the page; a rewrite of a number is neither, and re-stamping 115 pages took their review
   dates away. The audit instead reads off the folders what was renumbered since the last commit.
+- A todo in work has ONE lock, on one name. Renumbering it where the lock is not — or where another
+  checkout still shows it under the old name — leaves it in work under one name and free under the
+  other. `renumber todo` refuses there (the owner's choice, 2026-12-02). It was first built as a
+  line in the answer; the second test round showed why that is not enough: the line reaches only
+  the one who renumbers, and the session that loses the guard never sees it. A warning protects
+  only the reader of the warning.
+- A rule that leaves "lines older than the branch" must hold in every order of the cure: before
+  and after the default branch is merged in, with one owner of the number and with two. The second
+  round found it in one order only.

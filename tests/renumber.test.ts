@@ -173,6 +173,20 @@ describe('renumber feature — the id has one owner here', () => {
     expect(dirty(root)).toBe('');
   });
 
+  test('"read" names every changed page: the limit of 40 is spent page by page, and a page says how many more of its lines changed', () => {
+    const root = withBeta();
+    const page = '.novadev/knowledge/features/FEAT-0002-needs-beta/feature.md';
+    write(root, page, `${read(root, page)}${Array.from({ length: 45 }, (_, row) => `- row ${row + 1}: covered by FEAT-0001.\n`).join('')}`);
+    const listed: { path: string; line: number; text: string }[] = json(run(root, 'renumber', 'feature', 'FEAT-0001-beta', '--dry-run')).renumbered[0].read;
+    // 46 lines of the feature page changed (its depends-on line and the 45 rows) and one of the glossary: both pages are named.
+    const ofPage = listed.filter((line) => line.path === page);
+    expect(ofPage.length).toBe(40);
+    expect(ofPage[39]).toEqual({ path: page, line: 0, text: '… and 7 more changed line(s) in this page' });
+    expect(listed.filter((line) => line.path !== page)).toEqual([
+      { path: '.novadev/knowledge/wiki/glossary.md', line: 10, text: 'The beta thing is FEAT-0003: see [its page](../features/FEAT-0003-beta/feature.md).' },
+    ]);
+  });
+
   test('a tracked file outside .novadev/ that names the old id is listed, and not touched', () => {
     const root = withBeta();
     write(root, 'src/beta.ts', '// FEAT-0001: the beta thing\n');
@@ -224,6 +238,13 @@ describe('renumber feature — two features carry the id (the clash was merged)'
     expect(result.next).toContain('Read the lines under "unsure": each names FEAT-0001 where novadev could not tell which feature is meant (FEAT-0001-alpha has that id too). Change the ones that mean FEAT-0002-beta.');
   });
 
+  test('`novadev sync` says the two features in one line that names a command', () => {
+    const root = merged();
+    expect(run(root, 'sync').stdout).toContain(
+      '✗ knowledge/features/FEAT-0001-beta: duplicate id FEAT-0001 (also FEAT-0001-alpha) — one of the two takes another id: `novadev renumber feature FEAT-0001-beta`\n',
+    );
+  });
+
   test('the bare id names two features: it is refused, with both', () => {
     const root = merged();
     expect(json(run(root, 'renumber', 'feature', 'FEAT-0001'))).toEqual({ error: 'FEAT-0001 is 2 features here: FEAT-0001-alpha, FEAT-0001-beta. Name the one to renumber by its folder.' });
@@ -255,7 +276,12 @@ describe('renumber batch', () => {
     // A longer number is another batch.
     expect(read(root, `${WIKI}/glossary.md`)).toContain(`The first one was 2026-10-01_12/01-build (todo:2026-10-01_12/01-build); 2026-10-01_10 and ${BATCH}0 are others.`);
     expect(exists(root, '.novadev/todos/2026-10-01_10/01-tenth/ai_completed.md')).toBe(true);
-    expect(result.next).toEqual([SYNC_NEXT]);
+    // A knowledge page that named the batch was changed: a batch answers "read" as a feature does.
+    expect(result.read).toEqual([{ path: '.novadev/knowledge/wiki/glossary.md', line: 10, text: `The first one was 2026-10-01_12/01-build (todo:2026-10-01_12/01-build); 2026-10-01_10 and ${BATCH}0 are others.` }]);
+    expect(result.next).toEqual([
+      SYNC_NEXT,
+      `Read the lines under "read": knowledge pages that named ${BATCH} and now name 2026-10-01_12. A page may have meant something else by it (a batch of another project, an example): put that line back.`,
+    ]);
     expect(run(root, 'sync').code).toBe(0);
   });
 
@@ -368,6 +394,64 @@ describe('renumber todo', () => {
   });
 });
 
+describe('renumber todo — a todo in work has one lock, on one name', () => {
+  /** `main` with a batch of two todos, committed, and two worktrees of it. */
+  function inTwoWorktrees(): { main: string; a: string; b: string } {
+    const main = project();
+    todo(main, `${BATCH}/01-first`);
+    todo(main, `${BATCH}/02-second`);
+    run(main, 'sync');
+    git(main, 'init', '-q', '-b', 'main');
+    commitAll(main);
+    const a = join(tempDir(), 'a');
+    const b = join(tempDir(), 'b');
+    git(main, 'worktree', 'add', '-q', '-b', 'task/a', a);
+    git(main, 'worktree', 'add', '-q', '-b', 'task/b', b);
+    return { main, a, b };
+  }
+
+  test('in work in another worktree: refused with who holds it, also on a dry run, and nothing moves', () => {
+    const { a, b } = inTwoWorktrees();
+    expect(run(b, 'work', 'start', `${BATCH}/01-first`, '--agent', AGENT).code).toBe(0);
+    const said = { error: `${BATCH}/01-first is in work in ${b} (${AGENT}): its lock would go on guarding the old number only. It is renumbered where it is in work, or after that work has stopped.` };
+    const refused = run(a, 'renumber', 'todo', `${BATCH}/01-first`);
+    expect(refused.code).toBe(1);
+    expect(json(refused)).toEqual(said);
+    expect(json(run(a, 'renumber', 'todo', `${BATCH}/01-first`, '--dry-run'))).toEqual(said);
+    expect(dirty(a)).toBe('');
+    // The todo beside it, which nobody holds, is renumbered.
+    expect(json(run(a, 'renumber', 'todo', `${BATCH}/02-second`, '--dry-run')).renumbered[0].to).toBe(`${BATCH}/03-second`);
+  });
+
+  test('in work here, and the default branch has it too: refused — a todo both hold needs no new number', () => {
+    const { a } = inTwoWorktrees();
+    expect(run(a, 'work', 'start', `${BATCH}/01-first`, '--agent', AGENT).code).toBe(0);
+    const refused = run(a, 'renumber', 'todo', `${BATCH}/01-first`);
+    expect(refused.code).toBe(1);
+    expect(json(refused)).toEqual({
+      error: `${BATCH}/01-first is in work here, and it is also on the default branch main under the same name: renumbered now, it would read "open" there, with no holder, until the merge. A todo both hold clashes with nothing, so it needs no new number. If it must change: stop the work (\`novadev work stop\`), then renumber it.`,
+    });
+    expect(exists(a, `.novadev/todos/${BATCH}/01-first/working.md`)).toBe(true);
+  });
+
+  test('in work here, a todo only this worktree has: it is renumbered and the lock follows — until a sibling checkout has it too', () => {
+    const { main, a } = inTwoWorktrees();
+    todo(a, `${BATCH}/03-mine`);
+    commitAll(a, 'mine');
+    expect(run(a, 'work', 'start', `${BATCH}/03-mine`, '--agent', AGENT).code).toBe(0);
+    expect(json(run(a, 'renumber', 'todo', `${BATCH}/03-mine`)).renumbered[0].to).toBe(`${BATCH}/04-mine`);
+    expect(exists(a, `.novadev/todos/${BATCH}/04-mine/working.md`)).toBe(true);
+    commitAll(a, 'renumbered');
+    // A worktree made from this branch shows the todo under the same name: there it would read "open".
+    const c = join(tempDir(), 'c');
+    git(main, 'worktree', 'add', '-q', '-b', 'task/c', c, 'task/a');
+    expect(json(run(a, 'renumber', 'todo', `${BATCH}/04-mine`))).toEqual({
+      error: `${BATCH}/04-mine is in work here, and it is also in worktree ${c} (branch task/c) under the same name: renumbered now, it would read "open" there, with no holder, until the merge. A todo both hold clashes with nothing, so it needs no new number. If it must change: stop the work (\`novadev work stop\`), then renumber it.`,
+    });
+    expect(json(run(a, 'work', 'stop', `${BATCH}/04-mine`)).state).toBe('released');
+  });
+});
+
 describe('a line that is older than the thing renumbered', () => {
   /** main with a page that already names FEAT-0001, a batch and a short ref — as examples — and a branch that then makes all three. */
   function withOlderLines(): { main: string; wt: string } {
@@ -419,10 +503,64 @@ describe('a line that is older than the thing renumbered', () => {
     expect(one.unsure).toEqual([]);
     expect(read(wt, `${WIKI}/glossary.md`)).toContain(`The first one is ${BATCH}/09.`);
     // The default branch still has it as 01 until the merge: not refused, but said.
+    expect(one.read).toEqual([{ path: '.novadev/knowledge/wiki/glossary.md', line: 12, text: `The first one is ${BATCH}/09.` }]);
     expect(one.next).toEqual([
-      'Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).',
-      `${BATCH}/01-shared is also on the default branch main, and keeps its old number there until this branch is merged: a lock on it there and the lock on it here do not see each other. Merge this branch soon, or renumber the todo on the default branch instead.`,
+      SYNC_NEXT,
+      `${BATCH}/01-shared is also on the default branch main, and keeps its old number there until this branch is merged: work that starts on the one name does not guard the other. Merge this branch soon, or renumber the todo on the default branch instead.`,
+      `Read the lines under "read": knowledge pages that named ${BATCH}/01 and now name ${BATCH}/09. A page may have meant something else by it (another todo, an example): put that line back.`,
     ]);
+  });
+
+  test('with both owners of a number in the checkout, a line from before the branch is still left — also one that holds the whole name', () => {
+    const main = project();
+    todo(main, `${BATCH}/01-shared`);
+    // Old text that happens to name what the branch will make: the feature folder, the bare id, the todo's full ref.
+    const oldLine = `Old text spoke of FEAT-0001-beta, of FEAT-0001 and of ${BATCH}/02-mine.`;
+    wikiPage(main, 'glossary.md', `# Glossary\n\n${oldLine}\n`);
+    run(main, 'sync');
+    git(main, 'init', '-q', '-b', 'main');
+    commitAll(main);
+    const wt = join(tempDir(), 'wt');
+    git(main, 'worktree', 'add', '-q', '-b', 'task/beta', wt);
+    feature(wt, 'FEAT-0001', 'beta');
+    todo(wt, `${BATCH}/02-mine`, { 'ai_completed.md': record('mine', 'none — a chore') });
+    write(wt, `${WIKI}/glossary.md`, `${read(wt, `${WIKI}/glossary.md`)}New text: FEAT-0001-beta is the beta thing, built by ${BATCH}/02-mine (see ${BATCH}/02).\n`);
+    run(wt, 'sync');
+    commitAll(wt, 'the branch');
+    feature(main, 'FEAT-0001', 'alpha');
+    todo(main, `${BATCH}/02-theirs`, { 'ai_completed.md': record('theirs', 'none — a chore') });
+    run(main, 'sync');
+    commitAll(main, 'main');
+    git(wt, 'merge', '-q', '--no-edit', '-X', 'ours', 'main');
+    const glossary = () => read(wt, `${WIKI}/glossary.md`).split('\n');
+
+    const feat = json(run(wt, 'renumber', 'feature', 'FEAT-0001-beta')).renumbered[0];
+    expect(feat.to).toBe('FEAT-0002-beta');
+    expect(glossary()[9]).toBe(oldLine);
+    expect(glossary()[10]).toBe(`New text: FEAT-0002-beta is the beta thing, built by ${BATCH}/02-mine (see ${BATCH}/02).`);
+    // The old line is listed, last, and counted: it cannot mean the feature this branch made.
+    expect(feat.unsure[feat.unsure.length - 1]).toEqual({ path: '.novadev/knowledge/wiki/glossary.md', line: 10, text: oldLine });
+    expect(feat.unsure.length).toBe(1);
+    expect(feat.next).toEqual([
+      recordNext('features/FEAT-0002-beta/feature.md'),
+      SYNC_NEXT,
+      'Read the lines under "unsure": each names FEAT-0001 where novadev could not tell which feature is meant (FEAT-0001-alpha has that id too). Change the ones that mean FEAT-0002-beta. ' +
+        'All 1 of them were there before this branch made FEAT-0001-beta: they cannot mean it.',
+      readNext('FEAT-0001', 'FEAT-0002'),
+    ]);
+
+    const one = json(run(wt, 'renumber', 'todo', `${BATCH}/02-mine`)).renumbered[0];
+    expect(one.to).toBe(`${BATCH}/03-mine`);
+    expect(glossary()[9]).toBe(oldLine);
+    expect(glossary()[10]).toBe(`New text: FEAT-0002-beta is the beta thing, built by ${BATCH}/03-mine (see ${BATCH}/02).`);
+    expect(one.unsure).toEqual([
+      { path: '.novadev/knowledge/wiki/glossary.md', line: 11, text: `New text: FEAT-0002-beta is the beta thing, built by ${BATCH}/03-mine (see ${BATCH}/02).` },
+      { path: '.novadev/knowledge/wiki/glossary.md', line: 10, text: oldLine },
+    ]);
+    expect(one.next[1]).toBe(
+      `Read the lines under "unsure": each says "${BATCH}/02", which named 2 todos (02-mine, 02-theirs). Change the ones that mean 03-mine to "${BATCH}/03". ` +
+        `The last 1 name ${BATCH}/02-mine whole, in a line that was there before this branch made it: they were left as they are.`,
+    );
   });
 
   test('a todo only this branch has, and a todo renumbered on the default branch itself, get no such word', () => {
@@ -494,6 +632,42 @@ describe('renumber clashes — every number the default branch gave to something
     expect(merged.code).toBe(0);
     expect(read(main, `.novadev/todos/${BATCH}/02-theirs/ai_completed.md`)).toContain('**Feature:** FEAT-0001\n');
     expect(json(run(main, 'todo', 'show', `${BATCH}/02`)).ref).toBe(`${BATCH}/02-theirs`);
+  });
+
+  test('with the default branch merged in first, the dry run still says every path and quotes every line as the real run does', () => {
+    const { wt } = clashing();
+    // beta's own page names its todo by the short ref: the feature's renumbering changes that line, and the todo's lists it.
+    const page = '.novadev/knowledge/features/FEAT-0001-beta/feature.md';
+    write(wt, page, `${read(wt, page)}\nThe beta thing (FEAT-0001) is built by ${BATCH}/02.\n`);
+    commitAll(wt, 'a line');
+    git(wt, 'merge', '-q', '--no-edit', '-X', 'ours', 'main');
+    run(wt, 'sync');
+    commitAll(wt, 'the default branch merged in');
+
+    const plan = json(run(wt, 'renumber', 'clashes', '--dry-run'));
+    expect(dirty(wt)).toBe('');
+    const done = json(run(wt, 'renumber', 'clashes'));
+    expect(plan.renumbered).toEqual(done.renumbered);
+    expect(done.renumbered.map((r: { to: string }) => r.to)).toEqual(['FEAT-0002-beta', `${BATCH}/03-mine`, '2026-10-02_1/02-beta-work']);
+    // The line the todo's renumbering could not attribute is quoted as the feature's renumbering left it.
+    expect(plan.renumbered[1].unsure).toContainEqual({ path: '.novadev/knowledge/features/FEAT-0002-beta/feature.md', line: expect.any(Number), text: `The beta thing (FEAT-0002) is built by ${BATCH}/02.` });
+  });
+
+  test('a clash that is not this checkout\'s to cure now is said under "left", and the others are renumbered', () => {
+    const { main, wt } = clashing();
+    // A second worktree of the same branch point holds the todo in work, and shares the batch that only has the name in common.
+    const other = join(tempDir(), 'other');
+    git(main, 'worktree', 'add', '-q', '-b', 'task/beta-two', other, 'task/beta');
+    expect(run(other, 'work', 'start', `${BATCH}/02-mine`, '--agent', AGENT).code).toBe(0);
+    const answer = json(run(wt, 'renumber', 'clashes'));
+    expect(answer.renumbered.map((r: { to: string }) => r.to)).toEqual(['FEAT-0002-beta']);
+    expect(answer.left).toEqual([
+      `todo ${BATCH}/02-mine: not renumbered — ${BATCH}/02-mine is in work in ${other} (${AGENT}): its lock would go on guarding the old number only. It is renumbered where it is in work, or after that work has stopped.`,
+      `batch 2026-10-02_1: not renumbered — 2026-10-02_1 is also in worktree ${other} (branch task/beta-two), with the same todos (01-beta-work): it is one batch, and renaming it here would split it. Renumber the todo that clashes instead: \`novadev renumber todo 2026-10-02_1/<folder>\`.`,
+    ]);
+    expect(answer.nothing).toBeUndefined();
+    expect(exists(wt, `.novadev/todos/${BATCH}/02-mine`)).toBe(true);
+    expect(exists(wt, '.novadev/todos/2026-10-02_1/01-beta-work')).toBe(true);
   });
 
   test('a number a sibling worktree also took is left for the two to settle, and named', () => {

@@ -1,0 +1,311 @@
+Scenario 1 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-02, round rev 3). Copy s1 (tests/tools/copy-project.sh of the checkout under test at f0561bc). nd = bun <checkout under test>/bin/novadev.ts. <scratch> is the tester's scratch folder.
+
+=================== s1-01-three-worktrees
+
+===== step 1: the copy s1 (tests/tools/copy-project.sh of the checkout under test at f0561bc); highest feature id and batches before
+FEAT-0025-unique-numbers-and-renumber
+2026-12-02_1
+
+===== step 2: three worktrees, in each a feature and a filed todo (--new-batch); then a feature on main
+$ nd worktree create one
+✓ worktree one → <scratch>/s1-worktrees/one
+  branch one in: project (from project main)
+$ nd worktree create two
+✓ worktree two → <scratch>/s1-worktrees/two
+  branch two in: project (from project main)
+$ nd worktree create three
+✓ worktree three → <scratch>/s1-worktrees/three
+  branch three in: project (from project main)
+--- in worktree one
+$ nd features --new thing-one
+created .novadev/knowledge/features/FEAT-0026-thing-one/feature.md
+  fill in its description, area, tags, touches and the body, then record its creation:
+  `novadev knowledge log` with { "path": "features/FEAT-0026-thing-one/feature.md", "event": "create", … }.
+  `novadev sync` then writes work.md and tests.md beside it, and the index.
+[exit 0]
+$ nd file-todo file <scratch>/payloads/s1-one.json --new-batch
+{
+  "filed": [
+    {
+      "ref": "2026-12-02_2/01-todo-of-one",
+      "path": ".novadev/todos/2026-12-02_2/01-todo-of-one",
+      "attachments": []
+    }
+  ]
+}
+[exit 0]
+--- in worktree two
+$ nd features --new thing-two
+created .novadev/knowledge/features/FEAT-0027-thing-two/feature.md
+  fill in its description, area, tags, touches and the body, then record its creation:
+  `novadev knowledge log` with { "path": "features/FEAT-0027-thing-two/feature.md", "event": "create", … }.
+  `novadev sync` then writes work.md and tests.md beside it, and the index.
+[exit 0]
+$ nd file-todo file <scratch>/payloads/s1-two.json --new-batch
+{
+  "filed": [
+    {
+      "ref": "2026-12-02_3/01-todo-of-two",
+      "path": ".novadev/todos/2026-12-02_3/01-todo-of-two",
+      "attachments": []
+    }
+  ]
+}
+[exit 0]
+--- in worktree three
+$ nd features --new thing-three
+created .novadev/knowledge/features/FEAT-0028-thing-three/feature.md
+  fill in its description, area, tags, touches and the body, then record its creation:
+  `novadev knowledge log` with { "path": "features/FEAT-0028-thing-three/feature.md", "event": "create", … }.
+  `novadev sync` then writes work.md and tests.md beside it, and the index.
+[exit 0]
+$ nd file-todo file <scratch>/payloads/s1-three.json --new-batch
+{
+  "filed": [
+    {
+      "ref": "2026-12-02_4/01-todo-of-three",
+      "path": ".novadev/todos/2026-12-02_4/01-todo-of-three",
+      "attachments": []
+    }
+  ]
+}
+[exit 0]
+$ nd features --new fourth
+created .novadev/knowledge/features/FEAT-0029-fourth/feature.md
+  fill in its description, area, tags, touches and the body, then record its creation:
+  `novadev knowledge log` with { "path": "features/FEAT-0029-fourth/feature.md", "event": "create", … }.
+  `novadev sync` then writes work.md and tests.md beside it, and the index.
+[exit 0]
+
+=================== s1-02-deleted-worktrees
+
+===== step 3: commit in worktree one; rm -rf its folder (no prune); a feature on main
+85fcb2e one: FEAT-0026-thing-one and its todo
+$ git worktree list
+<scratch>/s1                 f0561bc [main]
+<scratch>/s1-worktrees/one   85fcb2e [one] prunable
+<scratch>/s1-worktrees/three f0561bc [three]
+<scratch>/s1-worktrees/two   f0561bc [two]
+[exit 0]
+$ nd features --new after-delete
+created .novadev/knowledge/features/FEAT-0030-after-delete/feature.md
+  fill in its description, area, tags, touches and the body, then record its creation:
+  `novadev knowledge log` with { "path": "features/FEAT-0030-after-delete/feature.md", "event": "create", … }.
+  `novadev sync` then writes work.md and tests.md beside it, and the index.
+[exit 0]
+
+===== step 4: a worktree on a DETACHED HEAD; in it a feature, a todo in a fresh batch (beyond the plan: the batch name too) and commit; rm -rf; then on main
+$ git worktree add --detach <scratch>/s1-detached main
+Preparing worktree (detached HEAD f0561bc)
+HEAD is now at f0561bc record(2026-12-01_6, 2026-12-01_4/01): the five findings of the second test round and the heading of held batches — six records, round rev 3 of FEAT-0025 opened with its plan and gates, FEAT-0025/0019/0004/0005, the memory, the wiki
+[exit 0]
+$ nd features --new in-detached
+created .novadev/knowledge/features/FEAT-0031-in-detached/feature.md
+  fill in its description, area, tags, touches and the body, then record its creation:
+  `novadev knowledge log` with { "path": "features/FEAT-0031-in-detached/feature.md", "event": "create", … }.
+  `novadev sync` then writes work.md and tests.md beside it, and the index.
+[exit 0]
+$ nd file-todo file <scratch>/payloads/s1-det.json --new-batch
+{
+  "filed": [
+    {
+      "ref": "2026-12-02_5/01-todo-in-detached",
+      "path": ".novadev/todos/2026-12-02_5/01-todo-in-detached",
+      "attachments": []
+    }
+  ]
+}
+[exit 0]
+ffad10f detached: a feature and a todo
+$ git worktree list
+<scratch>/s1                 f0561bc [main]
+<scratch>/s1-detached        ffad10f (detached HEAD) prunable
+<scratch>/s1-worktrees/one   85fcb2e [one] prunable
+<scratch>/s1-worktrees/three f0561bc [three]
+<scratch>/s1-worktrees/two   f0561bc [two]
+[exit 0]
+$ nd features --new after-detached-delete
+created .novadev/knowledge/features/FEAT-0032-after-detached-delete/feature.md
+  fill in its description, area, tags, touches and the body, then record its creation:
+  `novadev knowledge log` with { "path": "features/FEAT-0032-after-detached-delete/feature.md", "event": "create", … }.
+  `novadev sync` then writes work.md and tests.md beside it, and the index.
+[exit 0]
+$ nd file-todo plan
+{
+  "batch": "2026-12-02_6",
+  "reused": false,
+  "nextNumber": 1
+}
+[exit 0]
+$ nd file-todo plan --new-batch
+{
+  "batch": "2026-12-02_6",
+  "reused": false,
+  "nextNumber": 1
+}
+[exit 0]
+$ nd file-todo file <scratch>/payloads/s1-main.json --new-batch
+{
+  "filed": [
+    {
+      "ref": "2026-12-02_6/01-todo-on-main",
+      "path": ".novadev/todos/2026-12-02_6/01-todo-on-main",
+      "attachments": []
+    }
+  ]
+}
+[exit 0]
+
+===== all ids and batches of the clone: main's files, the live worktrees' files, the commits of the two deleted worktrees
+main:
+FEAT-0029-fourth
+FEAT-0030-after-delete
+FEAT-0032-after-detached-delete
+2026-12-02_1
+2026-12-02_6
+two:
+FEAT-0027-thing-two
+2026-12-02_1
+2026-12-02_3
+three:
+FEAT-0028-thing-three
+2026-12-02_1
+2026-12-02_4
+branch one (folder deleted):
+.novadev/knowledge/features/FEAT-0026-thing-one
+.novadev/todos/2026-12-02_1
+.novadev/todos/2026-12-02_2
+the detached commit ffad10f7463fb72eb0998233338cf5d52c98c839 (folder deleted):
+.novadev/knowledge/features/FEAT-0031-in-detached
+.novadev/todos/2026-12-02_1
+.novadev/todos/2026-12-02_5
+
+===== what sync --check and doctor say on main now (any 'held twice', any stack trace?)
+[sync --check exit 1]
+36:  ◎ totest/FEAT-0025-unique-numbers-and-renumber — 7 scenario(s) to test for 2026-12-01_6/01-renumber-todo-takes-no-notice-of-locks, 2026-12-01_6/02-renumber-two-owners-rewrites-older-lines, 2026-12-01_6/03-renumber-read-misses-changed-knowledge-lines, 2026-12-01_6/04-numbers-small-things-of-round-rev-2, 2026-12-01_6/05-worktree-gate-shows-the-end-of-the-failed-check, 2026-12-01_4/01-sync-held-heading-says-the-whole-grace-period
+  ◎ totest/FEAT-0025-unique-numbers-and-renumber — 7 scenario(s) to test for 2026-12-01_6/01-renumber-todo-takes-no-notice-of-locks, 2026-12-01_6/02-renumber-two-owners-rewrites-older-lines, 2026-12-01_6/03-renumber-read-misses-changed-knowledge-lines, 2026-12-01_6/04-numbers-small-things-of-round-rev-2, 2026-12-01_6/05-worktree-gate-shows-the-end-of-the-failed-check, 2026-12-01_4/01-sync-held-heading-says-the-whole-grace-period
+
+sync --check: ✗ 9 problem(s); 8 stale derived file(s)
+[doctor exit 1]
+26:  · totest/FEAT-0025-unique-numbers-and-renumber: rev 3, waiting on a tester (7 scenario(s)) — /novadev-test
+  · knowledge/features/FEAT-0032-after-detached-delete/feature.md: links tests.md, which is not in the bundle
+  · totest/FEAT-0025-unique-numbers-and-renumber: rev 3, waiting on a tester (7 scenario(s)) — /novadev-test
+
+=================== s1-03-beyond
+
+===== beyond the steps (a): a todo NUMBER through a detached commit — main commits its batch 2026-12-02_6; a detached worktree files into it (reused), commits, is deleted; main files again
+c5c932b main: three features and a todo
+$ git worktree add --detach <scratch>/s1-detached2 main
+Preparing worktree (detached HEAD c5c932b)
+HEAD is now at c5c932b main: three features and a todo
+[exit 0]
+$ nd file-todo plan
+{
+  "batch": "2026-12-02_6",
+  "reused": true,
+  "nextNumber": 2
+}
+[exit 0]
+$ nd file-todo file <scratch>/payloads/s1-det2.json
+{
+  "filed": [
+    {
+      "ref": "2026-12-02_6/02-second-in-detached",
+      "path": ".novadev/todos/2026-12-02_6/02-second-in-detached",
+      "attachments": []
+    }
+  ]
+}
+[exit 0]
+b5caa5c detached2: a todo in main's batch
+$ nd file-todo plan
+{
+  "batch": "2026-12-02_6",
+  "reused": true,
+  "nextNumber": 3
+}
+[exit 0]
+$ nd file-todo file <scratch>/payloads/s1-main2.json
+{
+  "filed": [
+    {
+      "ref": "2026-12-02_6/03-next-on-main",
+      "path": ".novadev/todos/2026-12-02_6/03-next-on-main",
+      "attachments": []
+    }
+  ]
+}
+[exit 0]
+
+===== (b) in the sibling worktree two: the next feature id, the next batch
+$ nd features --new sibling-next
+created .novadev/knowledge/features/FEAT-0033-sibling-next/feature.md
+  fill in its description, area, tags, touches and the body, then record its creation:
+  `novadev knowledge log` with { "path": "features/FEAT-0033-sibling-next/feature.md", "event": "create", … }.
+  `novadev sync` then writes work.md and tests.md beside it, and the index.
+[exit 0]
+$ nd file-todo plan --new-batch
+{
+  "batch": "2026-12-02_7",
+  "reused": false,
+  "nextNumber": 1
+}
+[exit 0]
+
+===== (c) a detached worktree that is LOCKED (git worktree lock) and gone
+$ git worktree add --detach <scratch>/s1-detached3 main
+Preparing worktree (detached HEAD c5c932b)
+HEAD is now at c5c932b main: three features and a todo
+[exit 0]
+$ nd features --new in-locked-detached
+created .novadev/knowledge/features/FEAT-0034-in-locked-detached/feature.md
+  fill in its description, area, tags, touches and the body, then record its creation:
+  `novadev knowledge log` with { "path": "features/FEAT-0034-in-locked-detached/feature.md", "event": "create", … }.
+  `novadev sync` then writes work.md and tests.md beside it, and the index.
+[exit 0]
+caad5c2 detached3: a feature
+$ git worktree lock <scratch>/s1-detached3
+[exit 0]
+<scratch>/s1-detached        ffad10f (detached HEAD) prunable
+<scratch>/s1-detached2       b5caa5c (detached HEAD) prunable
+<scratch>/s1-detached3       caad5c2 (detached HEAD) locked
+$ nd features --new after-locked-detached
+created .novadev/knowledge/features/FEAT-0035-after-locked-detached/feature.md
+  fill in its description, area, tags, touches and the body, then record its creation:
+  `novadev knowledge log` with { "path": "features/FEAT-0035-after-locked-detached/feature.md", "event": "create", … }.
+  `novadev sync` then writes work.md and tests.md beside it, and the index.
+[exit 0]
+
+===== (d) timing: three runs each of the commands that look at the clone (5 worktree entries, 3 of them gone)
+run 1: novadev features --new timing-1 — 62 ms
+run 1: novadev file-todo plan — 65 ms
+run 1: novadev sync --check — 221 ms
+run 1: novadev doctor — 192 ms
+run 2: novadev features --new timing-2 — 58 ms
+run 2: novadev file-todo plan — 65 ms
+run 2: novadev sync --check — 215 ms
+run 2: novadev doctor — 199 ms
+run 3: novadev features --new timing-3 — 64 ms
+run 3: novadev file-todo plan — 67 ms
+run 3: novadev sync --check — 229 ms
+run 3: novadev doctor — 198 ms
+
+===== (e) after git worktree prune the detached commits are no longer named by git: what a new id is then
+FEAT-0035-after-locked-detached
+FEAT-0036-timing-1
+FEAT-0037-timing-2
+FEAT-0038-timing-3
+$ git worktree prune
+[exit 0]
+$ git worktree list
+<scratch>/s1                 c5c932b [main]
+<scratch>/s1-detached3       caad5c2 (detached HEAD) locked
+<scratch>/s1-worktrees/three f0561bc [three]
+<scratch>/s1-worktrees/two   f0561bc [two]
+[exit 0]
+$ nd features --new after-prune
+created .novadev/knowledge/features/FEAT-0039-after-prune/feature.md
+  fill in its description, area, tags, touches and the body, then record its creation:
+  `novadev knowledge log` with { "path": "features/FEAT-0039-after-prune/feature.md", "event": "create", … }.
+  `novadev sync` then writes work.md and tests.md beside it, and the index.
+[exit 0]

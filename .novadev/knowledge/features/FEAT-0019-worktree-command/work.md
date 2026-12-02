@@ -22,6 +22,7 @@ The work that built [FEAT-0019 — novadev worktree: one worktree per task acros
 - `2026-11-12_2/02-todo-is-the-unit-of-work` — completed · 2026-11-12 · archived
 - `2026-11-12_2/03-claims-warn-protected-paths-lock` — completed · 2026-11-12 · archived
 - `2026-11-12_2/04-merge-queue` — completed · 2026-11-12 · archived
+- `2026-12-01_6/05-worktree-gate-shows-the-end-of-the-failed-check` — confirmed · 2026-12-02
 
 ## Commits
 
@@ -38,6 +39,7 @@ The work that built [FEAT-0019 — novadev worktree: one worktree per task acros
 - `9c808c6` — 2026-11-12_2/03-claims-warn-protected-paths-lock
 - `9865cb7` — 2026-11-12_2/04-merge-queue
 - `9c808c6` — 2026-11-12_2/04-merge-queue
+- `1cafc18` — 2026-12-01_6/05-worktree-gate-shows-the-end-of-the-failed-check
 
 _Linked by `**Feature:** FEAT-0019` in each todo's record._
 <!-- novadev:work:end -->

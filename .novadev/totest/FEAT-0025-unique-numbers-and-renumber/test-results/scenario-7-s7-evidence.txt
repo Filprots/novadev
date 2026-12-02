@@ -1,0 +1,195 @@
+Scenario 7 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-02, round rev 3; today is 2026-12-02). Copies s7 and s7b (tests/tools/copy-project.sh of the checkout under test at f0561bc). nd = bun <checkout under test>/bin/novadev.ts. Of every output the block under 'complete, held in todos/' is printed.
+
+=================== s7-01-the-steps (copy s7)
+
+===== step 1: copy s7 (todos/ holds finished batches); a task branch (novadev worktree create t). The setting: archiveGraceDays in novadev.json
+copy: <scratch>/s7  branch: main  worktrees: 1  branches: 2
+today: 2026-12-02
+$ nd worktree create t
+--- on the task branch: novadev sync --check
+[exit 0]
+complete, held in todos/ for 3 day(s) after it is done, so recent work stays visible:
+  ✓ 2026-11-12_1 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-11-29_1 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_1 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_2 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_3 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_5 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-02_1 — done 2026-12-02, archives 2026-12-05
+
+lines that say "more day(s)": 0
+--- on the task branch: novadev sync
+[exit 0]
+complete, held in todos/ for 3 day(s) after it is done, so recent work stays visible:
+  ✓ 2026-11-12_1 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-11-29_1 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_1 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_2 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_3 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_5 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-02_1 — done 2026-12-02, archives 2026-12-05
+
+lines that say "more day(s)": 0
+--- on main: novadev sync --check
+[exit 0]
+complete, held in todos/ for 3 day(s) after it is done, so recent work stays visible:
+  ✓ 2026-11-12_1 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-11-29_1 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_1 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_2 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_3 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_5 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-02_1 — done 2026-12-02, archives 2026-12-05
+
+lines that say "more day(s)": 0
+
+===== step 2: one batch made old — the date in completed.md of 2026-12-01_1 set back by two weeks (completed: 2026-11-17), committed on main and merged into the task branch. The same three commands, then novadev sync on main
+---
+completed: 2026-12-01
+archive-after: 2026-12-04
+---
+a907107 2026-12-01_1 is two weeks old
+(the task branch has merged main)
+--- on the task branch: novadev sync --check
+[exit 0]
+complete, held in todos/ for 3 day(s) after it is done, so recent work stays visible:
+  ✓ 2026-11-12_1 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-11-29_1 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_1 — done 2026-11-17, held until 2026-11-20: the next `novadev sync` on the default branch archives it
+  ✓ 2026-12-01_2 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_3 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_5 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-02_1 — done 2026-12-02, archives 2026-12-05
+
+lines that say "more day(s)": 0
+--- on the task branch: novadev sync
+[exit 0]
+complete, held in todos/ for 3 day(s) after it is done, so recent work stays visible:
+  ✓ 2026-11-12_1 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-11-29_1 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_1 — done 2026-11-17, held until 2026-11-20: the next `novadev sync` on the default branch archives it
+  ✓ 2026-12-01_2 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_3 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_5 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-02_1 — done 2026-12-02, archives 2026-12-05
+
+lines that say "more day(s)": 0
+1:not archived here — this is branch t, not main; main archives 1 item(s) after the merge:
+2:  todos/2026-12-01_1 → archive/2026/todos/2026-12-01_1
+5:  ✓ 2026-11-12_1 — done 2026-12-01, archives 2026-12-04
+6:  ✓ 2026-11-29_1 — done 2026-12-01, archives 2026-12-04
+7:  ✓ 2026-12-01_1 — done 2026-11-17, held until 2026-11-20: the next `novadev sync` on the default branch archives it
+8:  ✓ 2026-12-01_2 — done 2026-12-01, archives 2026-12-04
+9:  ✓ 2026-12-01_3 — done 2026-12-01, archives 2026-12-04
+10:  ✓ 2026-12-01_5 — done 2026-12-01, archives 2026-12-04
+11:  ✓ 2026-12-02_1 — done 2026-12-02, archives 2026-12-05
+cannot access '.novadev/archive/2026/todos/2026-12-01_1': No such file or directory
+.novadev/todos/2026-12-01_1
+ M .novadev/todos/2026-12-01_1/completed.md
+--- on main: novadev sync --check
+[exit 0]
+complete, held in todos/ for 3 day(s) after it is done, so recent work stays visible:
+  ✓ 2026-11-12_1 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-11-29_1 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_1 — done 2026-11-17, held until 2026-11-20: the next `novadev sync` on the default branch archives it
+  ✓ 2026-12-01_2 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_3 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_5 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-02_1 — done 2026-12-02, archives 2026-12-05
+
+lines that say "more day(s)": 0
+.novadev/todos/2026-12-01_1
+--- on main: novadev sync
+[exit 0]
+1:archived: 1 item(s)
+2:  todos/2026-12-01_1 → archive/2026/todos/2026-12-01_1
+5:  ✓ 2026-11-12_1 — done 2026-12-01, archives 2026-12-04
+6:  ✓ 2026-11-29_1 — done 2026-12-01, archives 2026-12-04
+7:  ✓ 2026-12-01_2 — done 2026-12-01, archives 2026-12-04
+8:  ✓ 2026-12-01_3 — done 2026-12-01, archives 2026-12-04
+9:  ✓ 2026-12-01_5 — done 2026-12-01, archives 2026-12-04
+10:  ✓ 2026-12-02_1 — done 2026-12-02, archives 2026-12-05
+complete, held in todos/ for 3 day(s) after it is done, so recent work stays visible:
+  ✓ 2026-11-12_1 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-11-29_1 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_2 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_3 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_5 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-02_1 — done 2026-12-02, archives 2026-12-05
+
+lines that say "more day(s)": 0
+cannot access '.novadev/todos/2026-12-01_1': No such file or directory
+.novadev/archive/2026/todos/2026-12-01_1
+--- on main: novadev sync --check once more
+[exit 0]
+complete, held in todos/ for 3 day(s) after it is done, so recent work stays visible:
+  ✓ 2026-11-12_1 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-11-29_1 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_2 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_3 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-01_5 — done 2026-12-01, archives 2026-12-04
+  ✓ 2026-12-02_1 — done 2026-12-02, archives 2026-12-05
+
+lines that say "more day(s)": 0
+
+=================== s7-02-a-lock-cannot-hold-a-finished-batch-back (copy s7)
+
+===== beyond the steps (a): 'wrong if something else holds the batch back' (the riskiest thing in the gate of 2026-12-01_4/01). Batch 2026-12-01_2 made old (completed: 2026-11-17), committed; then a worktree takes the lock of one of its todos. What main says, and what novadev sync on main does
+$ nd worktree create u
+  "error": "Batch 2026-12-01_2 is finished (completed.md) — a new request gets a new batch (`novadev new`, or `novadev file-todo`)."
+[on main: sync --check exit 0]
+complete, held in todos/ for 3 day(s) after it is done, so recent work stays visible:
+  ✓ 2026-12-01_2 — done 2026-11-17, held until 2026-11-20: the next `novadev sync` on the default branch archives it
+[on main: sync exit 0]
+1:archived: 1 item(s)
+2:  todos/2026-12-01_2 → archive/2026/todos/2026-12-01_2
+5:  ✓ 2026-11-12_1 — done 2026-12-01, archives 2026-12-04
+6:  ✓ 2026-11-29_1 — done 2026-12-01, archives 2026-12-04
+7:  ✓ 2026-12-01_3 — done 2026-12-01, archives 2026-12-04
+8:  ✓ 2026-12-01_5 — done 2026-12-01, archives 2026-12-04
+9:  ✓ 2026-12-02_1 — done 2026-12-02, archives 2026-12-05
+complete, held in todos/ for 3 day(s) after it is done, so recent work stays visible:
+(no line for 2026-12-01_2 above = it is no longer listed as held)
+cannot access '.novadev/todos/2026-12-01_2': No such file or directory
+.novadev/archive/2026/todos/2026-12-01_2
+
+=================== s7-03-the-setting-changed-and-the-day-itself (copy s7b)
+
+===== (b) the setting changed after the batches were finished. Copy s7b; novadev.json has no archiveGraceDays (the default is 3); it is set to 7. The heading and the dates: novadev sync --check on main, then novadev sync
+copy: <scratch>/s7b  branch: main  worktrees: 1  branches: 2
+17:  "archiveGraceDays": 7
+[sync --check exit 0]
+complete, held in todos/ for 7 day(s) after it is done, so recent work stays visible:
+  ✓ 2026-11-12_1 — done 2026-12-01, archives 2026-12-08
+  ✓ 2026-11-29_1 — done 2026-12-01, archives 2026-12-08
+the marker of the first batch says: completed: 2026-12-01 archive-after: 2026-12-04 
+[sync exit 0]
+complete, held in todos/ for 7 day(s) after it is done, so recent work stays visible:
+  ✓ 2026-11-12_1 — done 2026-12-01, archives 2026-12-08
+  ✓ 2026-11-29_1 — done 2026-12-01, archives 2026-12-08
+the marker of the first batch says now: completed: 2026-12-01 archive-after: 2026-12-08 
+ M .novadev/todos/2026-11-12_1/completed.md
+ M .novadev/todos/2026-11-29_1/completed.md
+ M .novadev/todos/2026-12-01_1/completed.md
+
+===== (c) the day itself: archiveGraceDays 1 — a batch done 2026-12-01 has its date today (2026-12-02), a batch done today has it tomorrow
+17:  "archiveGraceDays": 1
+[on a task branch: sync --check exit 0]
+complete, held in todos/ for 1 day(s) after it is done, so recent work stays visible:
+  ✓ 2026-11-12_1 — done 2026-12-01, held until 2026-12-02: the next `novadev sync` on the default branch archives it
+  ✓ 2026-12-02_1 — done 2026-12-02, archives 2026-12-03
+[on main: sync --check exit 0]
+complete, held in todos/ for 1 day(s) after it is done, so recent work stays visible:
+  ✓ 2026-11-12_1 — done 2026-12-01, held until 2026-12-02: the next `novadev sync` on the default branch archives it
+  ✓ 2026-12-02_1 — done 2026-12-02, archives 2026-12-03
+[on main: sync exit 0]
+1:archived: 6 item(s)
+complete, held in todos/ for 1 day(s) after it is done, so recent work stays visible:
+  ✓ 2026-12-02_1 — done 2026-12-02, archives 2026-12-03
+
+2026-12-01_4 2026-12-01_6 2026-12-02_1 README.md 
+
+===== (d) a finished batch cannot be held back by a lock: novadev work start on a todo of a finished batch (copy s7, in a worktree)
+$ nd worktree create u
+  "error": "Batch 2026-12-01_2 is finished (completed.md) — a new request gets a new batch (`novadev new`, or `novadev file-todo`)."
+[on main: sync --check exit 0]

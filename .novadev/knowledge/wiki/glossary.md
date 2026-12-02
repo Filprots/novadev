@@ -12,8 +12,8 @@ sources:
   - resource: repo:src/debt-budget.ts
   - resource: repo:src/placement.ts
   - resource: repo:templates/skills/novadev-work.md
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-01T18:08:41+01:00 }
-stale_after: 2027-03-01T18:08:41+01:00
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-02T18:48:40+01:00 }
+stale_after: 2027-03-02T18:48:40+01:00
 ---
 
 # Glossary
@@ -56,8 +56,10 @@ wording for agents; this page maps each word to the code.
   `freeBatchName`, `freeTodoNumber` in `src/numbers.ts`). **Clash** — a number held twice (`Clash`,
   `numberClashes`): against the default branch a PROBLEM on the task branch, against a sibling a
   NEXT ACTION; two todos of one batch with one number are `sharedTodoNumbers`. **Renumber** —
-  `novadev renumber`: the folder moves and every reference under `.novadev/` follows; a line it
-  could not attribute is answered as `unsure` (`src/renumber.ts`).
+  `novadev renumber`: the folder moves and every reference under `.novadev/` follows. In its
+  answer, `unsure` is a line it left as it was (older than the thing renumbered, or not
+  attributable), `read` a changed line of a knowledge page for somebody to read, and `left` — of
+  `renumber clashes` — a clash it did not renumber, with the reason (`src/renumber.ts`).
 - **Grace period** — a fully recorded batch gets `completed.md` and stays in `todos/` for
   `archiveGraceDays` (default 3) before `sync` archives it.
 - **Archive** — `archive/<year>/todos/<batch>/` and `archive/<year>/totest/<task>/rev<N>-<date>/`.

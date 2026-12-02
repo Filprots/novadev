@@ -1,0 +1,19 @@
+# prompt — renumber-then-lock-puts-one-todo-in-work-twice
+
+**Source:** chat-initiated, filed by the agent with /novadev-file-a-todo — 2026-12-02
+
+## One todo is still in work twice when the renumbering comes FIRST: `novadev renumber todo` renumbers a todo nobody holds that another place also has, and both names are then started
+
+The refusal of `novadev renumber todo` guards the order "lock, then renumber". The other order is open: a todo that nobody holds, and that another place of the clone has under the same name, is renumbered; then `novadev work start` is taken under the new name here and under the old name there. `novadev status` in the main checkout says "in work — 2 todo(s)" for one todo. When the other place is the default branch the answer's `next` says one line about it; when it is a sibling worktree or a branch without a checkout, `next` says nothing. The owner's decision is wanted: refuse a todo another place has under the same name (as `renumber batch` refuses a shared batch), or let the lock answer for both names until the merge.
+
+## Context from the conversation
+
+Found by the tester of round FEAT-0025-unique-numbers-and-renumber (rev 3, 2026-12-02), which gates the five todos of batch 2026-12-01_6 and 2026-12-01_4/01; their ai_confirmed.md have the review. Tester: claude-code/claude-fable-5-2-tester. CLI tested: branch numbers-followups at f0561bc (src/ and bin/ unchanged since 1cafc18). Tools, all in tests/tools/ (wiki workflows, Test): copy-project.sh makes the throw-away copy, make-clash.sh the clash (new in this round: --shared-batch, --archived), clash-to-merge.sh runs a clash to the merge, lock-cases.sh builds the lock cases, renumber-check.ts checks a run. Scenario 6: the plan's fail condition is "any order of these in which one todo ends up in work under one name and \"open\" under another, or in work twice"; the plan's step 3 itself expects the renumbering of the unheld todo, with the line in `next`. The plan's **Out of scope** says of a branch without a checkout: "nobody can start work on a branch that is not checked out. Say so if you find a way to" — the way is to check it out afterwards.
+
+Reproduction: `tests/tools/lock-cases.sh <new folder> then-start sibling parked-branch` prints one line per case. By hand, case (a): on main a batch with 01-first-thing and 02-second-thing, committed; `novadev worktree create a`; in a `novadev renumber todo <batch>/02-second-thing` → 03 (`next`: "… is also on the default branch main, and keeps its old number there until this branch is merged: work that starts on the one name does not guard the other. …"); in a `novadev work start <batch>/03-second-thing` → taken; on main `novadev todo list` reads "02-second-thing (open)" with no holder, `novadev work start <batch>/02-second-thing` by another actor → taken; `novadev status` on main: 02-second-thing WORKING here and 03-second-thing WORKING in another worktree. Followed to the end: both sessions recorded the todo, the gate of a passed, `novadev worktree merge a --yes`: "a would conflict with main — nothing merged". Nothing wrong landed; two sessions did one todo.
+Case (b): a worktree s makes its own todo (committed), a second worktree is made from branch s and renumbers the todo: the answer's `next` is the sync line alone. Both names started: 2 in work.
+Case (c): the holder in s renumbers its own todo, which a branch `parked` (no checkout) also carries: allowed, no word. `git worktree add <folder> parked`: the todo reads open there under the old name, `work start` is taken: 2 in work.
+
+As in round rev 2 I found no case that NEEDS a todo to be renumbered while another place has it under the same name: a todo two places share clashes with nothing between them. What needs a new number is a todo only this checkout has.
+
+Evidence: the round's test-results, file scenario-6-s6-evidence.txt (parts s6-07, s6-09, s6-08).

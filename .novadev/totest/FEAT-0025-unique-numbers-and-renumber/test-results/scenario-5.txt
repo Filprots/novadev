@@ -1,0 +1,15 @@
+## Scenario 5 — What the audit costs, and what it says on the real clone
+
+pass — the numbers cost nothing that can be measured against the default branch's CLI, a dry run takes about an eighth of a second, and on the real clone the audit names four real duplicates, each once; the cross-check agrees.
+
+- Step 1 (copy s5: 41 worktrees, 62 branches; the other CLI is the main clone's default branch at 71b8790, which has the numbers since rev 2): `tests/tools/time-commands.ts`, three runs, medians in ms, under test / other — `sync --check` 271 / 282 (−11), `doctor` 249 / 249 (0), `file-todo plan` 125 / 127 (−1). The plan expects "near zero": so it is. (`doctor` of the other CLI exits 1 in the copy for one line only: the copy carries the playbook of the CLI under test.)
+- `novadev renumber todo <batch>/02-second-thing --dry-run`, three runs: 122–126 ms. `novadev renumber clashes --dry-run` in one of the 40 worktrees: 141–143 ms ("nothing"). With a lock held in another of the 40 worktrees, the dry run of that todo from main: refused in 111–126 ms. Well under a second.
+- Step 2, read-only on the large real clone (45 worktrees; nothing written: `git status` of its main checkout is empty afterwards): `tests/tools/audit-numbers.ts`: 2 problems and 2 actions, 15.9 s for all 45 worktrees (about 350 ms each). The two actions are on the default branch: two todos with one number in one batch, twice — each said once, there. The two problems are in two worktrees: a todo number of the branch that the default branch gave to another todo — each said once, in its worktree, with its command. 42 worktrees have no line: nothing is said once per sibling.
+- `tests/tools/numbers-crosscheck.ts` (no code of src/numbers.ts): 86 lines, 4 distinct — the same four. 84 lines are the two duplicates of the default branch, printed again in every worktree that carries its folders (the audit's rule "told once" explains them); 2 lines are the audit's two problems. The two rules I added to the tool in this round (a batch name in todos/ and in the archive of one checkout; two batches of one name with no number in common) print nothing there: no real duplicate that the audit does not say.
+
+Noticed, and it matters for FINDING 5 of scenario 3: one of the audit's two problems is a todo number in a batch that is "shared, archived on main" (the cross-check's words). That is the shape in which `novadev worktree merge` lands the clash: I rebuilt it on a copy of this repository (scenario 3, the further run with part s3-Y). The audit is right to say it in the worktree today; once the default branch is merged into that worktree, it will not say it any more.
+
+**Tested by:** claude-code/claude-fable-5-2-tester
+
+
+Attached: scenario-5-s5-evidence.txt

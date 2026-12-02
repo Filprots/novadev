@@ -19,15 +19,19 @@
 //   - a line that is OLDER than the thing renumbered cannot mean it. When the feature, the batch or the todo was
 //     made on this branch (it is not there where the branch left the default branch), a line that already
 //     held the number there is left as it is and listed under `unsure`: an example in a page, an id of
-//     something else. On the default branch itself there is no such test; then `read` lists the lines of
-//     knowledge pages that were changed, for somebody to read;
+//     something else — with one owner of the number here and with two, for the bare number and for the whole
+//     folder name. On the default branch itself there is no such test. `read` lists the lines of knowledge
+//     pages that WERE changed, for somebody to read: every changed page is named;
 //   - WHERE A NUMBER HAS TWO OWNERS IN THIS CHECKOUT (the clash was merged already) a bare `FEAT-0001` or
 //     `<batch>/01` cannot be told apart by its text. Then only what certainly belongs to the renumbered one
 //     is rewritten — its own folders, and for a feature the todos that name its test task or that its
 //     feature.md names — and every other line that holds the bare number is listed under `unsure`, untouched.
 //     So renumber on the branch, BEFORE the merge, where the number still means one thing;
 //   - the locks this worktree holds on the batch or the todo follow it (working.md moves with the folder; the
-//     registry entry is rewritten). A lock in another worktree is that worktree's: it is left as it is;
+//     registry entry is rewritten). A lock in another worktree is that worktree's: it is left as it is — and
+//     so a todo that is IN WORK is renumbered only where its lock is, and only while no other checkout shows
+//     it under the same name: otherwise it would be in work under one name and free under the other, and the
+//     command refuses (`renumber clashes` says such a refusal under `left` and goes on with the others);
 //   - a renumbered feature is a concept that changed: with `--by <actor>` the command records an "update"
 //     for it in the knowledge log; without it `novadev sync` asks for that entry. A page that only MENTIONS
 //     the number is rewritten and gets no new stamp: nobody re-read it, so who wrote it and when it is due
@@ -92,7 +96,7 @@ const TEXT_FILE = /\.(md|txt|json|ya?ml)$/i;
 const WITHOUT_REFERENCES = new Set(['skills', 'metrics']);
 /** How many files outside `.novadev/` are named in the answer; more are counted, not listed. */
 const OUTSIDE_LISTED = 20;
-/** How many changed lines of knowledge pages are named under `read`. */
+/** How many changed lines of knowledge pages are named under `read` — spent page by page: every changed page is named. */
 const READ_LISTED = 40;
 const SYNC_NEXT = 'Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).';
 /** The knowledge files `novadev sync` writes anew: a number left in one is not a line somebody must read. */
@@ -120,6 +124,9 @@ export type Renumbered = {
   /** What is left for whoever ran it, in order. */
   next: string[];
 };
+
+/** A renumbering that is not this checkout's to do now (a todo in work elsewhere). `renumber clashes` says it and goes on. */
+export class Refused extends Error {}
 
 export type RenumberOptions = { to?: string; dryRun?: boolean; /** Who renumbers: an actor, already checked (`resolveActor`). */ by?: string };
 
@@ -205,18 +212,40 @@ function olderLines(root: string, docs: readonly Doc[], token: RegExp, commit: s
   return { kept, unsure };
 }
 
-/** The lines of authored knowledge pages that the rewrite changed, outside `own` — for somebody to read. */
+/**
+ * The lines of authored knowledge pages that the rewrite changed, outside `own` — for somebody to read.
+ * Every changed page is named: its first changed line always, then one more of each page in turn while
+ * the limit lasts, and a last entry (line 0) that says how many more of its lines changed.
+ */
 function changedKnowledge(docs: readonly Doc[], own: readonly string[], moves: readonly Moved[]): Unsure[] {
-  const out: Unsure[] = [];
+  const pages: { path: string; lines: Unsure[] }[] = [];
   for (const doc of docs) {
     if (doc.next === doc.text || !under(doc.path, `${ROOT_DIR_NAME}/knowledge`) || DERIVED_KNOWLEDGE.test(doc.path) || doc.path === `${ROOT_DIR_NAME}/knowledge/log.md`) continue;
     if (own.some((path) => under(doc.path, path))) continue;
     const before = doc.text.split('\n');
+    const path = after(doc.path, moves);
+    const lines: Unsure[] = [];
     doc.next.split('\n').forEach((line, index) => {
-      if (line !== before[index] && out.length <= READ_LISTED) out.push({ path: after(doc.path, moves), line: index + 1, text: line.trim().slice(0, 200) });
+      if (line !== before[index]) lines.push({ path, line: index + 1, text: line.trim().slice(0, 200) });
     });
+    if (lines.length > 0) pages.push({ path, lines });
   }
-  return out.length > READ_LISTED ? [...out.slice(0, READ_LISTED), { path: '…', line: 0, text: 'more lines changed than are listed here: see "rewritten" for every file' }] : out;
+  const take = pages.map(() => 1);
+  let left = READ_LISTED - pages.length;
+  for (let round = 1; left > 0; round++) {
+    let gave = false;
+    for (let at = 0; at < pages.length && left > 0; at++) {
+      if (take[at] !== round || pages[at]!.lines.length <= round) continue;
+      take[at] = round + 1;
+      left--;
+      gave = true;
+    }
+    if (!gave) break;
+  }
+  return pages.flatMap((page, at) => {
+    const more = page.lines.length - take[at]!;
+    return [...page.lines.slice(0, take[at]), ...(more > 0 ? [{ path: page.path, line: 0, text: `… and ${more} more changed line(s) in this page` }] : [])];
+  });
 }
 
 /** The lines that still hold `token`, in the docs `skip` does not exclude. */
@@ -232,6 +261,10 @@ function linesWith(docs: readonly Doc[], token: RegExp, skip: (doc: Doc) => bool
   }
   return out;
 }
+
+/** What the answer says about `read`. */
+const readNote = (from: string, to: string, such: string): string =>
+  `Read the lines under "read": knowledge pages that named ${from} and now name ${to}. A page may have meant something else by it (${such}): put that line back.`;
 
 /** Where a path is once the folders moved. */
 function after(path: string, moves: readonly Moved[]): string {
@@ -314,7 +347,7 @@ function todosOf(root: string, nd: string, folder: string): string[] {
 
 const onlyOne = <T>(list: readonly T[]): T | null => (list.length === 1 ? list[0]! : null);
 
-export function renumberFeature(root: string, raw: string, opts: RenumberOptions = {}, places: readonly Place[] = otherPlaces(root)): Renumbered {
+export function renumberFeature(root: string, raw: string, opts: RenumberOptions = {}, places: readonly Place[] = otherPlaces(root), carried?: Doc[]): Renumbered {
   const nd = novadevDir(root);
   const here = holdingsHere(nd);
   const name = raw.replace(/\/+$/, '').split('/').pop() ?? '';
@@ -346,20 +379,25 @@ export function renumberFeature(root: string, raw: string, opts: RenumberOptions
     ...tasks.map((task) => ({ from: task.path, to: `${task.path.slice(0, task.path.length - task.id.length)}${to}${task.id.slice(id.length)}` })),
   ];
 
-  const docs = load(root);
+  const docs = carried ?? load(root);
   let unsure: Unsure[] = [];
   const older = 'A line that is older than the thing renumbered was left as it is: it cannot mean it.';
   let olderNote: string | null = null;
+  // Where this branch left the default branch, when this branch made the feature: a line from before cannot mean it.
+  const from = partedAt(root, places);
+  const madeHere = from !== null && !from.holdings.features.includes(folder);
+  let oldAmongUnsure = 0;
   if (alone) {
     // `FEAT-0001` and everything that starts with it — the folder, the task — in one pass. A feature this
     // branch made is not meant by a line that was there before the branch.
-    const from = partedAt(root, places);
-    const before = from !== null && !from.holdings.features.includes(folder) ? olderLines(root, docs, featureToken(id), from.commit) : null;
+    const before = madeHere ? olderLines(root, docs, featureToken(id), from.commit) : null;
     replaceIn(docs, featureToken(id), to, undefined, before?.kept);
     unsure = before?.unsure ?? [];
     if (unsure.length > 0) olderNote = `Read the lines under "unsure": each names ${id} in a line that was there before this branch made ${folder}. ${older} Change one only when you know it should follow.`;
   } else {
-    replaceIn(docs, new RegExp(`(?<![A-Za-z0-9])${escape(folder)}(?![a-z0-9-])`, 'g'), next);
+    // The whole folder name names this feature and no other — but not in a line that is older than the feature.
+    const whole = new RegExp(`(?<![A-Za-z0-9])${escape(folder)}(?![a-z0-9-])`, 'g');
+    replaceIn(docs, whole, next, undefined, madeHere ? olderLines(root, docs, whole, from.commit).kept : undefined);
     // The bare id, but never as the start of the other feature's folder name: that one names the other.
     const others = twins.map((twin) => escape(twin.slice(id.length + 1))).join('|');
     const bare = new RegExp(`(?<![A-Za-z0-9])${escape(id)}(?![0-9])(?!-(?:${others})(?![a-z0-9-]))`, 'g');
@@ -369,6 +407,13 @@ export function renumberFeature(root: string, raw: string, opts: RenumberOptions
     // What is the other feature's own — its folder, the test task named after it — names the other one for certain.
     const theirs = [...twins.map((twin) => `${ROOT_DIR_NAME}/knowledge/features/${twin}`), ...testTaskFolders(nd).filter((task) => twins.includes(task.id)).map((task) => task.path)];
     unsure = linesWith(docs, bare, (doc) => owned(doc) || theirs.some((path) => under(doc.path, path)), moves);
+    // Of those, the lines from before this branch cannot mean the feature it made: they go last, and are counted.
+    if (madeHere) {
+      const old = new Set(olderLines(root, docs, featureToken(id), from.commit).unsure.map((line) => `${after(line.path, moves)}:${line.line}`));
+      const isOld = (line: Unsure) => old.has(`${line.path}:${line.line}`);
+      oldAmongUnsure = unsure.filter(isOld).length;
+      unsure = [...unsure.filter((line) => !isOld(line)), ...unsure.filter(isOld)];
+    }
   }
   const outside = filesMentioning(root, id, ROOT_DIR_NAME);
   const read = changedKnowledge(docs, moves.map((move) => move.from), moves);
@@ -385,8 +430,13 @@ export function renumberFeature(root: string, raw: string, opts: RenumberOptions
     next: [
       SYNC_NEXT,
       ...(olderNote !== null ? [olderNote] : []),
-      ...(unsure.length > 0 && olderNote === null ? [`Read the lines under "unsure": each names ${id} where novadev could not tell which feature is meant (${twins.join(', ')} has that id too). Change the ones that mean ${next}.`] : []),
-      ...(read.length > 0 ? [`Read the lines under "read": knowledge pages that named ${id} and now name ${to}. A page may have meant something else by it (an old id, an example): put that line back.`] : []),
+      ...(unsure.length > 0 && olderNote === null
+        ? [
+            `Read the lines under "unsure": each names ${id} where novadev could not tell which feature is meant (${twins.join(', ')} has that id too). Change the ones that mean ${next}.` +
+              (oldAmongUnsure > 0 ? ` ${oldAmongUnsure === unsure.length ? `All ${oldAmongUnsure}` : `The last ${oldAmongUnsure}`} of them were there before this branch made ${folder}: they cannot mean it.` : ''),
+          ]
+        : []),
+      ...(read.length > 0 ? [readNote(id, to, 'an old id, an example')] : []),
       ...(outside.length > 0 ? [`Files outside ${ROOT_DIR_NAME}/ name ${id} too (under "outside"): novadev did not touch them — read them.`] : []),
     ],
   };
@@ -419,7 +469,7 @@ function moveRegistry(root: string, batch: string, change: { batch?: string; tod
   if (JSON.stringify(todos) !== JSON.stringify(worktree.todos)) writeRegistryWorktree(root, { ...worktree, todos });
 }
 
-export function renumberBatch(root: string, raw: string, opts: RenumberOptions = {}, places: readonly Place[] = otherPlaces(root)): Renumbered {
+export function renumberBatch(root: string, raw: string, opts: RenumberOptions = {}, places: readonly Place[] = otherPlaces(root), carried?: Doc[]): Renumbered {
   const nd = novadevDir(root);
   const here = holdingsHere(nd);
   const batch = raw.replace(/\/+$/, '').split('/').pop() ?? '';
@@ -433,7 +483,7 @@ export function renumberBatch(root: string, raw: string, opts: RenumberOptions =
   const shares = (place: Place) => (place.batches.get(batch) ?? []).some((folder) => mine.includes(folder));
   const sharedWith = places.find((place) => place.isDefault && shares(place)) ?? places.find(shares);
   if (sharedWith !== undefined) {
-    throw new Error(`${batch} is also ${sharedWith.where}, with the same todos (${(sharedWith.batches.get(batch) ?? []).filter((folder) => mine.includes(folder)).slice(0, 3).join(', ')}): it is one batch, and renaming it here would split it. Renumber the todo that clashes instead: \`novadev renumber todo ${batch}/<folder>\`.`);
+    throw new Refused(`${batch} is also ${sharedWith.where}, with the same todos (${(sharedWith.batches.get(batch) ?? []).filter((folder) => mine.includes(folder)).slice(0, 3).join(', ')}): it is one batch, and renaming it here would split it. Renumber the todo that clashes instead: \`novadev renumber todo ${batch}/<folder>\`.`);
   }
   const to = opts.to ?? freeBatchName(root, batch.slice(0, 10), places);
   if (!BATCH_RE.test(to)) throw new Error(`--to must be a batch name like ${batch.slice(0, 10)}_2 — not "${to}".`);
@@ -443,13 +493,14 @@ export function renumberBatch(root: string, raw: string, opts: RenumberOptions =
   if (elsewhere !== undefined) throw new Error(`${to} is taken ${elsewhere.where}. Leave --to out, and novadev takes the next free name of that day.`);
 
   const moves: Moved[] = [{ from: `${ROOT_DIR_NAME}/todos/${batch}`, to: `${ROOT_DIR_NAME}/todos/${to}` }];
-  const docs = load(root);
+  const docs = carried ?? load(root);
   // A batch folder is one folder: its name means one batch in this checkout, wherever it is written.
   // … unless the line is older than the batch: a batch this branch made is not meant by a line from before the branch.
   const from = partedAt(root, places);
   const before = from !== null && !from.holdings.batches.has(batch) ? olderLines(root, docs, batchToken(batch), from.commit) : null;
   replaceIn(docs, batchToken(batch), to, undefined, before?.kept);
   const unsure = before?.unsure ?? [];
+  const read = changedKnowledge(docs, [], moves);
   if (opts.dryRun !== true) moveRegistry(root, batch, { batch: to });
   const rewritten = finish(root, docs, moves, opts.dryRun === true);
   const result: Renumbered = {
@@ -459,7 +510,12 @@ export function renumberBatch(root: string, raw: string, opts: RenumberOptions =
     moved: moves,
     rewritten,
     unsure,
-    next: [SYNC_NEXT, ...(unsure.length > 0 ? [`Read the lines under "unsure": each names ${batch} in a line that was there before this branch made the batch. It was left as it is: it cannot mean it. Change one only when you know it should follow.`] : [])],
+    ...(read.length > 0 ? { read } : {}),
+    next: [
+      SYNC_NEXT,
+      ...(unsure.length > 0 ? [`Read the lines under "unsure": each names ${batch} in a line that was there before this branch made the batch. It was left as it is: it cannot mean it. Change one only when you know it should follow.`] : []),
+      ...(read.length > 0 ? [readNote(batch, to, 'a batch of another project, an example')] : []),
+    ],
   };
   return result;
 }
@@ -468,7 +524,7 @@ export function renumberBatch(root: string, raw: string, opts: RenumberOptions =
 // A todo
 // ---------------------------------------------------------------------------
 
-export function renumberTodo(root: string, raw: string, opts: RenumberOptions = {}, places: readonly Place[] = otherPlaces(root)): Renumbered {
+export function renumberTodo(root: string, raw: string, opts: RenumberOptions = {}, places: readonly Place[] = otherPlaces(root), carried?: Doc[]): Renumbered {
   const nd = novadevDir(root);
   const [batch = '', name = '', ...more] = raw.replace(/\/+$/, '').split('/');
   if (!BATCH_RE.test(batch) || name === '' || more.length > 0) throw new Error(`"${raw}" is not a todo: name it as <batch>/<folder>, like 2026-10-24_1/02-dark-mode.`);
@@ -501,14 +557,37 @@ export function renumberTodo(root: string, raw: string, opts: RenumberOptions = 
   }
   // Who else carries the old number in this batch: with nobody, `<batch>/01` means this todo wherever it is written.
   const sharing = folders.filter((f) => f !== folder && todoNumber(f) !== null && Number(todoNumber(f)) === Number(number));
-  // The default branch holds this very todo: there it keeps the old number until the merge, and a lock does not
-  // reach from one name to the other. Not refused — a todo that was there before the branch may be renumbered on
-  // it — but said (a batch in that state is refused: `renumberBatch`).
+  // The default branch holds this very todo: there it keeps the old number until the merge.
   const onDefault = places.find((place) => place.isDefault && (place.batches.get(batch) ?? []).includes(folder));
+  // A todo in work has ONE lock, on one name. Renumbered where its lock is not — or where another checkout
+  // still shows it under the old name — it would be in work under one name and free under the other.
+  const locks = registryLocks(root).filter((lock) => lock.batch === batch && (lock.covers === null || lock.covers.includes(folder)));
+  const heldElsewhere = locks.find((lock) => !samePlace(lock.worktree, root));
+  if (heldElsewhere !== undefined) {
+    throw new Refused(
+      `${batch}/${folder} is in work in ${heldElsewhere.worktree} (${heldElsewhere.agent}): its lock would go on guarding the old number only. ` +
+        'It is renumbered where it is in work, or after that work has stopped.',
+    );
+  }
+  if (locks.length > 0) {
+    const also = onDefault ?? places.find((place) => place.checkout && (place.batches.get(batch) ?? []).includes(folder));
+    if (also !== undefined) {
+      throw new Refused(
+        `${batch}/${folder} is in work here, and it is also ${also.where} under the same name: renumbered now, it would read "open" there, with no holder, until the merge. ` +
+          'A todo both hold clashes with nothing, so it needs no new number. If it must change: stop the work (`novadev work stop`), then renumber it.',
+      );
+    }
+  }
 
   const moves: Moved[] = [{ from: `${ROOT_DIR_NAME}/todos/${batch}/${folder}`, to: `${ROOT_DIR_NAME}/todos/${batch}/${next}` }];
-  const docs = load(root);
-  replaceIn(docs, todoRefToken(batch, folder), `${batch}/${next}`);
+  const docs = carried ?? load(root);
+  // Where this branch left the default branch, when this branch made the todo: a line from before cannot mean it.
+  const from = partedAt(root, places);
+  const madeHere = from !== null && !(from.holdings.batches.get(batch) ?? []).includes(folder);
+  // The full ref names this todo and no other — but not in a line that is older than the todo.
+  const full = todoRefToken(batch, folder);
+  const beforeFull = madeHere ? olderLines(root, docs, full, from.commit) : null;
+  replaceIn(docs, full, `${batch}/${next}`, undefined, beforeFull?.kept);
   // Inside its own batch a todo is written by its folder alone (the lock, a waypoint, the batch's program).
   replaceIn(docs, new RegExp(`(?<![A-Za-z0-9_-])${escape(folder)}(?![a-z0-9-])`, 'g'), next, (doc) => under(doc.path, `${ROOT_DIR_NAME}/todos/${batch}`));
   const short = todoShortToken(batch, number);
@@ -516,12 +595,17 @@ export function renumberTodo(root: string, raw: string, opts: RenumberOptions = 
   let olderNote: string | null = null;
   if (sharing.length === 0) {
     // A todo this branch made is not meant by a "<batch>/NN" that was written before the branch.
-    const from = partedAt(root, places);
-    const before = from !== null && !(from.holdings.batches.get(batch) ?? []).includes(folder) ? olderLines(root, docs, short, from.commit) : null;
+    const before = madeHere ? olderLines(root, docs, short, from.commit) : null;
     replaceIn(docs, short, `${batch}/${toText}`, undefined, before?.kept);
     unsure = before?.unsure ?? [];
-    if (unsure.length > 0) olderNote = `Read the lines under "unsure": each says "${batch}/${number}" in a line that was there before this branch made ${folder}. It was left as it is: it cannot mean it. Change one only when you know it should follow.`;
   } else unsure = linesWith(docs, short, () => false, moves);
+  const wholeLeft = (beforeFull?.unsure ?? []).filter((line) => !unsure.some((other) => other.path === line.path && other.line === line.line));
+  if (sharing.length === 0 && unsure.length + wholeLeft.length > 0) {
+    olderNote = `Read the lines under "unsure": each says "${batch}/${number}" in a line that was there before this branch made ${folder}. It was left as it is: it cannot mean it. Change one only when you know it should follow.`;
+  }
+  const shared = unsure.length;
+  unsure = [...unsure, ...wholeLeft];
+  const read = changedKnowledge(docs, [], moves);
   if (opts.dryRun !== true) moveRegistry(root, batch, { todo: { from: folder, to: next } });
   const rewritten = finish(root, docs, moves, opts.dryRun === true);
   const result: Renumbered = {
@@ -531,11 +615,20 @@ export function renumberTodo(root: string, raw: string, opts: RenumberOptions = 
     moved: moves,
     rewritten,
     unsure,
+    ...(read.length > 0 ? { read } : {}),
     next: [
       SYNC_NEXT,
-      ...(onDefault !== undefined ? [`${batch}/${folder} is also ${onDefault.where}, and keeps its old number there until this branch is merged: a lock on it there and the lock on it here do not see each other. Merge this branch soon, or renumber the todo on the default branch instead.`] : []),
+      ...(onDefault !== undefined
+        ? [`${batch}/${folder} is also ${onDefault.where}, and keeps its old number there until this branch is merged: work that starts on the one name does not guard the other. Merge this branch soon, or renumber the todo on the default branch instead.`]
+        : []),
       ...(olderNote !== null ? [olderNote] : []),
-      ...(unsure.length > 0 && olderNote === null ? [`Read the lines under "unsure": each says "${batch}/${number}", which named ${sharing.length + 1} todos (${[folder, ...sharing].join(', ')}). Change the ones that mean ${next} to "${batch}/${toText}".`] : []),
+      ...(unsure.length > 0 && olderNote === null
+        ? [
+            (shared > 0 ? `Read the lines under "unsure": each says "${batch}/${number}", which named ${sharing.length + 1} todos (${[folder, ...sharing].join(', ')}). Change the ones that mean ${next} to "${batch}/${toText}".` : 'Read the lines under "unsure".') +
+              (wholeLeft.length > 0 ? ` The last ${wholeLeft.length} name ${batch}/${folder} whole, in a line that was there before this branch made it: they were left as they are.` : ''),
+          ]
+        : []),
+      ...(read.length > 0 ? [readNote(`${batch}/${number}`, `${batch}/${toText}`, 'another todo, an example')] : []),
     ],
   };
   return result;
@@ -550,28 +643,46 @@ export function renumberTodo(root: string, raw: string, opts: RenumberOptions = 
  * `novadev sync` lists. A number a sibling worktree also took is not touched: either side may be the
  * one that changes, and that is not this command's to decide; those are answered under `left`.
  */
-export function renumberClashes(root: string, opts: { dryRun?: boolean; by?: string } = {}): { renumbered: Renumbered[]; left: string[] } {
+export function renumberClashes(root: string, opts: { dryRun?: boolean; by?: string } = {}): { renumbered: Renumbered[]; left: string[]; refused: string[] } {
   const places = otherPlaces(root);
   const clashes = numberClashes(root, places);
+  // On a dry run nothing is written, so a later renumbering would read the tree as it was before the earlier
+  // ones. One text of the tree is carried through them instead: each quotes its lines as the real run will.
+  const carried = opts.dryRun === true ? load(root) : undefined;
   // The targets are given out here, one after the other: on a dry run nothing is taken, and two features
   // asked one by one would both be told the same free id.
   let featureNumber = Number(freeFeatureId(root, places).slice('FEAT-'.length));
   const batchNumber = new Map<string, number>();
   const todoNumberOf = new Map<string, number>();
   const renumbered: Renumbered[] = [];
+  const refused: string[] = [];
   for (const clash of clashes.filter((c) => c.place.isDefault)) {
-    if (clash.kind === 'feature') {
-      renumbered.push(renumberFeature(root, clash.mine, { ...opts, to: `FEAT-${String(featureNumber++).padStart(4, '0')}` }, places));
-    } else if (clash.kind === 'batch') {
-      const day = clash.mine.slice(0, 10);
-      const n = batchNumber.get(day) ?? Number(BATCH_RE.exec(freeBatchName(root, day, places))![4]);
-      batchNumber.set(day, n + 1);
-      renumbered.push(renumberBatch(root, clash.mine, { ...opts, to: `${day}_${n}` }, places));
-    } else {
-      const batch = clash.mine.slice(0, clash.mine.indexOf('/'));
-      const n = todoNumberOf.get(batch) ?? freeTodoNumber(root, batch, places);
-      todoNumberOf.set(batch, n + 1);
-      renumbered.push(renumberTodo(root, clash.mine, { ...opts, to: String(n) }, places));
+    try {
+      if (clash.kind === 'feature') {
+        renumbered.push(renumberFeature(root, clash.mine, { ...opts, to: `FEAT-${String(featureNumber).padStart(4, '0')}` }, places, carried));
+        featureNumber++;
+      } else if (clash.kind === 'batch') {
+        const day = clash.mine.slice(0, 10);
+        const n = batchNumber.get(day) ?? Number(BATCH_RE.exec(freeBatchName(root, day, places))![4]);
+        renumbered.push(renumberBatch(root, clash.mine, { ...opts, to: `${day}_${n}` }, places, carried));
+        batchNumber.set(day, n + 1);
+      } else {
+        const batch = clash.mine.slice(0, clash.mine.indexOf('/'));
+        const n = todoNumberOf.get(batch) ?? freeTodoNumber(root, batch, places);
+        renumbered.push(renumberTodo(root, clash.mine, { ...opts, to: String(n) }, places, carried));
+        todoNumberOf.set(batch, n + 1);
+      }
+    } catch (error) {
+      // Not this checkout's to renumber now (a todo in work elsewhere): said, and the others go on.
+      if (!(error instanceof Refused)) throw error;
+      refused.push(`${clash.kind} ${clash.mine}: not renumbered — ${error.message}`);
+      continue;
+    }
+    if (carried !== undefined) {
+      for (const doc of carried) {
+        doc.text = doc.next;
+        doc.mentions = 0;
+      }
     }
   }
   // On a dry run nothing moved, so a later renumbering still sees the folders an earlier one would have
@@ -581,11 +692,12 @@ export function renumberClashes(root: string, opts: { dryRun?: boolean; by?: str
     for (const result of renumbered) {
       for (const file of result.rewritten) file.path = after(file.path, earlier);
       for (const line of result.unsure) line.path = after(line.path, earlier);
+      for (const line of result.read ?? []) line.path = after(line.path, earlier);
       earlier.push(...result.moved);
     }
   }
   const left = clashes.filter((c) => !c.place.isDefault).map((c) => `${c.kind} ${c.mine}: also ${c.theirs} ${c.place.where} — one of the two renumbers: \`novadev renumber ${c.kind} ${c.mine}\` here, or the same there`);
-  return { renumbered, left };
+  return { renumbered, left, refused };
 }
 
 // ---------------------------------------------------------------------------
@@ -623,14 +735,14 @@ export function renumber(args: string[]): void {
     const said = dryRun ? { dryRun: true, note: 'Nothing was changed: this is what would change.' } : {};
     if (command === 'clashes') {
       if (to !== undefined || positional.length > 0) throw new Error(`"clashes" takes no name and no --to: it renumbers every clash with the default branch.\n${USAGE}`);
-      const { renumbered, left } = renumberClashes(root, { dryRun, ...(by !== undefined ? { by } : {}) });
+      const { renumbered, left, refused } = renumberClashes(root, { dryRun, ...(by !== undefined ? { by } : {}) });
       console.log(
         JSON.stringify(
           {
             ...said,
             renumbered,
-            ...(left.length > 0 ? { left } : {}),
-            ...(renumbered.length === 0 ? { nothing: 'No number of this branch is taken by something else on the default branch.' } : {}),
+            ...(refused.length + left.length > 0 ? { left: [...refused, ...left] } : {}),
+            ...(renumbered.length === 0 && refused.length === 0 ? { nothing: 'No number of this branch is taken by something else on the default branch.' } : {}),
           },
           null,
           2,

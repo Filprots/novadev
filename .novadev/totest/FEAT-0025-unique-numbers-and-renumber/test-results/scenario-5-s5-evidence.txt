@@ -1,0 +1,84 @@
+Scenario 5 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-02, round rev 3). Copy s5: tests/tools/copy-project.sh of the checkout under test at f0561bc, --worktrees 40 --branches 20. Step 2 is read-only on a large real clone: its names are written <…>.
+
+=================== s5-01-what-it-costs
+
+===== step 1: tests/tools/copy-project.sh <the checkout under test> <scratch>/s5 --worktrees 40 --branches 20
+copy: <scratch>/s5  branch: main  worktrees: 41  branches: 62
+real	0m2.025s
+the other CLI: the default branch of the main clone, at 71b8790 record(2026-12-02_1/01): the names of other projects are out of the unpushed commits — ai_completed, with what was checked
+
+===== tests/tools/time-commands.ts against the default branch's CLI, three runs
+$ bun <checkout under test>/tests/tools/time-commands.ts . <main clone>/bin/novadev.ts 3
+in <scratch>/s5 — 3 run(s) each, milliseconds
+
+novadev sync --check
+  under test   271   286   269   median 271   (exit 0)
+  other        282   291   273   median 282   (exit 0)
+  the CLI under test adds -11 ms (median)
+
+novadev doctor
+  under test   247   251   249   median 249   (exit 0)
+  other        249   242   254   median 249   (exit 1)
+  the CLI under test adds 0 ms (median)
+
+novadev file-todo plan
+  under test   125   129   124   median 125   (exit 0)
+  other        127   127   124   median 127   (exit 0)
+  the CLI under test adds -1 ms (median)
+[exit 0]
+
+===== a todo in the copy (two filed on main), then timed: novadev renumber todo … --dry-run (three runs) and novadev renumber clashes --dry-run (three runs, in a worktree)
+      "ref": "2026-12-02_2/01-first-thing",
+      "ref": "2026-12-02_2/02-second-thing",
+run 1: novadev renumber todo 2026-12-02_2/02-second-thing --dry-run — exit 0, 126 ms
+run 2: novadev renumber todo 2026-12-02_2/02-second-thing --dry-run — exit 0, 124 ms
+run 3: novadev renumber todo 2026-12-02_2/02-second-thing --dry-run — exit 0, 122 ms
+      "from": "2026-12-02_2/02-second-thing",
+      "to": "2026-12-02_2/03-second-thing",
+          "from": ".novadev/todos/2026-12-02_2/02-second-thing",
+run 1 (in worktree w01): novadev renumber clashes --dry-run — exit 0, 142 ms
+run 2 (in worktree w01): novadev renumber clashes --dry-run — exit 0, 141 ms
+run 3 (in worktree w01): novadev renumber clashes --dry-run — exit 0, 143 ms
+  "nothing": "No number of this branch is taken by something else on the default branch."
+--- with a lock held in one of the 40 worktrees (the registry is read): the same dry run of the todo, from main
+  "ref": "2026-12-02_2/01-first-thing",
+  "state": "working",
+  "taken": true,
+run 1: novadev renumber todo 2026-12-02_2/01-first-thing --dry-run — exit 1, 116 ms
+run 2: novadev renumber todo 2026-12-02_2/01-first-thing --dry-run — exit 1, 111 ms
+run 3: novadev renumber todo 2026-12-02_2/01-first-thing --dry-run — exit 1, 126 ms
+  "error": "2026-12-02_2/01-first-thing is in work in <scratch>/s5-wt/w02 (claude-code/claude-fable-5-2-tester): its lock would go on guarding the old number only. It is renumbered where it is in work, or after 
+  "ref": "2026-12-02_2/01-first-thing",
+  "state": "released",
+
+=================== s5-02-the-real-clone
+
+===== step 2: read-only on the large real clone (45 worktrees). Names of that project are written <…>, the same placeholder for the same name within one tool's output
+$ bun tests/tools/audit-numbers.ts <the real clone>
+[main] <the main checkout> — 0 problem(s), 2 action(s)
+  action  todos/<batch 1>: 01-<todo A> and 01-<todo B> share the number 01, so "<batch 1>/01" names 2 todos — give one a number of its own: `novadev renumber todo <batch 1>/01-<todo B>`
+  action  todos/<batch 2>: 05-<todo C> and 05-<todo D> share the number 05, so "<batch 2>/05" names 2 todos — give one a number of its own: `novadev renumber todo <batch 2>/05-<todo D>`
+[branch of <worktree 1>] <worktree 1> — 1 problem(s), 0 action(s)
+  PROBLEM todos/<batch 3>/08-<todo E>: "<batch 3>/08" is 08-<todo F> on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo <batch 3>/08-<todo E>` (`novadev renumber clashes` does every one)
+[branch of <worktree 2>] <worktree 2> — 1 problem(s), 0 action(s)
+  PROBLEM todos/<batch 4>/06-<todo G>: "<batch 4>/06" is 06-<todo H> on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo <batch 4>/06-<todo G>` (`novadev renumber clashes` does every one)
+(42 worktree(s) with no line; 0 worktree(s) that only repeat lines printed above)
+2 problem(s) and 2 action(s) in 45 worktree(s); 15.9 s in all
+
+$ bun tests/tools/numbers-crosscheck.ts <the real clone>   (as extended in this round)
+[main] <the main checkout>
+  here: <batch 1>/01 is 2 todos — 01-<todo A>, 01-<todo B>
+  here: <batch 2>/05 is 2 todos — 05-<todo C>, 05-<todo D>
+[branch of <worktree 1>] <worktree 1>
+  against main: <batch 3>/08-<todo E> — main has 08-<todo F> (the batch: shared)
+  (and 2 line(s) already printed above for another worktree)
+[branch of <worktree 2>] <worktree 2>
+  against main: <batch 4>/06-<todo G> — main has 06-<todo H> (the batch: shared, archived on main)
+  (and 1 line(s) already printed above for another worktree)
+(0 worktree(s) with no line; 42 worktree(s) that only repeat lines printed above)
+said in 45 worktrees: here: <batch 1>/01 is 2 todos — 01-<todo A>, 01-<todo B>
+said in 39 worktrees: here: <batch 2>/05 is 2 todos — 05-<todo C>, 05-<todo D>
+86 line(s) in 45 worktree(s); the default branch: main
+
+cross-check lines by rule: 84 'here: a todo number is 2 todos' (2 distinct: the two the audit says once, on the default branch, as actions — every worktree that carries the default branch's folders repeats them), 2 'against main: a todo number' (the audit's 2 PROBLEMS), 0 of the two rules added in this round (a batch name in todos/ and in the archive; two batches of one name with no number in common)
+the real clone after both tools: git status lines in its main checkout: 0

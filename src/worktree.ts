@@ -449,6 +449,29 @@ function gateClaims(entry: RegistryWorktree): string[] {
   return claims;
 }
 
+/** How many lines that name what is wrong (`✗ …`) a failed check is quoted with. */
+const GATE_PROBLEMS_SHOWN = 10;
+
+/**
+ * What a failed check said, for the builder who must fix it: the lines that name what is wrong (`✗ …` — the
+ * PROBLEMS of `novadev sync --check`, its stale derived files) first, then its last lines. The end alone is
+ * often a list of what is waiting and a count, and says nothing about why.
+ */
+export function failedExcerpt(output: string): string[] {
+  const lines = output.trim().split('\n');
+  const wrong = lines.filter((line) => /^\s*✗/.test(line)).map((line) => line.trim());
+  const shown = wrong.slice(0, GATE_PROBLEMS_SHOWN);
+  const end = lines.slice(-5).filter((line) => !wrong.includes(line.trim()));
+  return [...shown, ...(wrong.length > shown.length ? [`… and ${wrong.length - shown.length} more`] : []), ...end].filter((line, at, all) => !(line.trim() === '' && (at === 0 || at === all.length - 1)));
+}
+
+/** One failed check in one line, for the queue: which check, and the first thing it named as wrong. */
+function failedInOneLine(fail: string): string {
+  const [head = '', ...rest] = fail.split('\n');
+  const first = rest.map((line) => line.trim()).find((line) => line.startsWith('✗'));
+  return first === undefined ? head : `${head} ${first}`;
+}
+
 export function gateWorktree(root: string, name: string): { passed: boolean; lines: string[] } {
   const entry = find(mainCheckout(root), name);
   const settings = settingsOf(entry.main);
@@ -490,7 +513,7 @@ export function gateWorktree(root: string, name: string): { passed: boolean; lin
       const shown = command.includes(CLI_PATH) ? 'novadev sync --check' : command;
       ran.push(`${label(repo)}: ${shown} → ${run.status === 0 ? 'ok' : `FAILED (exit ${run.status ?? 'none'})`}`);
       if (run.status !== 0) {
-        const tail = `${run.stdout ?? ''}${run.stderr ?? ''}`.trim().split('\n').slice(-5).join('\n      ');
+        const tail = failedExcerpt(`${run.stdout ?? ''}${run.stderr ?? ''}`).join('\n      ');
         fails.push(`${label(repo)}: \`${shown}\` failed${tail ? `:\n      ${tail}` : ''}`);
       }
     }
@@ -698,7 +721,7 @@ function landWorktree(root: string, name: string): { ok: boolean; lines: string[
       return {
         ok: false,
         lines: [...lines, ...gate.lines, '✗ the checks failed on the merged result — nothing merged. Back to the builder: fix it in the worktree, then queue it again.'],
-        reason: `the checks failed on the merged result: ${gate.lines.filter((l) => l.startsWith('  - ')).map((l) => l.slice(4).split('\n')[0]).join('; ') || 'see the gate'}`,
+        reason: `the checks failed on the merged result: ${gate.lines.filter((l) => l.startsWith('  - ')).map((l) => failedInOneLine(l.slice(4))).join('; ') || 'see the gate'}`,
       };
     }
     lines.push('✓ the gate passed on the merged result');

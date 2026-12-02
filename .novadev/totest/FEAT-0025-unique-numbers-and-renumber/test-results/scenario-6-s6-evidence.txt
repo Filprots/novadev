@@ -1,0 +1,1357 @@
+Scenario 6 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-02, round rev 3). Every copy made with tests/tools/copy-project.sh of the checkout under test at f0561bc. nd = bun <checkout under test>/bin/novadev.ts. <scratch> is the tester's scratch folder; host, process and session ids are written <…>. Actors other than the tester's are invented names (claude-code/second-session …).
+
+=================== s6-01-holder (copy s6: steps 1 and 2)
+
+===== step 1: on main two todos in one batch (--new-batch), committed; worktree w for the first; its lock there
+$ nd file-todo file <scratch>/payloads/s6-two.json --new-batch
+{
+  "filed": [
+    {
+      "ref": "2026-12-02_2/01-first-thing",
+      "path": ".novadev/todos/2026-12-02_2/01-first-thing",
+      "attachments": []
+    },
+    {
+      "ref": "2026-12-02_2/02-second-thing",
+      "path": ".novadev/todos/2026-12-02_2/02-second-thing",
+      "attachments": []
+    }
+  ]
+}
+[exit 0]
+07749b1 two todos
+$ nd worktree create w --todo 2026-12-02_2/01-first-thing
+✓ worktree w → <scratch>/s6-worktrees/w
+  branch w in: project (from project main)
+  for: 2026-12-02_2/01-first-thing — take its lock there first: novadev work start 2026-12-02_2/01-first-thing
+  Work and commit only there. When done: novadev worktree gate, then novadev worktree mr.
+[exit 0]
+  "ref": "2026-12-02_2/01-first-thing",
+  "state": "working",
+  "taken": true,
+  "agent": "claude-code/claude-fable-5-2-tester",
+      "state": "open"
+      "state": "open"
+[exit 0]
+.git/novadev/locks:
+2026-12-02_2.01-first-thing.json
+
+.git/novadev/worktrees:
+w.json
+
+===== step 2: THE HOLDER, in w, renumbers the todo main also has — with and without --dry-run, and with --to
+$ nd renumber todo 2026-12-02_2/01-first-thing --dry-run
+{
+  "error": "2026-12-02_2/01-first-thing is in work here, and it is also on the default branch main under the same name: renumbered now, it would read \"open\" there, with no holder, until the merge. A todo both hold clashes with nothing, so it needs no new number. If it must change: stop the work (`novadev work stop`), then renumber it."
+}
+[exit 1]
+$ nd renumber todo 2026-12-02_2/01-first-thing
+{
+  "error": "2026-12-02_2/01-first-thing is in work here, and it is also on the default branch main under the same name: renumbered now, it would read \"open\" there, with no holder, until the merge. A todo both hold clashes with nothing, so it needs no new number. If it must change: stop the work (`novadev work stop`), then renumber it."
+}
+[exit 1]
+$ nd renumber todo 2026-12-02_2/01-first-thing --to 7
+{
+  "error": "2026-12-02_2/01-first-thing is in work here, and it is also on the default branch main under the same name: renumbered now, it would read \"open\" there, with no holder, until the merge. A todo both hold clashes with nothing, so it needs no new number. If it must change: stop the work (`novadev work stop`), then renumber it."
+}
+[exit 1]
+$ nd renumber todo 2026-12-02_2/01 --to 7 --dry-run
+{
+  "error": "2026-12-02_2/01-first-thing is in work here, and it is also on the default branch main under the same name: renumbered now, it would read \"open\" there, with no holder, until the merge. A todo both hold clashes with nothing, so it needs no new number. If it must change: stop the work (`novadev work stop`), then renumber it."
+}
+[exit 1]
+$ git status --short
+?? .novadev/todos/2026-12-02_2/01-first-thing/working.md
+[exit 0]
+2026-12-02_2.01-first-thing.json
+
+===== step 2, on main: todo list, status, and work start by another actor
+25:2026-12-02_2/01-first-thing  (open)  The first thing — in work: claude-code/claude-fable-5-2-tester in <scratch>/s6-worktrees/w (branch w)
+26:2026-12-02_2/02-second-thing  (open)  The second thing
+in work — 1 todo(s)
+  ◦ 2026-12-02_2/01-first-thing — WORKING in another worktree: <scratch>/s6-worktrees/w (branch w) — claude-code/claude-fable-5-2-tester, last waypoint just now
+
+worktrees — 2 (* = this one)
+  * <scratch>/s6  main  [main checkout]
+    <scratch>/s6-worktrees/w  w — 2026-12-02_2/01-first-thing in work (claude-code/claude-fable-5-2-tester)
+
+todos — 10 open batch(es)
+  2026-11-12_1  [ready to archive]
+    ✓ 01-worktree-gate-reads-batch-claims  (completed)
+    ✓ 02-totest-skip-scenarios-and-close-round  (completed)
+    ✓ 03-work-start-one-todo-claims  (completed)
+    ✓ 04-worktree-batch-claims-files-only  (completed)
+    ✓ 05-file-todo-new-batch  (completed)
+  2026-11-29_1  [ready to archive]
+    ✓✓ 01-parallel-worktrees-same-numbers  (confirmed)
+    ✓ 02-second-test-round-on-a-task-branch  (completed)
+  2026-12-01_1  [ready to archive]
+    ✓ 01-test-tools-feat-0025  (completed)
+  2026-12-01_2  [ready to archive]
+    ✓ 01-clash-not-seen-after-default-branch-merged-in  (completed)
+    ✓ 02-renumber-by-restamps-pages-and-clears-stale-and  (completed)
+    ✓ 03-renumber-takes-a-todo-the-feature-page-names-as  (completed)
+    ✓ 04-renumber-changes-lines-that-mean-something-else  (completed)
+    ✓ 05-free-number-misses-branch-of-a-deleted-worktree  (completed)
+$ nd work start 2026-12-02_2/01-first-thing --agent claude-code/second-session
+{
+  "error": "Todo 2026-12-02_2/01-first-thing is in work in another worktree: <scratch>/s6-worktrees/w (branch w) — claude-code/claude-fable-5-2-tester on <host>, last waypoint just now. If that session is gone, pass --take."
+}
+[exit 1]
+$ git status --short
+[exit 0]
+
+=================== s6-02-somebody-else (copy s6: step 3)
+
+===== step 3: SOMEBODY ELSE — worktree a (no lock): todo list, renumber the first (held in w), renumber the second (nobody holds)
+$ nd worktree create a
+✓ worktree a → <scratch>/s6-worktrees/a
+25:2026-12-02_2/01-first-thing  (open)  The first thing — in work: claude-code/claude-fable-5-2-tester in <scratch>/s6-worktrees/w (branch w)
+26:2026-12-02_2/02-second-thing  (open)  The second thing
+$ nd renumber todo 2026-12-02_2/01-first-thing --dry-run
+{
+  "error": "2026-12-02_2/01-first-thing is in work in <scratch>/s6-worktrees/w (claude-code/claude-fable-5-2-tester): its lock would go on guarding the old number only. It is renumbered where it is in work, or after that work has stopped."
+}
+[exit 1]
+$ nd renumber todo 2026-12-02_2/01-first-thing
+{
+  "error": "2026-12-02_2/01-first-thing is in work in <scratch>/s6-worktrees/w (claude-code/claude-fable-5-2-tester): its lock would go on guarding the old number only. It is renumbered where it is in work, or after that work has stopped."
+}
+[exit 1]
+$ nd renumber todo 2026-12-02_2/01-first-thing --to 9
+{
+  "error": "2026-12-02_2/01-first-thing is in work in <scratch>/s6-worktrees/w (claude-code/claude-fable-5-2-tester): its lock would go on guarding the old number only. It is renumbered where it is in work, or after that work has stopped."
+}
+[exit 1]
+$ nd renumber todo 2026-12-02_2/1
+{
+  "error": "2026-12-02_2/01-first-thing is in work in <scratch>/s6-worktrees/w (claude-code/claude-fable-5-2-tester): its lock would go on guarding the old number only. It is renumbered where it is in work, or after that work has stopped."
+}
+[exit 1]
+$ git status --short
+[exit 0]
+$ nd renumber todo 2026-12-02_2/02-second-thing --dry-run
+{
+  "dryRun": true,
+  "note": "Nothing was changed: this is what would change.",
+  "renumbered": [
+    {
+      "kind": "todo",
+      "from": "2026-12-02_2/02-second-thing",
+      "to": "2026-12-02_2/03-second-thing",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-02_2/02-second-thing",
+          "to": ".novadev/todos/2026-12-02_2/03-second-thing"
+        }
+      ],
+      "rewritten": [],
+      "unsure": [],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+        "2026-12-02_2/02-second-thing is also on the default branch main, and keeps its old number there until this branch is merged: work that starts on the one name does not guard the other. Merge this branch soon, or renumber the todo on the default branch instead."
+      ]
+    }
+  ]
+}
+[exit 0]
+$ nd renumber todo 2026-12-02_2/02-second-thing
+{
+  "renumbered": [
+    {
+      "kind": "todo",
+      "from": "2026-12-02_2/02-second-thing",
+      "to": "2026-12-02_2/03-second-thing",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-02_2/02-second-thing",
+          "to": ".novadev/todos/2026-12-02_2/03-second-thing"
+        }
+      ],
+      "rewritten": [],
+      "unsure": [],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+        "2026-12-02_2/02-second-thing is also on the default branch main, and keeps its old number there until this branch is merged: work that starts on the one name does not guard the other. Merge this branch soon, or renumber the todo on the default branch instead."
+      ]
+    }
+  ]
+}
+[exit 0]
+$ git status --short
+ D .novadev/todos/2026-12-02_2/02-second-thing/prompt.md
+?? .novadev/todos/2026-12-02_2/03-second-thing/
+[exit 0]
+25:2026-12-02_2/01-first-thing  (open)  The first thing — in work: claude-code/claude-fable-5-2-tester in <scratch>/s6-worktrees/w (branch w)
+26:2026-12-02_2/03-second-thing  (open)  The second thing
+
+===== step 3, on main afterwards: todo list and status
+25:2026-12-02_2/01-first-thing  (open)  The first thing — in work: claude-code/claude-fable-5-2-tester in <scratch>/s6-worktrees/w (branch w)
+26:2026-12-02_2/02-second-thing  (open)  The second thing
+in work — 1 todo(s)
+  ◦ 2026-12-02_2/01-first-thing — WORKING in another worktree: <scratch>/s6-worktrees/w (branch w) — claude-code/claude-fable-5-2-tester, last waypoint just now
+
+worktrees — 3 (* = this one)
+  * <scratch>/s6  main  [main checkout]
+    <scratch>/s6-worktrees/a  a
+    <scratch>/s6-worktrees/w  w — 2026-12-02_2/01-first-thing in work (claude-code/claude-fable-5-2-tester)
+
+
+=================== s6-03-own-todo (copy s6: step 4, the clash and the cure)
+
+===== step 4: THE HOLDER'S OWN TODO. In w a todo made by hand (05-own-thing), its lock taken there, committed
+  "ref": "2026-12-02_2/05-own-thing",
+  "state": "working",
+  "taken": true,
+  "agent": "claude-code/claude-fable-5-2-tester",
+      "state": "open"
+      "state": "open"
+      "state": "open"
+[exit 0]
+  "ref": "2026-12-02_2/05-own-thing",
+  "state": "working",
+  "phase": 3,
+[exit 0]
+3916829 w: 05-own-thing, in work
+2026-12-02_2.01-first-thing.json
+2026-12-02_2.05-own-thing.json
+
+===== on main: what file-todo would give (novadev looks at the clone, so it never gives 05 again) — so main's todo with the SAME number is made by hand, as a second clone would, and committed
+$ nd file-todo plan
+{
+  "batch": "2026-12-02_3",
+  "reused": false,
+  "nextNumber": 1
+}
+[exit 0]
+260362a main: 05-other-thing, by hand
+
+===== in w: sync --check (the clash), then renumber clashes --dry-run and the real run
+[sync --check exit 1]
+3:  ✗ todos/2026-12-02_2/05-own-thing: "2026-12-02_2/05" is 05-other-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-02_2/05-own-thing` (`novadev renumber clashes` does every one)
+27:sync --check: ✗ 1 problem(s)
+[renumber clashes --dry-run exit 0]
+{
+  "dryRun": true,
+  "note": "Nothing was changed: this is what would change.",
+  "renumbered": [
+    {
+      "kind": "todo",
+      "from": "2026-12-02_2/05-own-thing",
+      "to": "2026-12-02_2/06-own-thing",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-02_2/05-own-thing",
+          "to": ".novadev/todos/2026-12-02_2/06-own-thing"
+        }
+      ],
+      "rewritten": [
+        {
+          "path": ".novadev/todos/2026-12-02_2/06-own-thing/prompt.md",
+          "mentions": 2
+        },
+        {
+          "path": ".novadev/todos/2026-12-02_2/06-own-thing/working.md",
+          "mentions": 3
+        }
+      ],
+      "unsure": [],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md)."
+      ]
+    }
+  ]
+}
+$ git status --short
+[exit 0]
+[renumber clashes --by exit 0]
+{
+  "renumbered": [
+    {
+      "kind": "todo",
+      "from": "2026-12-02_2/05-own-thing",
+      "to": "2026-12-02_2/06-own-thing",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-02_2/05-own-thing",
+          "to": ".novadev/todos/2026-12-02_2/06-own-thing"
+        }
+      ],
+      "rewritten": [
+        {
+          "path": ".novadev/todos/2026-12-02_2/06-own-thing/prompt.md",
+          "mentions": 2
+        },
+        {
+          "path": ".novadev/todos/2026-12-02_2/06-own-thing/working.md",
+          "mentions": 3
+        }
+      ],
+      "unsure": [],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md)."
+      ]
+    }
+  ]
+}
+$ git status --short
+ D .novadev/todos/2026-12-02_2/05-own-thing/prompt.md
+ D .novadev/todos/2026-12-02_2/05-own-thing/working.md
+?? .novadev/todos/2026-12-02_2/06-own-thing/
+[exit 0]
+2026-12-02_2.01-first-thing.json
+2026-12-02_2.06-own-thing.json
+--- the lock file that moved with the folder:
+---
+state: working
+agent: claude-code/claude-fable-5-2-tester
+host: <host>
+pid: <pid><pid>
+session: <session>
+started: 2026-12-02T18:54:41+01:00
+updated: 2026-12-02T18:54:41+01:00
+todo: 06-own-thing
+phase: 3
+---
+
+# Working — 2026-12-02_2/06-own-thing
+
+<!-- This todo's LOCK, managed by `novadev work`: an agent is working this todo, or paused in it.
+     Newest entry first — the top section is where the work resumes. Never edit it by hand:
+--- the registry entry:
+  "batch": "2026-12-02_2",
+  "worktree": "<scratch>/s6-worktrees/w",
+  "state": "working",
+  "agent": "claude-code/claude-fable-5-2-tester",
+  "todo": "06-own-thing",
+  "covers": [
+    "06-own-thing"
+  "unit": "todo",
+  "note": "own thing: half way"
+--- the worktree's registry entry (the todos it is for):
+  "todos": [
+    "2026-12-02_2/01-first-thing",
+    "2026-12-02_2/06-own-thing"
+  ],
+  "links": [],
+
+=================== s6-04-own-todo-after (copy s6: step 4, status, waypoint, stop, gate)
+
+===== step 4, after the cure: status in w and on main; the old ref and the new one
+in work — 2 todo(s)
+  ● 2026-12-02_2/01-first-thing — WORKING: claude-code/claude-fable-5-2-tester on <host> (process <pid>, alive), last waypoint just now
+  ● 2026-12-02_2/06-own-thing — WORKING: claude-code/claude-fable-5-2-tester on <host> (process <pid>, alive), last waypoint just now — at phase 3 WORK: "own thing: half way"
+
+worktrees — 3 (* = this one)
+    <scratch>/s6  main  [main checkout]
+    <scratch>/s6-worktrees/a  a
+  * <scratch>/s6-worktrees/w  w — 2026-12-02_2/01-first-thing in work (claude-code/claude-fable-5-2-tester); 2026-12-02_2/06-own-thing in work (claude-code/claude-fable-5-2-tester)
+
+--- on main:
+in work — 2 todo(s)
+  ◦ 2026-12-02_2/01-first-thing — WORKING in another worktree: <scratch>/s6-worktrees/w (branch w) — claude-code/claude-fable-5-2-tester, last waypoint just now
+  ◦ 2026-12-02_2/06-own-thing — WORKING in another worktree: <scratch>/s6-worktrees/w (branch w) — claude-code/claude-fable-5-2-tester, last waypoint just now, at phase 3 WORK: "own thing: half way"
+
+worktrees — 3 (* = this one)
+  * <scratch>/s6  main  [main checkout]
+    <scratch>/s6-worktrees/a  a
+    <scratch>/s6-worktrees/w  w — 2026-12-02_2/01-first-thing in work (claude-code/claude-fable-5-2-tester); 2026-12-02_2/06-own-thing in work (claude-code/claude-fable-5-2-tester)
+
+25:2026-12-02_2/01-first-thing  (open)  The first thing — in work: claude-code/claude-fable-5-2-tester in <scratch>/s6-worktrees/w (branch w)
+26:2026-12-02_2/02-second-thing  (open)  The second thing
+27:2026-12-02_2/05-other-thing  (open)  The other thing
+25:2026-12-02_2/01-first-thing  (open)  The first thing — in work: claude-code/claude-fable-5-2-tester
+26:2026-12-02_2/02-second-thing  (open)  The second thing
+27:2026-12-02_2/06-own-thing  (open)  The own thing — in work: claude-code/claude-fable-5-2-tester, phase 3 WORK
+
+===== a waypoint on the OLD ref, then on the new one; sync; commit; work stop on the new ref
+$ nd work waypoint 2026-12-02_2/05-own-thing <scratch>/payloads/s6-wp2.json
+{
+  "error": "No todo \"05-own-thing\" in batch 2026-12-02_2 — its todos: 01-first-thing, 02-second-thing, 06-own-thing."
+}
+[exit 1]
+  "ref": "2026-12-02_2/06-own-thing",
+  "state": "working",
+  "phase": 4,
+[exit 0]
+[sync exit 0]
+4:  ● 2026-12-02_2/06-own-thing — WORKING: claude-code/claude-fable-5-2-tester on <host> (process <pid>, alive), last waypoint just now — at phase 4 RECORD: "own thing: after the renumbering"
+22:  ◎ totest/FEAT-0025-unique-numbers-and-renumber — 7 scenario(s) to test for 2026-12-01_6/01-renumber-todo-takes-no-notice-of-locks, 2026-12-01_6/02-renumber-two-owners-rewrites-older-lines, 2026-12-01_6/03-renumber-read-misses-changed-knowledge-lines, 2026-12-01_6/04-numbers-small-things-of-round-rev-2, 2026-12-01_6/05-worktree-gate-shows-the-end-of-the-failed-check, 2026-12-01_4/01-sync-held-
+  ◎ totest/FEAT-0025-unique-numbers-and-renumber — 7 scenario(s) to test for 2026-12-01_6/01-renumber-todo-takes-no-notice-of-locks, 2026-12-01_6/02-renumber-two-owners-rewrites-older-lines, 2026-12-01_6/03-renumber-read-misses-changed-knowledge-lines, 2026-12-01_6/04-numbers-small-things-of-round-rev-2, 2026-12-01_6/05-worktree-gate-shows-the-end-of-the-failed-check, 2026-12-01_4/01-sync-held-heading-says-the-whole-grace-period
+[exit 0]
+$ nd work stop 2026-12-02_2/06-own-thing
+{
+  "batch": "2026-12-02_2",
+  "ref": "2026-12-02_2/06-own-thing",
+  "state": "released",
+  "path": ".novadev/todos/2026-12-02_2/06-own-thing/working.md",
+  "covers": [
+    "06-own-thing"
+  ],
+  "wasPaused": false,
+  "waypoints": 2,
+  "todos": [
+    {
+      "todo": "01-first-thing",
+      "state": "open"
+    },
+    {
+      "todo": "02-second-thing",
+      "state": "open"
+    },
+    {
+      "todo": "06-own-thing",
+      "state": "completed"
+    }
+  ]
+}
+[exit 0]
+2026-12-02_2.01-first-thing.json
+64ecf7e w: the own thing done, renumbered to 06
+
+===== the gate in w (the lock on 01-first-thing is still held there)
+$ nd worktree gate w
+✓ gate passed for w
+  ran:
+    project: novadev sync --check → ok
+  The merge request still names the targeted checks you ran, with their results (novadev worktree mr).
+[exit 0]
+
+=================== s6-05-clashes-past-a-refusal (copy s6f: step 5 with a todo-number clash)
+
+===== step 5 as the plan means it — a TODO-number clash: copy s6f; main first gets an open batch of today (one filed todo, committed), so alpha's todo lands in a batch both sides share; then make-clash.sh; a second worktree from beta's branch holds the lock on beta's todo; in beta: renumber clashes
+      "ref": "2026-12-02_2/01-open-thing",
+$ <checkout under test>/tests/tools/make-clash.sh <scratch>/s6f claude-code/claude-fable-5-2-tester
+clash: id=FEAT-0026 batch=2026-12-02_2 number=02 alpha=<scratch>/s6f-worktrees/alpha beta=<scratch>/s6f-worktrees/beta
+[exit 0]
+$ git worktree add -q -b beta2 <scratch>/s6f-worktrees/beta2 beta
+[exit 0]
+  "ref": "2026-12-02_2/02-beta-work",
+  "state": "working",
+  "taken": true,
+  "agent": "claude-code/second-session",
+      "state": "open"
+      "state": "needstest"
+[exit 0]
+2026-12-02_2.02-beta-work.json
+3:  ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one)
+4:  ✗ todos/2026-12-02_2/02-beta-work: "2026-12-02_2/02" is 02-alpha-work on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-02_2/02-beta-work` (`novadev renumber clashes` does every one)
+26:sync --check: ✗ 2 problem(s)
+[renumber clashes --dry-run exit 0]
+$ git status --short
+[exit 0]
+[renumber clashes --by exit 0]
+--- dry: what it renumbered, what it left, and whether it says 'nothing'
+renumbered: feature FEAT-0026-beta-thing → FEAT-0027-beta-thing; moved 2, rewritten 10, unsure 586, read 0
+left: [
+  "todo 2026-12-02_2/02-beta-work: not renumbered — 2026-12-02_2/02-beta-work is in work in <scratch>/s6f-worktrees/beta2 (claude-code/second-session): its lock would go on guarding the old number only. It is renumbered where it is in work, or after that work has stopped."
+]
+nothing: null
+error: null
+--- real: what it renumbered, what it left, and whether it says 'nothing'
+renumbered: feature FEAT-0026-beta-thing → FEAT-0027-beta-thing; moved 2, rewritten 10, unsure 586, read 0
+left: [
+  "todo 2026-12-02_2/02-beta-work: not renumbered — 2026-12-02_2/02-beta-work is in work in <scratch>/s6f-worktrees/beta2 (claude-code/second-session): its lock would go on guarding the old number only. It is renumbered where it is in work, or after that work has stopped."
+]
+nothing: null
+error: null
+ok   moved: 2 in the dry run, 2 in the real run, the same
+ok   rewritten (path and mentions): 10 in the dry run, 10 in the real run, the same
+ok   unsure: 586 in the dry run, 586 in the real run, the same
+ok   read: 0 in the dry run, 0 in the real run, the same
+ok   outside: 1 in the dry run, 1 in the real run, the same
+
+renumber-check compare: the dry run names what the real run did
+[exit 0]
+$ git status --short
+ D .novadev/knowledge/features/FEAT-0026-beta-thing/feature.md
+ D .novadev/knowledge/features/FEAT-0026-beta-thing/tests.md
+ D .novadev/knowledge/features/FEAT-0026-beta-thing/work.md
+ M .novadev/knowledge/features/index.md
+ M .novadev/knowledge/log.md
+ M .novadev/todos/2026-12-02_2/02-beta-work/ai_completed.md
+ M .novadev/todos/2026-12-02_2/02-beta-work/ai_needstest.md
+ M .novadev/todos/2026-12-02_2/02-beta-work/prompt.md
+ D .novadev/totest/FEAT-0026-beta-thing/test-plan.md
+ D .novadev/totest/FEAT-0026-beta-thing/test-results/README.md
+?? .novadev/knowledge/features/FEAT-0027-beta-thing/
+?? .novadev/totest/FEAT-0027-beta-thing/
+[exit 0]
+--- the todo's folders in beta, and the lock in the registry:
+01-open-thing
+02-beta-work
+2026-12-02_2.02-beta-work.json
+3:  ✗ todos/2026-12-02_2/02-beta-work: "2026-12-02_2/02" is 02-alpha-work on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-02_2/02-beta-work` (`novadev renumber clashes` does every one)
+25:sync --check: ✗ 1 problem(s)
+--- status on main:
+in work — 1 todo(s)
+  ◦ 2026-12-02_2/02-beta-work — WORKING in another worktree: <scratch>/s6f-worktrees/beta2 (branch beta2) — claude-code/second-session, last waypoint just now
+
+
+=================== s6-05b-holder-is-told (copy s6f went on: the holder's refusal, the way out, the merge)
+
+===== step 5, the copy s6f went on: what the HOLDER (beta2) is told — its todo clashes with main's 02-alpha-work, and sibling beta has it under the same name
+3:  ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one)
+4:  ✗ todos/2026-12-02_2/02-beta-work: "2026-12-02_2/02" is 02-alpha-work on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-02_2/02-beta-work` (`novadev renumber clashes` does every one)
+26:sync --check: ✗ 2 problem(s)
+  "error": "2026-12-02_2/02-beta-work is in work here, and it is also in worktree <scratch>/s6f-worktrees/beta (branch beta) under the same name: renumbered now, it would read \"open\" there, with no holder, until the merge. A todo both hold clashes with nothing, so it needs no new number. If it must change: stop the work (`novadev work stop`), then renumber it."
+[in beta2: renumber clashes --dry-run exit 0]
+renumbered: feature FEAT-0026-beta-thing → FEAT-0028-beta-thing
+left: [
+  "todo 2026-12-02_2/02-beta-work: not renumbered — 2026-12-02_2/02-beta-work is in work here, and it is also in worktree <scratch>/s6f-worktrees/beta (branch beta) under the same name: renumbered now, it would read \"open\" there, with no holder, until the merge. A todo both hold clashes with nothing, so it needs no new number. If it must change: stop the work (`novadev work stop`), then renumber it."
+]
+--- the way the refusal names: the holder stops the work; then beta cures the rest
+  "ref": "2026-12-02_2/02-beta-work",
+  "state": "released",
+  "wasPaused": false,
+      "state": "open"
+      "state": "needstest"
+[in beta: renumber clashes exit 0]
+renumbered: todo 2026-12-02_2/02-beta-work → 2026-12-02_2/03-beta-work; unsure 0
+next: [
+  "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md)."
+]
+left: null
+17:  ◎ totest/FEAT-0027-beta-thing — 2 scenario(s) to test for 2026-12-02_2/03-beta-work
+(no ✗ line above = the check is clean)
+$ nd worktree gate beta
+✓ gate passed for beta
+  ran:
+$ nd worktree merge beta --yes
+✓ on the newest default branch — project: up to date with main
+  novadev sync --after-merge: committed 2 file(s) of .novadev/ as 4b01b4c
+✓ the gate passed on the merged result
+✓ merged beta into project main
+  novadev sync --after-merge: nothing in .novadev/ needed regenerating — no commit
+Next: novadev worktree remove beta. Pushing is not novadev's.
+[exit 0]
+27:FEAT-0026-alpha-thing
+28:FEAT-0027-beta-thing
+33:02-alpha-work
+34:03-beta-work
+
+=================== s6-05c-batch-name-clash (copy s6e: step 5 as make-clash.sh builds it on this tree today — a batch-name clash)
+
+===== step 5: clashes PAST A REFUSAL. A copy with make-clash.sh (a feature and a todo clash); a second worktree from beta's branch holds the lock on beta's todo; in beta: renumber clashes
+$ <checkout under test>/tests/tools/make-clash.sh <scratch>/s6e claude-code/claude-fable-5-2-tester
+clash: id=FEAT-0026 batch=2026-12-02_2 number=01 alpha=<scratch>/s6e-worktrees/alpha beta=<scratch>/s6e-worktrees/beta
+[exit 0]
+$ git worktree add -q -b beta2 <scratch>/s6e-worktrees/beta2 beta
+[exit 0]
+  "ref": "2026-12-02_2/01-beta-work",
+  "state": "working",
+  "taken": true,
+  "agent": "claude-code/second-session",
+      "state": "needstest"
+[exit 0]
+2026-12-02_2.01-beta-work.json
+3:  ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one)
+4:  ✗ todos/2026-12-02_2: there is another batch of this name on the default branch main (01-alpha-work) — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber batch 2026-12-02_2` (`novadev renumber clashes` does every one)
+25:sync --check: ✗ 2 problem(s)
+[renumber clashes --dry-run exit 0]
+[renumber clashes --by exit 0]
+--- dry: what it renumbered, what it left, and whether it says 'nothing'
+renumbered: feature FEAT-0026-beta-thing → FEAT-0027-beta-thing; moved 2, rewritten 10, unsure 586, read 0
+left: [
+  "batch 2026-12-02_2: not renumbered — 2026-12-02_2 is also in worktree <scratch>/s6e-worktrees/beta2 (branch beta2), with the same todos (01-beta-work): it is one batch, and renaming it here would split it. Renumber the todo that clashes instead: `novadev renumber todo 2026-12-02_2/<folder>`."
+]
+nothing: null
+error: null
+--- real: what it renumbered, what it left, and whether it says 'nothing'
+renumbered: feature FEAT-0026-beta-thing → FEAT-0027-beta-thing; moved 2, rewritten 10, unsure 586, read 0
+left: [
+  "batch 2026-12-02_2: not renumbered — 2026-12-02_2 is also in worktree <scratch>/s6e-worktrees/beta2 (branch beta2), with the same todos (01-beta-work): it is one batch, and renaming it here would split it. Renumber the todo that clashes instead: `novadev renumber todo 2026-12-02_2/<folder>`."
+]
+nothing: null
+error: null
+$ bun <checkout under test>/tests/tools/renumber-check.ts compare <scratch>/ev/s6e-dry.json <scratch>/ev/s6e-real.json
+
+feature FEAT-0026-beta-thing → FEAT-0027-beta-thing
+ok   moved: 2 in the dry run, 2 in the real run, the same
+ok   rewritten (path and mentions): 10 in the dry run, 10 in the real run, the same
+ok   unsure: 586 in the dry run, 586 in the real run, the same
+ok   read: 0 in the dry run, 0 in the real run, the same
+ok   outside: 1 in the dry run, 1 in the real run, the same
+
+renumber-check compare: the dry run names what the real run did
+[exit 0]
+$ git status --short
+ D .novadev/knowledge/features/FEAT-0026-beta-thing/feature.md
+ D .novadev/knowledge/features/FEAT-0026-beta-thing/tests.md
+ D .novadev/knowledge/features/FEAT-0026-beta-thing/work.md
+ M .novadev/knowledge/features/index.md
+ M .novadev/knowledge/log.md
+ M .novadev/todos/2026-12-02_2/01-beta-work/ai_completed.md
+ M .novadev/todos/2026-12-02_2/01-beta-work/ai_needstest.md
+ M .novadev/todos/2026-12-02_2/01-beta-work/prompt.md
+ D .novadev/totest/FEAT-0026-beta-thing/test-plan.md
+ D .novadev/totest/FEAT-0026-beta-thing/test-results/README.md
+?? .novadev/knowledge/features/FEAT-0027-beta-thing/
+?? .novadev/totest/FEAT-0027-beta-thing/
+[exit 0]
+27:FEAT-0027-beta-thing
+31:01-beta-work
+3:  ✗ todos/2026-12-02_2: there is another batch of this name on the default branch main (01-alpha-work) — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber batch 2026-12-02_2` (`novadev renumber clashes` does every one)
+24:sync --check: ✗ 1 problem(s)
+
+=================== s6-05d-batch-name-clash-went-on (copy s6e)
+
+===== step 5, the copy s6e went on (beyond the plan): here the clash is a BATCH NAME (make-clash.sh found no open batch of today, so alpha's batch is fresh). The batch is 'one batch' with sibling beta2, where the todo is in work. What can cure it?
+--- in beta: the advice of 'left' — renumber the todo
+$ nd renumber todo 2026-12-02_2/01-beta-work
+{
+  "error": "2026-12-02_2/01-beta-work is in work in <scratch>/s6e-worktrees/beta2 (claude-code/second-session): its lock would go on guarding the old number only. It is renumbered where it is in work, or after that work has stopped."
+}
+[exit 1]
+$ nd renumber batch 2026-12-02_2
+{
+  "error": "2026-12-02_2 is also in worktree <scratch>/s6e-worktrees/beta2 (branch beta2), with the same todos (01-beta-work): it is one batch, and renaming it here would split it. Renumber the todo that clashes instead: `novadev renumber todo 2026-12-02_2/<folder>`."
+}
+[exit 1]
+--- in beta2, the HOLDER:
+$ nd renumber clashes --dry-run
+  "dryRun": true,
+  "note": "Nothing was changed: this is what would change.",
+  "renumbered": [
+      "kind": "feature",
+      "from": "FEAT-0026-beta-thing",
+      "to": "FEAT-0028-beta-thing",
+      "moved": [
+          "from": ".novadev/knowledge/features/FEAT-0026-beta-thing",
+          "to": ".novadev/knowledge/features/FEAT-0028-beta-thing"
+          "from": ".novadev/totest/FEAT-0026-beta-thing",
+          "to": ".novadev/totest/FEAT-0028-beta-thing"
+      ],
+      "rewritten": [
+          "mentions": 2
+          "mentions": 5
+          "mentions": 4
+          "mentions": 2
+          "mentions": 2
+          "mentions": 2
+          "mentions": 2
+          "mentions": 1
+          "mentions": 3
+          "mentions": 2
+      ],
+      "unsure": [
+      ],
+      "outside": [
+        "tests/tools/renumber-check.ts"
+      ],
+      "next": [
+        "Record the renumbering: `novadev knowledge log` with { \"path\": \"features/FEAT-0028-beta-thing/feature.md\", \"event\": \"update\", \"note\": \"…why…\" } — or pass `--by <actor>` and this command records it. A page that only mentions the number needs no entry.",
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+        "Read the lines under \"unsure\": each names FEAT-0026 in a line that was there before this branch made FEAT-0026-beta-thing. A line that is older than the thing renumbered was left as it is: it cannot mean it. Change one only when you know it should follow.",
+        "Files outside .novadev/ name FEAT-0026 too (under \"outside\"): novadev did not touch them — read them."
+      ]
+  ],
+  "left": [
+    "batch 2026-12-02_2: not renumbered — 2026-12-02_2 is also in worktree <scratch>/s6e-worktrees/beta (branch beta), with the same todos (01-beta-work): it is one batch, and renaming it here would split it. Renumber the todo that clashes instead: `novadev renumber todo 2026-12-02_2/<folder>`."
+  ]
+[exit 0]
+$ nd renumber todo 2026-12-02_2/01-beta-work --dry-run
+{
+  "error": "2026-12-02_2/01-beta-work is in work here, and it is also in worktree <scratch>/s6e-worktrees/beta (branch beta) under the same name: renumbered now, it would read \"open\" there, with no holder, until the merge. A todo both hold clashes with nothing, so it needs no new number. If it must change: stop the work (`novadev work stop`), then renumber it."
+}
+[exit 1]
+$ nd renumber batch 2026-12-02_2 --dry-run
+{
+  "error": "2026-12-02_2 is also in worktree <scratch>/s6e-worktrees/beta (branch beta), with the same todos (01-beta-work): it is one batch, and renaming it here would split it. Renumber the todo that clashes instead: `novadev renumber todo 2026-12-02_2/<folder>`."
+}
+[exit 1]
+--- the holder stops the work (work stop), then again in beta2 and in beta:
+  "ref": "2026-12-02_2/01-beta-work",
+  "state": "released",
+      "state": "needstest"
+[exit 0]
+$ nd renumber batch 2026-12-02_2 --dry-run
+{
+  "error": "2026-12-02_2 is also in worktree <scratch>/s6e-worktrees/beta (branch beta), with the same todos (01-beta-work): it is one batch, and renaming it here would split it. Renumber the todo that clashes instead: `novadev renumber todo 2026-12-02_2/<folder>`."
+}
+[exit 1]
+$ nd renumber batch 2026-12-02_2 --dry-run
+{
+  "error": "2026-12-02_2 is also in worktree <scratch>/s6e-worktrees/beta2 (branch beta2), with the same todos (01-beta-work): it is one batch, and renaming it here would split it. Renumber the todo that clashes instead: `novadev renumber todo 2026-12-02_2/<folder>`."
+}
+[exit 1]
+[renumber todo 2026-12-02_2/01-beta-work exit 0]
+  "renumbered": [
+      "kind": "todo",
+      "from": "2026-12-02_2/01-beta-work",
+      "to": "2026-12-02_2/02-beta-work",
+      "moved": [
+          "from": ".novadev/todos/2026-12-02_2/01-beta-work",
+          "to": ".novadev/todos/2026-12-02_2/02-beta-work"
+      ],
+      "rewritten": [
+          "mentions": 1
+          "mentions": 2
+          "mentions": 1
+      ],
+      "unsure": [],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md)."
+      ]
+  ]
+
+=================== s6-06-dead-worktree (copy s6g: step 6)
+
+===== step 6: A LOCK A DEAD WORKTREE LEFT. Copy s6g: two todos on main; worktree dead holds the first; rm -rf its folder; in worktree a: renumber todo
+      "ref": "2026-12-02_2/01-first-thing",
+      "ref": "2026-12-02_2/02-second-thing",
+$ nd worktree create dead --todo 2026-12-02_2/01-first-thing
+$ nd worktree create a
+  "ref": "2026-12-02_2/01-first-thing",
+  "state": "working",
+  "taken": true,
+  "agent": "claude-code/dead-session",
+      "state": "open"
+      "state": "open"
+[exit 0]
+$ git worktree list
+<scratch>/s6g                602d9f0 [main]
+<scratch>/s6g-worktrees/a    602d9f0 [a]
+<scratch>/s6g-worktrees/dead 602d9f0 [dead] prunable
+[exit 0]
+.git/novadev/locks:
+2026-12-02_2.01-first-thing.json
+
+.git/novadev/worktrees:
+a.json
+dead.json
+--- in a: what the lists say about the holder
+25:2026-12-02_2/01-first-thing  (open)  The first thing
+26:2026-12-02_2/02-second-thing  (open)  The second thing
+in work — none (nothing is locked; `/novadev-work` takes the lock of the todo it starts on)
+
+worktrees — 3 (* = this one)
+    <scratch>/s6g  main  [main checkout]
+  * <scratch>/s6g-worktrees/a  a
+    <scratch>/s6g-worktrees/dead  dead — 2026-12-02_2/01-first-thing in work (claude-code/dead-session)
+
+todos — 10 open batch(es)
+$ nd renumber todo 2026-12-02_2/01-first-thing --dry-run
+{
+  "error": "2026-12-02_2/01-first-thing is in work in <scratch>/s6g-worktrees/dead (claude-code/dead-session): its lock would go on guarding the old number only. It is renumbered where it is in work, or after that work has stopped."
+}
+[exit 1]
+$ nd renumber todo 2026-12-02_2/01-first-thing
+{
+  "error": "2026-12-02_2/01-first-thing is in work in <scratch>/s6g-worktrees/dead (claude-code/dead-session): its lock would go on guarding the old number only. It is renumbered where it is in work, or after that work has stopped."
+}
+[exit 1]
+$ git status --short
+[exit 0]
+--- on main: the lists
+25:2026-12-02_2/01-first-thing  (open)  The first thing
+26:2026-12-02_2/02-second-thing  (open)  The second thing
+in work — none (nothing is locked; `/novadev-work` takes the lock of the todo it starts on)
+
+worktrees — 3 (* = this one)
+  * <scratch>/s6g  main  [main checkout]
+    <scratch>/s6g-worktrees/a  a
+    <scratch>/s6g-worktrees/dead  dead — 2026-12-02_2/01-first-thing in work (claude-code/dead-session)
+
+todos — 10 open batch(es)
+17:  ◎ totest/FEAT-0025-unique-numbers-and-renumber — 7 scenario(s) to test for 2026-12-01_6/01-renumber-todo-takes-no-notice-of-locks, 2026-12-01_6/02-renumber-two-owners-rewrites-older-lines, 2026-12-01_6/03-renumber-read-misses-changed-knowledge-lines, 2026-12-01_6/04-numbers-small-things-of-roun
+
+=================== s6-06b-clearing-the-dead-lock (copy s6g)
+
+===== step 6: how is the dead lock cleared? what novadev work says without a command
+$ nd work
+usage: novadev work start <batch>/<todo> [--agent <actor>] [--session <id>] [--take] [--claim <path>]… [--allow-overlap]
+       novadev work start <batch> [--todo <nn|slug>]… [the same options]   (no --todo: the whole batch)
+       novadev work waypoint <batch>[/<todo>] <payload.json>
+       novadev work pause <batch>[/<todo>] <payload.json>
+       novadev work stop <batch>[/<todo>] [--take]
+       novadev work claim <batch>[/<todo>] <path>… [--allow-overlap]
+[exit 2]
+2026-12-02_2.01-first-thing.json
+--- (1) the mildest work command in a: work stop on the todo (a holds no lock on it)
+$ nd work stop 2026-12-02_2/01-first-thing
+{
+  "error": "Todo 2026-12-02_2/01-first-thing is not in work — there is no lock to release."
+}
+[exit 1]
+2026-12-02_2.01-first-thing.json
+(locks listed above; empty = cleared)
+  "error": "2026-12-02_2/01-first-thing is in work in <scratch>/s6g-worktrees/dead (claude-code/dead-session): its lock would go on guarding the old number only. It is renumbered where it is in work, or after that work has stopped."
+[exit 1]
+--- (2) work stop --take in a
+$ nd work stop 2026-12-02_2/01-first-thing --take
+{
+  "error": "Todo 2026-12-02_2/01-first-thing is not in work — there is no lock to release."
+}
+[exit 1]
+2026-12-02_2.01-first-thing.json
+--- (3) a work command on ANOTHER todo in a: work start on the second todo, then stop it
+  "ref": "2026-12-02_2/02-second-thing",
+  "state": "working",
+  "taken": true,
+  "agent": "claude-code/claude-fable-5-2-tester",
+      "state": "open"
+      "state": "open"
+[exit 0]
+2026-12-02_2.02-second-thing.json
+  "ref": "2026-12-02_2/02-second-thing",
+  "state": "released",
+      "state": "open"
+      "state": "open"
+[exit 0]
+(the registry's locks after it — empty means the dead lock is cleared)
+      "from": "2026-12-02_2/01-first-thing",
+      "to": "2026-12-02_2/03-first-thing",
+          "from": ".novadev/todos/2026-12-02_2/01-first-thing",
+          "to": ".novadev/todos/2026-12-02_2/03-first-thing"
+[exit 0]
+
+=================== s6-06c-clearing-it-two-more-ways (copy s6g)
+
+===== step 6, two more ways to clear it, on a second dead lock (worktree dead2 held the second todo, then rm -rf)
+$ nd worktree create dead2 --todo 2026-12-02_2/02-second-thing
+  "ref": "2026-12-02_2/02-second-thing",
+  "state": "working",
+  "taken": true,
+      "state": "open"
+      "state": "open"
+[exit 0]
+2026-12-02_2.02-second-thing.json
+  "error": "2026-12-02_2/02-second-thing is in work in <scratch>/s6g-worktrees/dead2 (claude-code/dead-session): its lock would go on guarding the old number only. It is renumbered where it is in work, or after that work has stopped."
+[exit 1]
+--- (4) from main: novadev worktree list, then worktree remove dead2
+$ nd worktree list
+a                        a                                repos: -  claims: -  for: 2026-12-02_2/02-second-thing
+dead                     dead                             repos: -  claims: -  for: 2026-12-02_2/01-first-thing  [MISSING]
+dead2                    dead2                            repos: -  claims: -  in work: 2026-12-02_2/02-second-thing  [MISSING]
+[exit 0]
+$ nd worktree remove dead2
+✓ project: worktree removed, branch dead2 deleted (merged)
+[exit 0]
+(locks after worktree remove)
+$ nd worktree remove dead2 --force
+novadev worktree: No worktree "dead2". Known: a, dead.
+[exit 1]
+(locks after worktree remove --force)
+$ git worktree list
+<scratch>/s6g                 602d9f0 [main]
+<scratch>/s6g-worktrees/a     602d9f0 [a]
+<scratch>/s6g-worktrees/dead  602d9f0 [dead] prunable
+<scratch>/s6g-worktrees/dead2 602d9f0 [dead2] prunable
+[exit 0]
+      "from": "2026-12-02_2/02-second-thing",
+      "to": "2026-12-02_2/03-second-thing",
+          "from": ".novadev/todos/2026-12-02_2/02-second-thing",
+          "to": ".novadev/todos/2026-12-02_2/03-second-thing"
+[exit 0]
+--- (5) in a: work start on the dead lock's own todo (what the lists invite: it reads 'open'), then work stop, then the renumbering
+  "ref": "2026-12-02_2/02-second-thing",
+  "state": "working",
+  "taken": true,
+  "from": null,
+  "agent": "claude-code/claude-fable-5-2-tester",
+      "state": "open"
+      "state": "open"
+[exit 0]
+2026-12-02_2.02-second-thing.json
+  "worktree": "<scratch>/s6g-worktrees/a",
+  "agent": "claude-code/claude-fable-5-2-tester",
+  "ref": "2026-12-02_2/02-second-thing",
+  "state": "released",
+      "state": "open"
+      "state": "open"
+[exit 0]
+[renumber todo exit 0]
+{
+  "renumbered": [
+    {
+      "kind": "todo",
+      "from": "2026-12-02_2/02-second-thing",
+      "to": "2026-12-02_2/03-second-thing",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-02_2/02-second-thing",
+          "to": ".novadev/todos/2026-12-02_2/03-second-thing"
+        }
+      ],
+      "rewritten": [],
+      "unsure": [],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+        "2026-12-02_2/02-second-thing is also on the default branch main, and keeps its old number there until this branch is merged: work that starts on the one name does not guard the other. Merge this branch soon, or renumber the todo on the default branch instead."
+      ]
+    }
+  ]
+}
+ D .novadev/todos/2026-12-02_2/02-second-thing/prompt.md
+?? .novadev/todos/2026-12-02_2/03-second-thing/
+
+=================== s6-07-renumber-first-then-two-starts (copy s6h) — FINDING 1
+
+===== ANOTHER ORDER (beyond the plan) — the renumbering FIRST, the locks afterwards. Copy s6h; worktree a renumbers the second todo while nobody holds it; then work starts on the new name in a AND on the old name on main
+copy s6h: two todos on main, 2026-12-02_2/01-first-thing and 02-second-thing, committed
+$ nd worktree create a
+      "from": "2026-12-02_2/02-second-thing",
+      "to": "2026-12-02_2/03-second-thing",
+          "from": ".novadev/todos/2026-12-02_2/02-second-thing",
+          "to": ".novadev/todos/2026-12-02_2/03-second-thing"
+        "2026-12-02_2/02-second-thing is also on the default branch main, and keeps its old number there until this branch is merged: work that starts on the one name does not guard the other. Merge this branch soon, or renumber the todo on the default branch instead."
+  "ref": "2026-12-02_2/03-second-thing",
+  "state": "working",
+  "taken": true,
+  "resumed": false,
+  "from": null,
+  "agent": "claude-code/session-in-a",
+      "state": "open"
+      "state": "open"
+--- on main: the todo reads
+25:2026-12-02_2/01-first-thing  (open)  The first thing
+26:2026-12-02_2/02-second-thing  (open)  The second thing
+  "ref": "2026-12-02_2/02-second-thing",
+  "state": "working",
+  "taken": true,
+  "resumed": false,
+  "from": null,
+  "agent": "claude-code/session-on-main",
+      "state": "open"
+      "state": "open"
+--- novadev status on main:
+in work — 2 todo(s)
+  ● 2026-12-02_2/02-second-thing — WORKING: claude-code/session-on-main on <host> (process <pid>, alive), last waypoint just now
+  ◦ 2026-12-02_2/03-second-thing — WORKING in another worktree: <scratch>/s6h-worktrees/a (branch a) — claude-code/session-in-a, last waypoint just now
+
+worktrees — 2 (* = this one)
+  * <scratch>/s6h  main  [main checkout] — 2026-12-02_2/02-second-thing in work (claude-code/session-on-main)
+    <scratch>/s6h-worktrees/a  a — 2026-12-02_2/03-second-thing in work (claude-code/session-in-a)
+
+todos — 10 open batch(es)
+--- novadev sync --check on main, lines about it:
+3:  ● 2026-12-02_2/02-second-thing — WORKING: claude-code/session-on-main on <host> (process <pid>, alive), last waypoint just now
+4:  ◦ 2026-12-02_2/03-second-thing — WORKING in another worktree: <scratch>/s6h-worktrees/a (branch a) — claude-code/session-in-a, last waypoint just now
+17:  → 2026-12-02_2/02-second-thing has no record yet — do the work, then record it
+2026-12-02_2.02-second-thing.json
+2026-12-02_2.03-second-thing.json
+
+===== the same copy, followed to the end: both sessions record the todo and stop; the worktree's gate; novadev worktree merge
+  "ref": "2026-12-02_2/02-second-thing",
+  "state": "released",
+  "wasPaused": false,
+      "state": "open"
+      "state": "completed"
+692ffdd main: the second thing, as 02
+  "ref": "2026-12-02_2/03-second-thing",
+  "state": "released",
+  "wasPaused": false,
+      "state": "open"
+      "state": "completed"
+968d828 a: the second thing, as 03
+$ nd worktree gate a
+✓ gate passed for a
+  ran:
+    project: novadev sync --check → ok
+  The merge request still names the targeted checks you ran, with their results (novadev worktree mr).
+[exit 0]
+$ nd worktree merge a --yes
+✗ project: a would conflict with main — nothing merged. Send it back: the builder runs `novadev worktree sync a`.
+[exit 1]
+$ git status --short
+[exit 0]
+.novadev/todos/2026-12-02_2/:
+01-first-thing
+02-second-thing
+
+.novadev/todos/2026-12-02_2/01-first-thing/:
+prompt.md
+
+.novadev/todos/2026-12-02_2/02-second-thing/:
+ai_completed.md
+prompt.md
+692ffdd main: the second thing, as 02
+3abfa4d two todos
+f0561bc record(2026-12-01_6, 2026-12-01_4/01): the five findings of the second test round and the heading of held batches — six records, round rev 3 of FEAT-0025 opened with its plan and gates, FEAT-0025/0019/0004/0005, the memory, the wiki
+
+=================== s6-08-branch-without-a-checkout (copy s6i) — FINDING 1, third way
+
+===== OUT OF SCOPE says: 'a todo in work whose folder a branch WITHOUT a checkout also carries is renumbered by its holder: nobody can start work on a branch that is not checked out. Say so if you find a way to.' — copy s6i: worktree x makes its own todo (committed), takes its lock; a branch parked-x from x, no checkout; the holder renumbers; THEN the branch is checked out
+copy s6i: two todos on main, 2026-12-02_2/01-first-thing and 02-second-thing, committed
+$ nd worktree create x
++ main   numbers-followups   parked-x * x 
+  "ref": "2026-12-02_2/04-x-own",
+  "state": "working",
+  "taken": true,
+  "resumed": false,
+  "from": null,
+  "agent": "claude-code/holder-in-x",
+      "state": "open"
+      "state": "open"
+      "state": "open"
+      "from": "2026-12-02_2/04-x-own",
+      "to": "2026-12-02_2/05-x-own",
+          "from": ".novadev/todos/2026-12-02_2/04-x-own",
+          "to": ".novadev/todos/2026-12-02_2/05-x-own"
+      "from": "2026-12-02_2/04-x-own",
+      "to": "2026-12-02_2/05-x-own",
+          "from": ".novadev/todos/2026-12-02_2/04-x-own",
+          "to": ".novadev/todos/2026-12-02_2/05-x-own"
+25:2026-12-02_2/01-first-thing  (open)  The first thing
+26:2026-12-02_2/02-second-thing  (open)  The second thing
+27:2026-12-02_2/05-x-own  (open)  The thing of x — in work: claude-code/holder-in-x
+--- now somebody checks the parked branch out (git worktree add), and starts the todo it shows as open:
+$ git worktree add -q <scratch>/s6i-worktrees/parked parked-x
+[exit 0]
+25:2026-12-02_2/01-first-thing  (open)  The first thing
+26:2026-12-02_2/02-second-thing  (open)  The second thing
+27:2026-12-02_2/04-x-own  (open)  The thing of x
+  "ref": "2026-12-02_2/04-x-own",
+  "state": "working",
+  "taken": true,
+  "resumed": false,
+  "from": null,
+  "agent": "claude-code/second-session",
+      "state": "open"
+      "state": "open"
+      "state": "open"
+--- novadev status on main:
+in work — 2 todo(s)
+  ◦ 2026-12-02_2/04-x-own — WORKING in another worktree: <scratch>/s6i-worktrees/parked (branch parked-x) — claude-code/second-session, last waypoint just now
+  ◦ 2026-12-02_2/05-x-own — WORKING in another worktree: <scratch>/s6i-worktrees/x (branch x) — claude-code/holder-in-x, last waypoint just now
+
+worktrees — 3 (* = this one)
+  * <scratch>/s6i  main  [main checkout]
+    <scratch>/s6i-worktrees/parked  parked-x — 2026-12-02_2/04-x-own in work (claude-code/second-session)
+    <scratch>/s6i-worktrees/x  x — 2026-12-02_2/05-x-own in work (claude-code/holder-in-x)
+
+
+=================== s6-09-a-sibling-shares-it (copy s6j) — FINDING 1, no word in next
+
+===== A SIBLING shares the todo, nobody holds it (beyond the plan). Copy s6j: worktree x makes its own todo (committed); worktree x2 is made from branch x; x2 renumbers; what does 'next' say about x? then both start
+copy s6j: two todos on main, 2026-12-02_2/01-first-thing and 02-second-thing, committed
+$ nd worktree create x
+$ git worktree add -q -b x2 <scratch>/s6j-worktrees/x2 x
+[exit 0]
+[renumber todo 2026-12-02_2/04-x-own, in x2: exit 0]
+{
+  "renumbered": [
+    {
+      "kind": "todo",
+      "from": "2026-12-02_2/04-x-own",
+      "to": "2026-12-02_2/05-x-own",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-02_2/04-x-own",
+          "to": ".novadev/todos/2026-12-02_2/05-x-own"
+        }
+      ],
+      "rewritten": [],
+      "unsure": [],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md)."
+      ]
+    }
+  ]
+}
+  "ref": "2026-12-02_2/05-x-own",
+  "state": "working",
+  "taken": true,
+  "resumed": false,
+  "from": null,
+  "agent": "claude-code/session-in-x2",
+      "state": "open"
+      "state": "open"
+      "state": "open"
+25:2026-12-02_2/01-first-thing  (open)  The first thing
+26:2026-12-02_2/02-second-thing  (open)  The second thing
+27:2026-12-02_2/04-x-own  (open)  The thing of x
+  "ref": "2026-12-02_2/04-x-own",
+  "state": "working",
+  "taken": true,
+  "resumed": false,
+  "from": null,
+  "agent": "claude-code/session-in-x",
+      "state": "open"
+      "state": "open"
+      "state": "open"
+--- novadev status on main:
+in work — 2 todo(s)
+  ◦ 2026-12-02_2/04-x-own — WORKING in another worktree: <scratch>/s6j-worktrees/x (branch x) — claude-code/session-in-x, last waypoint just now
+  ◦ 2026-12-02_2/05-x-own — WORKING in another worktree: <scratch>/s6j-worktrees/x2 (branch x2) — claude-code/session-in-x2, last waypoint just now
+
+
+=================== s6-10-lock-on-the-whole-batch (copy s6k)
+
+===== A LOCK ON THE WHOLE BATCH (plan: 'try other ways around the lock'). Copy s6k: worktree w takes the whole batch (novadev work start <batch>); worktree a tries each renumbering
+copy s6k: two todos on main, 2026-12-02_2/01-first-thing and 02-second-thing, committed
+$ nd worktree create w
+$ nd worktree create a
+  "state": "working",
+  "taken": true,
+  "resumed": false,
+  "from": null,
+  "agent": "claude-code/holder-of-the-batch",
+      "state": "open"
+      "state": "open"
+2026-12-02_2.json
+--- in w, the holder:
+  "error": "2026-12-02_2/01-first-thing is in work here, and it is also on the default branch main under the same name: renumbered now, it would read \"open\" there, with no holder, until the merge. A todo both hold clashes with nothing, so it needs no new number. If it must change: stop the work (`novadev work stop`), then renumber it."
+  "error": "2026-12-02_2 is also on the default branch main, with the same todos (01-first-thing, 02-second-thing): it is one batch, and renaming it here would split it. Renumber the todo that clashes instead: `novadev renumber todo 2026-12-02_2/<folder>`."
+  "error": "2026-12-02_2 is also on the default branch main, with the same todos (01-first-thing, 02-second-thing): it is one batch, and renaming it here would split it. Renumber the todo that clashes instead: `novadev renumber todo 2026-12-02_2/<folder>`."
+--- in a, somebody else:
+  "error": "2026-12-02_2/01-first-thing is in work in <scratch>/s6k-worktrees/w (claude-code/holder-of-the-batch): its lock would go on guarding the old number only. It is renumbered where it is in work, or after that work has stopped."
+  "error": "2026-12-02_2/02-second-thing is in work in <scratch>/s6k-worktrees/w (claude-code/holder-of-the-batch): its lock would go on guarding the old number only. It is renumbered where it is in work, or after that work has stopped."
+  "error": "2026-12-02_2 is also on the default branch main, with the same todos (01-first-thing, 02-second-thing): it is one batch, and renaming it here would split it. Renumber the todo that clashes instead: `novadev renumber todo 2026-12-02_2/<folder>`."
+  "error": "2026-12-02_2 is also on the default branch main, with the same todos (01-first-thing, 02-second-thing): it is one batch, and renaming it here would split it. Renumber the todo that clashes instead: `novadev renumber todo 2026-12-02_2/<folder>`."
+  "nothing": "No number of this branch is taken by something else on the default branch."
+$ git status --short
+[exit 0]
+--- on main:
+  "error": "2026-12-02_2/02-second-thing is in work in <scratch>/s6k-worktrees/w (claude-code/holder-of-the-batch): its lock would go on guarding the old number only. It is renumbered where it is in work, or after that work has stopped."
+  "error": "2026-12-02_2 is also in worktree <scratch>/s6k-worktrees/a (branch a), with the same todos (01-first-thing, 02-second-thing): it is one batch, and renaming it here would split it. Renumber the todo that clashes instead: `novadev renumber todo 2026-12-02_2/<folder>`."
+$ git status --short
+[exit 0]
+
+===== the whole batch in work, and the holder's OWN todo clashes (as step 4, under a batch lock): w adds 05-own-thing by hand; main gets 05-other-thing by hand, committed; in w renumber clashes
+  "state": "working",
+3:  ✗ todos/2026-12-02_2/05-own-thing: "2026-12-02_2/05" is 05-other-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-02_2/05-own-thing` (`novadev renumber clashes` does every one)
+26:sync --check: ✗ 1 problem(s)
+[renumber clashes exit 0]
+  "renumbered": [
+      "kind": "todo",
+      "from": "2026-12-02_2/05-own-thing",
+      "to": "2026-12-02_2/06-own-thing",
+      "moved": [
+          "from": ".novadev/todos/2026-12-02_2/05-own-thing",
+          "to": ".novadev/todos/2026-12-02_2/06-own-thing"
+      "rewritten": [
+          "path": ".novadev/todos/2026-12-02_2/working.md",
+          "mentions": 2
+      "unsure": [],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md)."
+--- the batch lock afterwards: the file, the registry, status on main
+---
+state: working
+agent: claude-code/holder-of-the-batch
+host: <host>
+pid: <pid><pid>
+session: <session>
+started: 2026-12-02T18:59:33+01:00
+updated: 2026-12-02T18:59:34+01:00
+todo: 06-own-thing
+phase: 3
+---
+
+  "batch": "2026-12-02_2",
+  "worktree": "<scratch>/s6k-worktrees/w",
+  "state": "working",
+  "agent": "claude-code/holder-of-the-batch",
+  "todo": "06-own-thing",
+  "note": "on the own thing"
+in work — 1 batch(es)
+  ◦ 2026-12-02_2 — WORKING in another worktree: <scratch>/s6k-worktrees/w (branch w) — claude-code/holder-of-the-batch, last waypoint just now, at 06-own-thing · phase 3 WORK: "on the own thing"
+
+(no line above = no problem)
+  "state": "released",
+  "wasPaused": false,
+      "state": "open"
+      "state": "open"
+      "state": "open"
+(locks after the stop)
+
+=================== s6-11-paused-lock-and-the-lock-that-travelled (copy s6l) — FINDING 2
+
+===== A PAUSED LOCK (plan: 'a paused lock'). Copy s6l: worktree w takes the first todo and PAUSES it (novadev work pause); the renumbering in w, in a and on main
+copy s6l: two todos on main, 2026-12-02_2/01-first-thing and 02-second-thing, committed
+$ nd worktree create w --todo 2026-12-02_2/01-first-thing
+$ nd worktree create a
+  "ref": "2026-12-02_2/01-first-thing",
+  "state": "working",
+  "taken": true,
+  "resumed": false,
+  "from": null,
+  "agent": "claude-code/holder-who-pauses",
+      "state": "open"
+      "state": "open"
+  "ref": "2026-12-02_2/01-first-thing",
+  "state": "paused",
+      "state": "open"
+      "state": "open"
+  "worktree": "<scratch>/s6l-worktrees/w",
+  "state": "paused",
+  "agent": "claude-code/holder-who-pauses",
+  "error": "2026-12-02_2/01-first-thing is in work here, and it is also on the default branch main under the same name: renumbered now, it would read \"open\" there, with no holder, until the merge. A todo both hold clashes with nothing, so it needs no new number. If it must change: stop the work (`novadev work stop`), then renumber it."
+--- in a:
+25:2026-12-02_2/01-first-thing  (open)  The first thing — paused 2026-12-02 18:59 by claude-code/holder-who-pauses in <scratch>/s6l-worktrees/w (branch w), phase 3 WORK
+  "error": "2026-12-02_2/01-first-thing is in work in <scratch>/s6l-worktrees/w (claude-code/holder-who-pauses): its lock would go on guarding the old number only. It is renumbered where it is in work, or after that work has stopped."
+--- on main:
+  "error": "2026-12-02_2/01-first-thing is in work in <scratch>/s6l-worktrees/w (claude-code/holder-who-pauses): its lock would go on guarding the old number only. It is renumbered where it is in work, or after that work has stopped."
+
+===== THE PAUSED LOCK TRAVELS: w commits the pause, the branch is merged (novadev worktree merge takes a paused lock), the worktree is removed. The lock is now a FILE on main (working.md, state paused); what does the registry hold, and what do the lists and the renumbering say in a worktree made afterwards?
+f3e4ef1 w: paused in the first thing
+$ nd worktree merge w --yes
+✓ the gate passed on the merged result
+✓ merged w into project main
+  novadev sync --after-merge: nothing in .novadev/ needed regenerating — no commit
+Next: novadev worktree remove w. Pushing is not novadev's.
+[exit 0]
+$ nd worktree remove w
+✓ project: worktree removed, branch w deleted (merged)
+[exit 0]
+--- the registry's locks now:
+(end of list)
+--- the lock file on main:
+---
+state: paused
+agent: claude-code/holder-who-pauses
+host: <host>
+pid: <pid><pid>
+25:2026-12-02_2/01-first-thing  (open)  The first thing — paused 2026-12-02 18:59 by claude-code/holder-who-pauses, phase 3 WORK
+in work — 1 todo(s)
+  ‖ 2026-12-02_2/01-first-thing — PAUSED 2026-12-02 18:59 by claude-code/holder-who-pauses — at phase 3 WORK: "half of the first thing is written"
+  → a paused todo resumes with `/novadev-work`; it reads the PAUSED section of its working.md first
+$ nd worktree create b
+25:2026-12-02_2/01-first-thing  (open)  The first thing — paused 2026-12-02 18:59 by claude-code/holder-who-pauses, phase 3 WORK
+[in b: renumber todo 2026-12-02_2/01-first-thing exit 0]
+  "renumbered": [
+      "kind": "todo",
+      "from": "2026-12-02_2/01-first-thing",
+      "to": "2026-12-02_2/03-first-thing",
+      "moved": [
+          "from": ".novadev/todos/2026-12-02_2/01-first-thing",
+          "to": ".novadev/todos/2026-12-02_2/03-first-thing"
+      "rewritten": [
+          "path": ".novadev/todos/2026-12-02_2/03-first-thing/working.md",
+          "mentions": 5
+      "unsure": [],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+        "2026-12-02_2/01-first-thing is also on the default branch main, and keeps its old number there until this branch is merged: work that starts on the one name does not guard the other. Merge this branch soon, or renumber the todo on the default branch instead."
+$ git status --short
+ D .novadev/todos/2026-12-02_2/01-first-thing/prompt.md
+ D .novadev/todos/2026-12-02_2/01-first-thing/working.md
+?? .novadev/todos/2026-12-02_2/03-first-thing/
+[exit 0]
+25:2026-12-02_2/02-second-thing  (open)  The second thing
+26:2026-12-02_2/03-first-thing  (open)  The first thing — paused 2026-12-02 18:59 by claude-code/holder-who-pauses, phase 3 WORK
+--- b resumes the paused work under the new name; main resumes it under the old one:
+  "ref": "2026-12-02_2/03-first-thing",
+  "state": "working",
+  "taken": true,
+  "resumed": true,
+  "from": "paused",
+    "state": "paused",
+    "agent": "claude-code/holder-who-pauses",
+  "agent": "claude-code/session-in-b",
+      "state": "open"
+      "state": "open"
+  "ref": "2026-12-02_2/01-first-thing",
+  "state": "working",
+  "taken": true,
+  "resumed": true,
+  "from": "paused",
+    "state": "paused",
+    "agent": "claude-code/holder-who-pauses",
+  "agent": "claude-code/session-on-main",
+      "state": "open"
+      "state": "open"
+--- novadev status on main:
+in work — 2 todo(s)
+  ● 2026-12-02_2/01-first-thing — WORKING: claude-code/session-on-main on <host> (process <pid>, alive), last waypoint just now — at phase 3 WORK: "half of the first thing is written"
+  ◦ 2026-12-02_2/03-first-thing — WORKING in another worktree: <scratch>/s6l-worktrees/b (branch b) — claude-code/session-in-b, last waypoint just now, at phase 3 WORK: "half of the first thing is written"
+
+
+=================== s6-12-holder-on-main-and-a-takeover (copies s6m, s6n)
+
+===== THE HOLDER IS THE MAIN CHECKOUT (beyond the plan). Copy s6m: worktree a exists; main takes the first todo; the renumbering on main and in a. Then a todo only main has (filed after a was made, not committed): main holds it and renumbers it
+copy s6m: two todos on main, 2026-12-02_2/01-first-thing and 02-second-thing, committed
+$ nd worktree create a
+  "ref": "2026-12-02_2/01-first-thing",
+  "state": "working",
+  "taken": true,
+  "resumed": false,
+  "from": null,
+  "agent": "claude-code/holder-on-main",
+      "state": "open"
+      "state": "open"
+  "error": "2026-12-02_2/01-first-thing is in work here, and it is also in worktree <scratch>/s6m-worktrees/a (branch a) under the same name: renumbered now, it would read \"open\" there, with no holder, until the merge. A todo both hold clashes with nothing, so it needs no new number. If it must change: stop the work (`novadev work stop`), then renumber it."
+--- in a:
+  "error": "2026-12-02_2/01-first-thing is in work in <scratch>/s6m (claude-code/holder-on-main): its lock would go on guarding the old number only. It is renumbered where it is in work, or after that work has stopped."
+      "from": "2026-12-02_2/02-second-thing",
+      "to": "2026-12-02_2/03-second-thing",
+          "from": ".novadev/todos/2026-12-02_2/02-second-thing",
+          "to": ".novadev/todos/2026-12-02_2/03-second-thing"
+        "2026-12-02_2/02-second-thing is also on the default branch main, and keeps its old number there until this branch is merged: work that starts on the one name does not guard the other. Merge this branch soon, or renumber the todo on the default branch instead."
+  "ref": "2026-12-02_2/04-main-own",
+  "state": "working",
+  "taken": true,
+  "resumed": false,
+  "from": null,
+  "agent": "claude-code/holder-on-main",
+      "state": "open"
+      "state": "open"
+      "state": "open"
+      "from": "2026-12-02_2/04-main-own",
+      "to": "2026-12-02_2/07-main-own",
+          "from": ".novadev/todos/2026-12-02_2/04-main-own",
+          "to": ".novadev/todos/2026-12-02_2/07-main-own"
+2026-12-02_2.01-first-thing.json
+2026-12-02_2.07-main-own.json
+in work — 2 todo(s)
+  ● 2026-12-02_2/01-first-thing — WORKING: claude-code/holder-on-main on <host> (process <pid>, alive), last waypoint just now
+  ● 2026-12-02_2/07-main-own — WORKING: claude-code/holder-on-main on <host> (process <pid>, alive), last waypoint just now
+
+--- in a, status:
+in work — 2 todo(s)
+  ◦ 2026-12-02_2/01-first-thing — WORKING in another worktree: <scratch>/s6m (branch main) — claude-code/holder-on-main, last waypoint just now
+  ◦ 2026-12-02_2/07-main-own — WORKING in another worktree: <scratch>/s6m (branch main) — claude-code/holder-on-main, last waypoint just now
+
+  "ref": "2026-12-02_2/07-main-own",
+  "state": "released",
+  "wasPaused": false,
+      "state": "open"
+      "state": "open"
+      "state": "open"
+  "ref": "2026-12-02_2/01-first-thing",
+  "state": "released",
+  "wasPaused": false,
+      "state": "open"
+      "state": "open"
+      "state": "open"
+
+===== TAKING THE LOCK OVER, then renumbering (beyond the plan). Copy s6n: w holds the first todo; a takes it over with work start --take; then each side tries to renumber
+copy s6n: two todos on main, 2026-12-02_2/01-first-thing and 02-second-thing, committed
+$ nd worktree create w
+$ nd worktree create a
+  "ref": "2026-12-02_2/01-first-thing",
+  "state": "working",
+  "taken": true,
+  "resumed": false,
+  "from": null,
+  "agent": "claude-code/first-holder",
+      "state": "open"
+      "state": "open"
+  "ref": "2026-12-02_2/01-first-thing",
+  "state": "working",
+  "taken": true,
+  "resumed": false,
+  "from": null,
+    "agent": "claude-code/first-holder",
+    "state": "working",
+  "agent": "claude-code/second-holder",
+      "state": "open"
+      "state": "open"
+  "worktree": "<scratch>/s6n-worktrees/a",
+  "state": "working",
+  "agent": "claude-code/second-holder",
+  "error": "2026-12-02_2/01-first-thing is in work here, and it is also on the default branch main under the same name: renumbered now, it would read \"open\" there, with no holder, until the merge. A todo both hold clashes with nothing, so it needs no new number. If it must change: stop the work (`novadev work stop`), then renumber it."
+--- in w (it still has its working.md):
+prompt.md
+working.md
+  "error": "2026-12-02_2/01-first-thing is in work in <scratch>/s6n-worktrees/a (claude-code/second-holder): its lock would go on guarding the old number only. It is renumbered where it is in work, or after that work has stopped."
+in work — 2 todo(s)
+  ● 2026-12-02_2/01-first-thing — WORKING: claude-code/first-holder on <host> (process <pid>, alive), last waypoint just now
+  ◦ 2026-12-02_2/01-first-thing — WORKING in another worktree: <scratch>/s6n-worktrees/a (branch a) — claude-code/second-holder, last waypoint just now
+--- on main:
+in work — 1 todo(s)
+  ◦ 2026-12-02_2/01-first-thing — WORKING in another worktree: <scratch>/s6n-worktrees/a (branch a) — claude-code/second-holder, last waypoint just now
+
+worktrees — 3 (* = this one)

@@ -1,7 +1,7 @@
 ---
 type: Wiki Page
 title: Workflows
-description: "Exact commands to install (bun link), run (bun bin/novadev.ts vs the linked novadev, which is this working tree), test (bun test, ~110–175 s, 870 tests; a tester's tools in tests/tools/), and release a version (the bump places, migrations, migrate-repo + deploy here and in consumer projects); no CI, no hooks, no secrets."
+description: "Exact commands to install (bun link), run (bun bin/novadev.ts vs the linked novadev, which is this working tree), test (bun test, ~110–175 s, 882 tests; a tester's tools in tests/tools/), and release a version (the bump places, migrations, migrate-repo + deploy here and in consumer projects); no CI, no hooks, no secrets."
 tags: [workflows, install, run, test, release, version, deploy, dogfooding]
 sources:
   - resource: repo:package.json
@@ -13,8 +13,8 @@ sources:
   - resource: repo:src/sync.ts
   - resource: repo:src/deploy.ts
   - resource: repo:README.md
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-02T18:23:06+01:00 }
-stale_after: 2027-03-02T18:23:06+01:00
+generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-02T19:25:49+01:00 }
+stale_after: 2027-03-02T19:25:49+01:00
 ---
 
 # Workflows
@@ -42,7 +42,7 @@ No build step, no install step: there are no dependencies. Bun >= 1.4 is require
 ## Test
 
 ```sh
-bun test                     # the whole suite: 870 tests in 46 files, ~110–175 s (verified 2026-12-01, branch same-numbers with master merged in: 172 s)
+bun test                     # the whole suite: 882 tests in 46 files, ~110–175 s (verified 2026-12-02, branch numbers-followups: 156 s)
 bun test tests/work.test.ts  # one file
 bun test -t "novadev work stop"   # by test name
 ```
@@ -60,43 +60,61 @@ Not tests: `bun test` does not run them. They drive what fixtures cannot show �
 of a real project, with real worktrees and real merges. Each prints its usage when it is run
 without arguments. In a copy, run the CLI under test as `bun <this checkout>/bin/novadev.ts …`,
 never the linked `novadev`. Built for round `FEAT-0025-unique-numbers-and-renumber` (rev 1 and
-rev 2, 2026-12-01).
+rev 2, 2026-12-01; rev 3, 2026-12-02).
 
 - `tests/tools/copy-project.sh <source checkout> <new folder> [--worktrees N] [--branches M] [--keep-default]`
   — a throw-away copy: `git clone --no-hardlinks`, the remote removed, branch `main` made and
   checked out, `novadev deploy` of this checkout's CLI (a fresh clone lacks the merge driver).
   `--worktrees` and `--branches` add plain git worktrees and parked branches.
-- `tests/tools/make-clash.sh <copy> [<actor>] [--new-batch] [--todo-only]` — the clash two clones
-  would make: worktree `alpha` makes a feature and a filed todo with novadev and is merged into
-  `main`; worktree `beta` gets, by hand, a feature with the same id, a todo with the same number in
-  a batch of the same name, and a test task. Without `--new-batch` alpha's `file-todo` reuses an
-  open batch of today when the copy has one, and the two todos sit in a batch both sides share (a
-  todo-number clash); with it the batches only share the name (a batch clash). `--todo-only`: two
-  recorded todos and no feature — with `--new-batch` a complete batch.
+- `tests/tools/make-clash.sh <copy> [<actor>] [--new-batch] [--todo-only] [--shared-batch] [--archived]`
+  — the clash two clones would make: worktree `alpha` makes a feature and a filed todo with novadev
+  and is merged into `main`; worktree `beta` gets, by hand, a feature with the same id, a todo with
+  the same number in a batch of the same name, and a test task. WHICH clash the todos make depends
+  on the copy unless you say it: with an open batch of today on `main`, alpha's `file-todo` reuses
+  it and the two todos share a batch (a todo-number clash); without one, alpha's batch is fresh and
+  the batches only share the name (a batch clash). `--shared-batch` gives `main` such an open batch
+  first, `--new-batch` forces a fresh one. `--todo-only`: two recorded todos and no feature — with
+  `--new-batch` a complete batch. `--archived`: after alpha's merge `main` finishes and archives
+  the batch, so the other owner of the number is in the default branch's ARCHIVE.
+- `tests/tools/clash-to-merge.sh <copy> [<actor>] [--merge-main-first] [--no-merge-attempt] [--no-cure]`
+  — after `make-clash.sh`: the check, `doctor` and the gate in `beta`; `novadev worktree merge` and
+  the merge queue from `main` (and whether anything landed); the cure with `renumber clashes` — dry
+  run, real run, `compare`, the archive's diff, `sync`, the checker; then the gate and the merge.
+  `novadev worktree merge` merges `main` INTO the worktree first, so after one attempt "the cure
+  before the default branch is merged in" no longer exists: `--no-merge-attempt` keeps it,
+  `--merge-main-first` is the other order by hand. The answers stay in `<copy>-clash-run/`.
+- `tests/tools/lock-cases.sh <new folder> [<case>…]` — `novadev renumber todo` against the lock of
+  a todo in work: ten cases, each in a fresh copy, one line each (about 8 s for all). Five must be
+  refused or keep the lock (`holder`, `elsewhere`, `batch-lock`, `paused`, `own-todo`); four ask
+  whether one todo ends up in work under two names (`then-start`, `sibling`, `parked-branch`,
+  `paused-travels`: in round rev 3 all four did); `dead-worktree` is the lock of a deleted worktree.
 - `bun tests/tools/renumber-check.ts baseline <project> <folder>` before a renumbering, then
   `bun tests/tools/renumber-check.ts check <project> <answer.json> [<folder>]` after it and after
   `novadev sync`, before the commit — is the renumbering complete, and did nothing else change?
   It compares the files with HEAD by its own token rules, and what `sync --check`, `doctor`,
   `links`, `status`, `todo list`, `features`, `knowledge --stale` and `knowledge --drifted` say
-  with the baseline. Since round rev 2 it also checks the stamps (`generated`, `verified`,
-  `stale_after`) of every concept that is not under `recorded`, every line under `unsure` (on disk,
-  left, holds the old number) and under `read` (changed; every changed line of an authored
-  knowledge page listed, up to 40), and it knows two owners of one number and a cure (the
-  baseline's lines about the number are gone). What differs beyond the number is printed to be
-  read; exit 1 when a check fails. Two answers of one tree (a feature, then a todo) are checked
-  together when they are joined into one `{ "renumbered": [...] }`. On a tree of 8,000 files it
-  takes about 65 s.
+  with the baseline. It also checks the stamps (`generated`, `verified`, `stale_after`) of every
+  concept that is not under `recorded`, and every line under `unsure` (on disk, left, holds the old
+  number). `read`, for a feature, a batch and a todo alike (since round rev 3): every entry with a
+  line number is on disk and changed; EVERY changed authored knowledge page is named, by its first
+  changed lines in order; a page with more changed lines has one `line: 0` entry whose count is
+  right; at most 40 lines carry a number (one per page when more than 40 pages changed), spent
+  page by page. It knows two owners of one number and a cure (the baseline's lines about the
+  number are gone). What differs beyond the number is printed to be read; exit 1 when a check
+  fails. Two answers of one tree (a feature, then a todo) are checked together when they are joined
+  into one `{ "renumbered": [...] }`. On a tree of 8,000 files it takes about 40 s.
   `bun tests/tools/renumber-check.ts compare <dry-run.json> <answer.json>` — does the dry run name
-  what the real run did (folders, paths, mentions, `unsure`, `read`, `outside`)?
+  what the real run did (folders, paths, mentions, the text of `unsure` and `read`, `outside`)?
 - `bun tests/tools/time-commands.ts <folder> <another CLI's bin/novadev.ts> [runs]` — times
   `sync --check`, `doctor` and `file-todo plan` with this checkout's CLI and with another one.
 - `bun tests/tools/audit-numbers.ts <any checkout of a clone>` — what the numbers audit says in
   every worktree of that clone; read-only, so it may be pointed at a real project.
 - `bun tests/tools/numbers-crosscheck.ts <any checkout of a clone>` — a second opinion on that
   audit, with no code of `src/numbers.ts`: every number held twice in a checkout and against the
-  default branch's tip (its archive too), without the audit's exceptions. Read-only. A line it
-  prints that the audit does not say, and that no exception explains, is a duplicate the audit
-  misses.
+  default branch's tip (its archive too), without the audit's exceptions. Since round rev 3 also a
+  batch name that is in `todos/` AND in the archive of one checkout, and two batches of one name
+  that share no todo number. Read-only. A line it prints that the audit does not say, and that no
+  exception explains, is a duplicate the audit misses.
 
 Evidence from a copy of another real project goes into this repository's records with that
 project's names written `<…>` (worktrees, branches, batches, todos, actors, the host name): this
@@ -168,6 +186,10 @@ merged the default branch (the first test round found that case passing; fixed i
 So does `totest --round` on a task branch (todo 2026-11-29_1/02, 2026-12-01): no layout change, but
 `sync --check` now fails where a gate names a closed round — a consumer worktree in that state must
 open the new round before its gate passes again.
+Batch `2026-12-01_6` and todo `2026-12-01_4/01` (2026-12-02) change only what commands refuse and
+print: `renumber todo` refuses a todo in work where its lock would guard one name only, a failed
+gate quotes the PROBLEM lines, and `novadev sync` words the heading of held batches anew. No derived
+file changes.
 
 ## Editing the playbooks
 

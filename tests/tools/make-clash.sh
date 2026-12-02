@@ -2,7 +2,7 @@
 # The clash two CLONES would make, built in a throw-away copy (tests/tools/copy-project.sh) — novadev itself
 # no longer makes it, so the second owner is made BY HAND:
 #
-#   tests/tools/make-clash.sh <copy> [<actor>] [--new-batch] [--todo-only]
+#   tests/tools/make-clash.sh <copy> [<actor>] [--new-batch] [--todo-only] [--shared-batch] [--archived]
 #
 #   - `novadev worktree create alpha` and `beta`, both from main;
 #   - alpha: `features --new alpha-thing` (filled and recorded), a filed todo `alpha-work` with a record that
@@ -18,20 +18,32 @@
 #   --todo-only   no feature, no test task: two recorded todos with one number (`**Feature:** none`). With
 #                 --new-batch the batch holds nothing else, so after a merge it is COMPLETE — the case in
 #                 which round rev 1 saw no line at all about the number.
+#   --shared-batch  (round rev 3) main first gets an OPEN batch of today — one filed todo `open-thing`,
+#                 committed before the worktrees are made — so alpha's `file-todo` reuses it and the clash is
+#                 a TODO NUMBER in a batch both sides share, on any tree. Without it the kind of the clash
+#                 depends on the copy: a batch NAME when no open batch of today exists (alpha's is fresh).
+#   --archived    (round rev 3) after alpha is merged, main records what is still open in that batch and
+#                 archives it (`novadev archive <batch>`), committed: the OTHER OWNER of the number is then
+#                 in the ARCHIVE of the default branch — the case in which round rev 3 saw
+#                 `novadev worktree merge` and the merge queue land the clash.
 #
 # It prints the id, the batch and the two worktree folders. The CLI is this checkout's bin/novadev.ts.
 set -euo pipefail
 
 cli="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/bin/novadev.ts"
-copy="$(cd "${1:?usage: make-clash.sh <copy> [<actor>] [--new-batch] [--todo-only]}" && pwd)"
+copy="$(cd "${1:?usage: make-clash.sh <copy> [<actor>] [--new-batch] [--todo-only] [--shared-batch] [--archived]}" && pwd)"
 shift
 actor="claude-code/claude-fable-5-2-tester"
 new_batch=""
 todo_only=0
+shared_batch=0
+archived=0
 for arg in "$@"; do
   case "$arg" in
     --new-batch) new_batch="--new-batch" ;;
     --todo-only) todo_only=1 ;;
+    --shared-batch) shared_batch=1 ;;
+    --archived) archived=1 ;;
     --*) echo "make-clash.sh: unknown option $arg" >&2; exit 2 ;;
     *) actor="$arg" ;;
   esac
@@ -40,6 +52,13 @@ nd() { bun "$cli" "$@"; }
 tmp="$(mktemp -d)"
 
 cd "$copy"
+record() { printf '# ai_completed — %s\n\n**Date:** %s\n**Feature:** none — a fixture\n\n## What I did\nA fixture.\n\n## Placement\nnothing new placed\n' "$(basename "$1" | sed 's/^[0-9]*-//')" "$(date +%F)" > "$1/ai_completed.md"; }
+if [ "$shared_batch" = 1 ]; then
+  if [ -n "$new_batch" ]; then echo "make-clash.sh: --shared-batch and --new-batch contradict each other" >&2; exit 2; fi
+  echo '{ "parts": [ { "slug": "open-thing", "title": "An open thing", "request": "An open todo of today (clash fixture): alpha files into its batch." } ] }' > "$tmp/open-todo.json"
+  nd file-todo file "$tmp/open-todo.json" --new-batch >/dev/null
+  git add -A && git commit -q -m "main: an open todo of today (clash fixture)"
+fi
 nd worktree create alpha >/dev/null
 nd worktree create beta >/dev/null
 alpha="$copy-worktrees/alpha"
@@ -69,6 +88,14 @@ git add -A && git commit -q -m "alpha: $id-alpha-thing and $ref"
 cd "$copy"
 git merge -q --no-edit alpha
 nd sync --after-merge >/dev/null
+if [ "$archived" = 1 ]; then
+  # The other owner goes into the archive of the default branch: record what is still open there, then archive.
+  for dir in ".novadev/todos/$batch"/[0-9]*-*/; do [ -e "${dir}ai_completed.md" ] || record "${dir%/}"; done
+  nd sync >/dev/null || true
+  nd archive "$batch" >/dev/null
+  nd sync >/dev/null || true
+  git add -A && git commit -q -m "main: $batch finished and archived (clash fixture)"
+fi
 
 # --- beta: the second owner of the same numbers, made by hand, before main is merged
 cd "$beta"
@@ -90,4 +117,4 @@ fi
 nd sync >/dev/null || true
 git add -A && git commit -q -m "beta: $id-beta-thing and $batch/$number-beta-work, by hand"
 rm -rf "$tmp"
-echo "clash: id=$id batch=$batch number=$number alpha=$alpha beta=$beta"
+echo "clash: id=$id batch=$batch number=$number alpha=$alpha beta=$beta$([ "$archived" = 1 ] && echo " (the batch is archived on main)")"

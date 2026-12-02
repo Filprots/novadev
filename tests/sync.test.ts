@@ -137,8 +137,26 @@ describe('sync', () => {
     todo(root, '2026-10-01_1/01-thing', { 'ai_completed.md': completed('01-thing') });
     const result = run(root, 'sync');
     expect(result.code).toBe(0);
-    expect(result.stdout).toContain('complete, held in todos/ for 3 more day(s)');
+    // The number is the setting; what is left is said per batch, by its date.
+    const today = new Date().toLocaleDateString('sv-SE');
+    const due = new Date(Date.parse(`${today}T00:00:00Z`) + 3 * 86400000).toISOString().slice(0, 10);
+    expect(result.stdout).toContain(`\ncomplete, held in todos/ for 3 day(s) after it is done, so recent work stays visible:\n  ✓ 2026-10-01_1 — done ${today}, archives ${due}\n`);
     expect(exists(root, '.novadev/todos/2026-10-01_1/completed.md')).toBe(true);
     expect(result.stdout).toContain('sync: clean. ✓');
+  });
+
+  test('a batch whose date has passed and that is still in todos/ is not said to be held for more days', () => {
+    const root = project({ archiveGraceDays: 3 });
+    todo(root, '2026-10-01_1/01-thing', { 'ai_completed.md': completed('01-thing') });
+    expect(run(root, 'sync').code).toBe(0);
+    // Finished long ago, and nothing archived it: `--check` moves nothing (a task branch does not either).
+    const marker = '.novadev/todos/2026-10-01_1/completed.md';
+    write(root, marker, read(root, marker).replaceAll(new Date().toLocaleDateString('sv-SE'), '2026-01-01'));
+    const check = run(root, 'sync', '--check');
+    expect(check.stdout).toContain(
+      '\ncomplete, held in todos/ for 3 day(s) after it is done, so recent work stays visible:\n' +
+        '  ✓ 2026-10-01_1 — done 2026-01-01, held until 2026-01-04: the next `novadev sync` on the default branch archives it\n',
+    );
+    expect(check.stdout).not.toContain('more day(s)');
   });
 });

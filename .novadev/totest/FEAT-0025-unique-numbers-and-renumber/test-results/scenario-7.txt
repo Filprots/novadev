@@ -1,0 +1,18 @@
+## Scenario 7 — The heading of held batches says nothing that is not true
+
+pass — the heading and every line under it said what was true, on a task branch and on main, before and after a batch passed its date. Nothing says "more day(s)".
+
+- Step 1 (copy s7, seven finished batches in todos/; today 2026-12-02; the setting is the default, 3). On the task branch `sync --check` and `sync`, and on main `sync --check`, all print: "complete, held in todos/ for 3 day(s) after it is done, so recent work stays visible:" and per batch "✓ 2026-11-12_1 — done 2026-12-01, archives 2026-12-04" … "✓ 2026-12-02_1 — done 2026-12-02, archives 2026-12-05". Every date is ahead.
+- Step 2: `completed:` of 2026-12-01_1 set back to 2026-11-17, committed, merged into the task branch. All three commands: "✓ 2026-12-01_1 — done 2026-11-17, held until 2026-11-20: the next `novadev sync` on the default branch archives it"; the other six unchanged. On the task branch `novadev sync` also says first "not archived here — this is branch t, not main; main archives 1 item(s) after the merge: todos/2026-12-01_1 → archive/2026/todos/2026-12-01_1", and the folder stays. Then `novadev sync` on main: "archived: 1 item(s)", the folder is in archive/2026/todos/, and the batch is no longer listed — by that run and by the next `sync --check`.
+
+Beyond the steps, all as it should be:
+- The riskiest thing the gate names ("wrong if something else holds the batch back"): I tried to hold an old finished batch back with a lock from a worktree. `novadev work start` on a todo of a finished batch is refused ("Batch 2026-12-01_2 is finished (completed.md) — a new request gets a new batch …"), and `novadev sync` on main archived the batch as the line had promised.
+- The setting changed after the batches were finished (copy s7b, `archiveGraceDays` 7): the heading says "for 7 day(s) after it is done" and each batch "archives 2026-12-08" — heading and dates agree. The marker file still said `archive-after: 2026-12-04` until `novadev sync` rewrote it.
+- The day itself (`archiveGraceDays` 1): a batch done yesterday reads "held until 2026-12-02: the next `novadev sync` on the default branch archives it" on the task branch and on main, a batch done today "archives 2026-12-03"; `novadev sync` on main archived the six that were due and kept the one of today.
+
+One case where the line is NOT true is FINDING 5 of scenario 3, not this todo's doing: a batch whose name is already in the archive is listed "✓ … archives <date>", and on that date `novadev sync` on main stops with "archive already contains …".
+
+**Tested by:** claude-code/claude-fable-5-2-tester
+
+
+Attached: scenario-7-s7-evidence.txt
