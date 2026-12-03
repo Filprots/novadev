@@ -15,8 +15,8 @@ superseded-by: []
 conflicts-with: []
 sources:
   - resource: todo:2026-11-29_1/01-parallel-worktrees-same-numbers
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T10:52:44+01:00 }
-stale_after: 2027-12-03T10:52:44+01:00
+generated: { by: claude-code/claude-opus-5-5-tester, at: 2026-12-03T11:27:23+01:00 }
+stale_after: 2027-12-03T11:27:23+01:00
 ---
 
 # FEAT-0025 — Unique numbers across worktrees, and novadev renumber
@@ -124,6 +124,7 @@ then make the folder".
 - 2026-12-02 — three findings of the third test round: a clash with a batch the default branch has archived is a problem before and after the default branch is merged in, and `renumber batch` cures it; a todo another place has is not renumbered on a task branch; a lock that is only a file refuses (`2026-12-02_3/01`, `02`, `03`)
 - 2026-12-02 — test round rev 4, by a tester: passed with follow-ups. The three fixes hold as their briefs asked, in the real flows: the two shapes of an archived batch do not land in any order (`novadev worktree merge`, the queue alone, the cure before and after the default branch is merged in), the cure works and main archives the renamed batch on its day; the three cases of a shared todo are refused and the exception has no dead end; a lock that is only a file refuses on main, in a worktree and in a clone. On a large real clone (46 worktrees, 36 still carrying batches its default branch has archived) the new PROBLEM is said for the one worktree that really added a todo to an archived batch, and for no other. Six follow-ups beyond the plan, batch `2026-12-02_5` — the first: a batch name held twice still lands when the folder names of its todos are the same as the archived batch's (`2026-12-02_3/01`, `02`, `03` confirmed; the tester's tools: `2026-12-02_4/01-test-tools-feat-0025-round-4`)
 - 2026-12-03 — the six findings of the fourth test round: what a task branch added is asked of where it left the default branch, not of folder names (a batch that only shares folder names with an archived one is a problem; a worktree that added nothing is not); `renumber batch` keeps every byte of an archived batch and asks the locks; another worktree that shows a todo or a batch refuses its renumbering on a task branch (the owner's decision); five small things (`2026-12-02_5/01` to `06`)
+- 2026-12-03 — test round rev 5, by a tester: passed with follow-ups. The six fixes hold: two batches that only share folder names never land, in any order or flow, and no renumbering changes the archive; `renumber batch` asks every lock, and no todo was ever in work under two names; another worktree refuses in both, and the parked branch keeps the exception. On a large real clone (50 worktrees, 42 carrying archived batches) the audit makes 2 reports, both true, and none for a stale worktree, also after main follows its own NEXT ACTIONs. Four follow-ups, batch `2026-12-03_2` — the first: the cure of the same-folder shape is refused while a stale worktree carries the archived batch, because `renumber batch` still asks other worktrees by folder name (`2026-12-02_5/01` to `06` confirmed; the tester's tools: `2026-12-03_1/01-test-tools-feat-0025-round-5`)
 
 ## Known limits
 
@@ -176,6 +177,17 @@ renumbering on a task branch; the exception stays for branches nobody has checke
   decide, as before.
 - A todo or a batch that the default branch moved since the branch left it cannot be renumbered on
   that branch: merge the default branch in, and git moves it.
+
+The fifth test round (rev 5) confirmed the six fixes and found, beyond its plan (batch `2026-12-03_2`):
+
+- **The cure of two batches that only share folder names is refused** while another worktree still
+  carries the ARCHIVED batch: `renumber batch` asks whether another worktree shows the batch by
+  folder name, and its way on (`git merge <that worktree>`) conflicts. `novadev worktree sync` of
+  that worktree is the way out, and is not named (`2026-12-03_2/01`).
+- **The merge-base rule is not yet everywhere:** `doctor`'s archive line in a worktree that added
+  nothing (`2026-12-03_2/02`), and the features' "duplicate id" line and `renumber feature` after
+  main cures a feature (`2026-12-03_2/03`).
+- Three small things (`2026-12-03_2/04`).
 
 ## Open questions
 

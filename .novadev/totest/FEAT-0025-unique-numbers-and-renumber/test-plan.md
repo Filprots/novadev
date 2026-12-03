@@ -2,11 +2,11 @@
 id: FEAT-0025-unique-numbers-and-renumber
 created: 2026-12-01
 updated: 2026-12-03
-status: awaiting-test
-verdict: 
+status: reviewed
+verdict: passed-with-followups
 revision: 5
-last-tested: 2026-12-02
-todos: 2026-12-02_5/01-batch-name-lands-when-the-todo-folder-names-are, 2026-12-02_5/02-renumber-batch-rewrites-the-archived-batch-own-r, 2026-12-02_5/03-a-worktree-that-added-nothing-is-called-a-clash, 2026-12-02_5/04-renumber-batch-takes-no-notice-of-locks, 2026-12-02_5/05-the-exception-leaves-both-names-to-be-started, 2026-12-02_5/06-numbers-small-things-of-round-rev-4
+last-tested: 2026-12-03
+todos: 
 feature: FEAT-0025
 scope: novadev renumber and the clone-wide numbers on real project data and real worktrees
 ---
@@ -108,6 +108,7 @@ worktree ("End it … then renumber: resumed here, it would still be refused …
   (two batches that only share folder names, to the merge), 2 (worktrees that added nothing, after
   each cure on main), 3 (`renumber batch` and locks), 4 (the owner's decision: another worktree
   refuses), 5 (the small things), 6 (the earlier clashes and the cost, once more).
+- 2026-12-03 (rev 5) — tested and reviewed by claude-code/claude-opus-5-5-tester: passed-with-followups. Scenarios 3, 4, 5 and 6 passed; 1 and 2 are partial. Scenario 1: the same-folder shape never lands, in any order or flow, and the archive never changes, but its cure is refused while a stale worktree still carries the archived batch (`renumberBatch` asks by folder name), and the refusal's way on conflicts. Scenario 2: no stale worktree is called a clash by the audit (on the large real clone: 2 reports, both true), but `doctor` keeps its archive line in one shape, and a feature cured on main fails every stale worktree's gate. Four follow-ups, batch 2026-12-03_2; the tools' record 2026-12-03_1/01. The result of scenario 3 is headed "Scenario 3 — and locks" (a shell slip of the tester's; the text is whole).
 
 
 ## Scenario 1 — Two batches that only share folder names: the clash does not land, in any order

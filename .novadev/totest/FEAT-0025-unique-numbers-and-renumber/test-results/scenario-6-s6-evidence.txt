@@ -1,0 +1,927 @@
+Scenario 6 — evidence (tester claude-code/claude-opus-5-5-tester, 2026-12-03, round rev 5). CLI under test: branch numbers-round4 at ef56a2c (code as in 2d615c5); the other CLI of step 2: the default branch master's checkout (novadev 0.18.0). Every run is on a throw-away copy; <scratch> is the tester's temp folder.
+
+=================== s6-01-fbA: copy-project.sh; make-clash.sh ; clash-to-merge.sh 
+clash: id=FEAT-0026 batch=2026-12-03_1 number=01 alpha=<scratch>/s6/fbA-worktrees/alpha beta=<scratch>/s6/fbA-worktrees/beta
+
+===== in beta: novadev sync --check — the lines that name what is wrong, and the count
+[sync --check exit 1]
+3:  ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one)
+4:  ✗ todos/2026-12-03_1: there is another batch of this name on the default branch main (01-alpha-work) — the merge would leave one name with two batches. Renumber yours on this branch, before the merge: `novadev renumber batch 2026-12-03_1` (`novadev renumber clashes` does every one)
+29:sync --check: ✗ 2 problem(s)
+
+===== in beta: novadev doctor — the same lines
+[doctor exit 1]
+2:  ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one)
+3:  ✗ todos/2026-12-03_1: there is another batch of this name on the default branch main (01-alpha-work) — the merge would leave one name with two batches. Renumber yours on this branch, before the merge: `novadev renumber batch 2026-12-03_1` (`novadev renumber clashes` does every one)
+
+===== in beta: novadev worktree gate beta — whole
+$ nd worktree gate beta
+✗ gate FAILED for beta
+  - project: `novadev sync --check` failed:
+      ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one)
+      ✗ todos/2026-12-03_1: there is another batch of this name on the default branch main (01-alpha-work) — the merge would leave one name with two batches. Renumber yours on this branch, before the merge: `novadev renumber batch 2026-12-03_1` (`novadev renumber clashes` does every one)
+      sync --check: ✗ 2 problem(s)
+  ran:
+    project: novadev sync --check → FAILED (exit 1)
+[exit 1]
+
+===== from the main checkout: novadev worktree merge beta --yes — whole (it merges main INTO beta first)
+$ nd worktree merge beta --yes
+✓ on the newest default branch — project: up to date with main
+  novadev sync --after-merge: PROBLEMS — run `novadev sync` in <scratch>/s6/fbA-worktrees/beta: after merge: committed 6 file(s) of .novadev/ as f11c0c5
+✗ gate FAILED for beta
+  - project: `novadev sync --check` failed:
+      ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one)
+      ✗ todos/2026-12-03_1/01-beta-work: "2026-12-03_1/01" is 01-alpha-work on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-03_1/01-beta-work` (`novadev renumber clashes` does every one)
+      sync --check: ✗ 2 problem(s)
+  ran:
+    project: novadev sync --check → FAILED (exit 1)
+✗ the checks failed on the merged result — nothing merged. Back to the builder: fix it in the worktree, then queue it again.
+[exit 1]
+
+===== the merge queue: queue add beta, queue run, queue list — whole
+$ nd worktree queue add beta
+✓ beta queued for merge — place 1 of 1
+  The lead runs the queue: novadev worktree queue run
+[exit 0]
+$ nd worktree queue run
+— beta
+  ✗ gate FAILED for beta
+    - project: `novadev sync --check` failed:
+      ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one)
+      ✗ todos/2026-12-03_1/01-beta-work: "2026-12-03_1/01" is 01-alpha-work on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-03_1/01-beta-work` (`novadev renumber clashes` does every one)
+      sync --check: ✗ 2 problem(s)
+    ran:
+      project: novadev sync --check → FAILED (exit 1)
+  ✗ the checks failed on the merged result — nothing merged. Back to the builder: fix it in the worktree, then queue it again.
+  ✗ beta failed — nothing of it merged; the queue goes on
+merge queue: 0 landed, 1 failed, 0 still waiting
+[exit 1]
+$ nd worktree queue list
+ ✗ beta  FAILED 2026-12-03T10:19:12.600Z — the checks failed on the merged result: project: `novadev sync --check` failed: ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one) (fix in the worktree, then: novadev worktree queue add beta)
+[exit 0]
+main's tip before: 0132d00; now: 0132d00 — nothing landed
+what main holds of the fixture: 1 feature(s) alpha/beta; todos: todos/2026-12-03_1/01-alpha-work 
+
+===== the cure in beta: baseline; novadev renumber clashes --dry-run; the real run --by claude-code/claude-opus-5-5-tester; compare
+baseline of <scratch>/s6/fbA-worktrees/beta written to <scratch>/s6/fbA-clash-run/baseline
+[renumber clashes --dry-run exit 0]
+git status lines after the dry run: 0
+[renumber clashes --by exit 0]
+$ bun <branch checkout>/tests/tools/renumber-check.ts compare <scratch>/s6/fbA-clash-run/dry.json <scratch>/s6/fbA-clash-run/real.json
+
+feature FEAT-0026-beta-thing → FEAT-0027-beta-thing
+
+todo 2026-12-03_1/01-beta-work → 2026-12-03_1/02-beta-work
+
+renumber-check compare: the dry run names what the real run did
+[exit 0]
+
+feature FEAT-0026-beta-thing → FEAT-0027-beta-thing: moved 2, rewritten 11, unsure 954, read 0, recorded ["features/FEAT-0027-beta-thing/feature.md"]
+  rewritten: .novadev/knowledge/features/FEAT-0026-alpha-thing/tests.md (1)
+             .novadev/knowledge/features/FEAT-0027-beta-thing/feature.md (2)
+             .novadev/knowledge/features/FEAT-0027-beta-thing/tests.md (5)
+             .novadev/knowledge/features/FEAT-0027-beta-thing/work.md (4)
+             .novadev/knowledge/features/index.md (1)
+             .novadev/knowledge/log.md (1)
+             .novadev/todos/2026-12-03_1/01-beta-work/ai_completed.md (2)
+             .novadev/todos/2026-12-03_1/01-beta-work/ai_needstest.md (2)
+             .novadev/todos/2026-12-03_1/01-beta-work/prompt.md (1)
+             .novadev/totest/FEAT-0027-beta-thing/test-plan.md (3)
+             .novadev/totest/FEAT-0027-beta-thing/test-results/README.md (2)
+  unsure, by folder: {".novadev/knowledge/log.md":2,".novadev/archive/2026":919,".novadev/knowledge/memories":3,".novadev/todos/2026-11-29_1":3,".novadev/todos/2026-12-01_2":8,".novadev/todos/2026-12-01_3":2,".novadev/todos/2026-12-01_6":11,".novadev/todos/2026-12-02_3":3,".novadev/todos/2026-12-03_1":2,".novadev/totest/FEAT-0025-unique-numbers-and-renumber":1}
+  unsure lines that hold the WHOLE old name (FEAT-0026-beta-thing): 469
+  read: null
+  next:
+    - Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).
+    - Read the lines under "unsure": each names FEAT-0026 where novadev could not tell which feature is meant (FEAT-0026-alpha-thing has that id too). Change the ones that mean FEAT-0027-beta-thing. The last 953 of them were there before this branch made FEAT-0026-beta-thing: they cannot mean it.
+    - Files outside .novadev/ name FEAT-0026 too (under "outside"): novadev did not touch them — read them.
+
+todo 2026-12-03_1/01-beta-work → 2026-12-03_1/02-beta-work: moved 1, rewritten 4, unsure 1, read 0, recorded []
+  rewritten: .novadev/knowledge/features/FEAT-0026-alpha-thing/work.md (1)
+             .novadev/knowledge/features/FEAT-0027-beta-thing/work.md (1)
+             .novadev/todos/2026-12-03_1/02-beta-work/ai_completed.md (1)
+             .novadev/totest/FEAT-0027-beta-thing/test-plan.md (1)
+  unsure, by folder: {".novadev/todos/2026-12-03_1":1}
+  unsure lines that hold the WHOLE old name (01-beta-work): 0
+  read: null
+  next:
+    - Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).
+    - Read the lines under "unsure": each says "2026-12-03_1/01", which named 2 todos (01-beta-work, 01-alpha-work). Change the ones that mean 02-beta-work to "2026-12-03_1/02".
+
+left: null
+nothing: null   error: null
+
+===== what changed in the archive (old evidence: nothing may change on a task branch), and git status
+$ git diff --stat -- .novadev/archive
+[exit 0]
+$ git status --short
+ M .novadev/knowledge/features/FEAT-0026-alpha-thing/tests.md
+ M .novadev/knowledge/features/FEAT-0026-alpha-thing/work.md
+ D .novadev/knowledge/features/FEAT-0026-beta-thing/feature.md
+ D .novadev/knowledge/features/FEAT-0026-beta-thing/tests.md
+ D .novadev/knowledge/features/FEAT-0026-beta-thing/work.md
+ M .novadev/knowledge/features/index.md
+ M .novadev/knowledge/log.md
+ D .novadev/todos/2026-12-03_1/01-beta-work/ai_completed.md
+ D .novadev/todos/2026-12-03_1/01-beta-work/ai_needstest.md
+ D .novadev/todos/2026-12-03_1/01-beta-work/prompt.md
+ D .novadev/totest/FEAT-0026-beta-thing/test-plan.md
+ D .novadev/totest/FEAT-0026-beta-thing/test-results/README.md
+?? .novadev/knowledge/features/FEAT-0027-beta-thing/
+?? .novadev/todos/2026-12-03_1/02-beta-work/
+?? .novadev/totest/FEAT-0027-beta-thing/
+[exit 0]
+
+===== novadev sync, then tests/tools/renumber-check.ts check with the baseline
+[sync exit 0]
+1:derived: regenerated 4 file(s)
+$ bun <branch checkout>/tests/tools/renumber-check.ts check . <scratch>/s6/fbA-clash-run/real.json <scratch>/s6/fbA-clash-run/baseline
+       .novadev/knowledge/features/FEAT-0026-alpha-thing/tests.md: 1 line(s) are new or differ beyond the number, 1 line(s) of HEAD are gone (26 → 26 lines)
+         - - `totest/FEAT-0026-beta-thing` — rev 1, 2 scenario(s), awaiting the human
+         + (none — nothing is waiting on a human right now)
+       .novadev/knowledge/features/FEAT-0026-alpha-thing/work.md: 0 line(s) are new or differ beyond the number, 1 line(s) of HEAD are gone (27 → 26 lines)
+         - - `2026-12-03_1/01-beta-work` — needstest · 2026-12-03
+       .novadev/knowledge/features/FEAT-0027-beta-thing/feature.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (42 → 42 lines)
+         - generated: { by: claude-code/claude-opus-5-5-tester, at: 2026-12-03T11:19:05+01:00 }
+         - stale_after: 2027-12-03T11:19:05+01:00
+         + generated: { by: claude-code/claude-opus-5-5-tester, at: 2026-12-03T11:19:16+01:00 }
+         + stale_after: 2027-12-03T11:19:16+01:00
+       .novadev/knowledge/features/FEAT-0027-beta-thing/work.md: 0 line(s) are new or differ beyond the number, 1 line(s) of HEAD are gone (27 → 26 lines)
+         - - `2026-12-03_1/01-alpha-work` — completed · 2026-12-03
+       .novadev/knowledge/log.md: 1 line(s) are new or differ beyond the number, 0 line(s) of HEAD are gone (210 → 211 lines)
+         + * **Update**: [Beta thing](features/FEAT-0027-beta-thing/feature.md) — Renumbered: FEAT-0026-beta-thing is now FEAT-0027-beta-thing (`novadev renumber feature`). (claude-code/claude-opus-5-5-tester)
+       .novadev/todos/2026-12-03_1/02-beta-work/ai_completed.md: 1 line(s) are new or differ beyond the number, 1 line(s) of HEAD are gone (11 → 11 lines)
+         - The beta thing (FEAT-0026), for the clash fixture. See `2026-12-03_1/01` and `2026-12-03_1/01-beta-work`.
+         + The beta thing (FEAT-0027), for the clash fixture. See `2026-12-03_1/01` and `2026-12-03_1/02-beta-work`.
+       * **Update**: [Beta thing](features/FEAT-0027-beta-thing/feature.md) — Renumbered: FEAT-0026-beta-thing is now FEAT-0027-beta-thing (`novadev renumber feature`). (claude-code/claude-opus-5-5-tester)
+       -   → knowledge/features/FEAT-0026-beta-thing: feature-status "planned" but completed work links to it — advance it (loop phase 7)
+       -   · knowledge/features/FEAT-0026-beta-thing: feature-status "planned" but completed work links to it — advance it
+       -   · knowledge/features/FEAT-0026-beta-thing: feature-status "planned" but completed work links to it — advance it
+
+renumber-check: every check passed
+[exit 0]
+02a98da beta: renumbered (novadev renumber clashes)
+
+===== after the cure: the check, the gate, the merge from main, and what main holds
+(no line above: the check names nothing)
+$ nd worktree gate beta
+✓ gate passed for beta
+  ran:
+    project: novadev sync --check → ok
+  The merge request still names the targeted checks you ran, with their results (novadev worktree mr).
+[exit 0]
+$ nd worktree merge beta --yes
+✓ the gate passed on the merged result
+✓ merged beta into project main
+  novadev sync --after-merge: nothing in .novadev/ needed regenerating — no commit
+Next: novadev worktree remove beta. Pushing is not novadev's.
+[exit 0]
+main's tip before: 0132d00; now: bf314a5
+FEAT-0026-alpha-thing
+FEAT-0027-beta-thing
+todos/2026-12-03_1/01-alpha-work
+todos/2026-12-03_1/02-beta-work
+(no line above: the check on main names nothing)
+
+=================== s6-01-fbB: copy-project.sh; make-clash.sh ; clash-to-merge.sh --merge-main-first
+clash: id=FEAT-0026 batch=2026-12-03_1 number=01 alpha=<scratch>/s6/fbB-worktrees/alpha beta=<scratch>/s6/fbB-worktrees/beta
+
+===== order B: in beta git merge main, then novadev sync --after-merge
+$ git merge -q --no-edit main
+Auto-merging .novadev/knowledge/features/index.md
+Auto-merging .novadev/knowledge/log.md
+[exit 0]
+
+after merge: committed 6 file(s) of .novadev/ as 0cfd4bc
+[exit 1]
+0cfd4bc novadev sync after merge — 6 file(s) in .novadev/ regenerated
+44cf418 Merge branch 'main' into beta
+
+===== in beta: novadev sync --check — the lines that name what is wrong, and the count
+[sync --check exit 1]
+3:  ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one)
+4:  ✗ todos/2026-12-03_1/01-beta-work: "2026-12-03_1/01" is 01-alpha-work on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-03_1/01-beta-work` (`novadev renumber clashes` does every one)
+31:sync --check: ✗ 2 problem(s)
+
+===== in beta: novadev doctor — the same lines
+[doctor exit 1]
+2:  ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one)
+3:  ✗ todos/2026-12-03_1/01-beta-work: "2026-12-03_1/01" is 01-alpha-work on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-03_1/01-beta-work` (`novadev renumber clashes` does every one)
+
+===== in beta: novadev worktree gate beta — whole
+$ nd worktree gate beta
+✗ gate FAILED for beta
+  - project: `novadev sync --check` failed:
+      ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one)
+      ✗ todos/2026-12-03_1/01-beta-work: "2026-12-03_1/01" is 01-alpha-work on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-03_1/01-beta-work` (`novadev renumber clashes` does every one)
+      sync --check: ✗ 2 problem(s)
+  ran:
+    project: novadev sync --check → FAILED (exit 1)
+[exit 1]
+
+===== from the main checkout: novadev worktree merge beta --yes — whole (it merges main INTO beta first)
+$ nd worktree merge beta --yes
+✗ gate FAILED for beta
+  - project: `novadev sync --check` failed:
+      ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one)
+      ✗ todos/2026-12-03_1/01-beta-work: "2026-12-03_1/01" is 01-alpha-work on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-03_1/01-beta-work` (`novadev renumber clashes` does every one)
+      sync --check: ✗ 2 problem(s)
+  ran:
+    project: novadev sync --check → FAILED (exit 1)
+✗ the checks failed on the merged result — nothing merged. Back to the builder: fix it in the worktree, then queue it again.
+[exit 1]
+
+===== the merge queue: queue add beta, queue run, queue list — whole
+$ nd worktree queue add beta
+✓ beta queued for merge — place 1 of 1
+  The lead runs the queue: novadev worktree queue run
+[exit 0]
+$ nd worktree queue run
+— beta
+  ✗ gate FAILED for beta
+    - project: `novadev sync --check` failed:
+      ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one)
+      ✗ todos/2026-12-03_1/01-beta-work: "2026-12-03_1/01" is 01-alpha-work on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-03_1/01-beta-work` (`novadev renumber clashes` does every one)
+      sync --check: ✗ 2 problem(s)
+    ran:
+      project: novadev sync --check → FAILED (exit 1)
+  ✗ the checks failed on the merged result — nothing merged. Back to the builder: fix it in the worktree, then queue it again.
+  ✗ beta failed — nothing of it merged; the queue goes on
+merge queue: 0 landed, 1 failed, 0 still waiting
+[exit 1]
+$ nd worktree queue list
+ ✗ beta  FAILED 2026-12-03T10:19:12.827Z — the checks failed on the merged result: project: `novadev sync --check` failed: ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one) (fix in the worktree, then: novadev worktree queue add beta)
+[exit 0]
+main's tip before: 3ec325c; now: 3ec325c — nothing landed
+what main holds of the fixture: 1 feature(s) alpha/beta; todos: todos/2026-12-03_1/01-alpha-work 
+
+===== the cure in beta: baseline; novadev renumber clashes --dry-run; the real run --by claude-code/claude-opus-5-5-tester; compare
+baseline of <scratch>/s6/fbB-worktrees/beta written to <scratch>/s6/fbB-clash-run/baseline
+[renumber clashes --dry-run exit 0]
+git status lines after the dry run: 0
+[renumber clashes --by exit 0]
+$ bun <branch checkout>/tests/tools/renumber-check.ts compare <scratch>/s6/fbB-clash-run/dry.json <scratch>/s6/fbB-clash-run/real.json
+
+feature FEAT-0026-beta-thing → FEAT-0027-beta-thing
+
+todo 2026-12-03_1/01-beta-work → 2026-12-03_1/02-beta-work
+
+renumber-check compare: the dry run names what the real run did
+[exit 0]
+
+feature FEAT-0026-beta-thing → FEAT-0027-beta-thing: moved 2, rewritten 11, unsure 954, read 0, recorded ["features/FEAT-0027-beta-thing/feature.md"]
+  rewritten: .novadev/knowledge/features/FEAT-0026-alpha-thing/tests.md (1)
+             .novadev/knowledge/features/FEAT-0027-beta-thing/feature.md (2)
+             .novadev/knowledge/features/FEAT-0027-beta-thing/tests.md (5)
+             .novadev/knowledge/features/FEAT-0027-beta-thing/work.md (4)
+             .novadev/knowledge/features/index.md (1)
+             .novadev/knowledge/log.md (1)
+             .novadev/todos/2026-12-03_1/01-beta-work/ai_completed.md (2)
+             .novadev/todos/2026-12-03_1/01-beta-work/ai_needstest.md (2)
+             .novadev/todos/2026-12-03_1/01-beta-work/prompt.md (1)
+             .novadev/totest/FEAT-0027-beta-thing/test-plan.md (3)
+             .novadev/totest/FEAT-0027-beta-thing/test-results/README.md (2)
+  unsure, by folder: {".novadev/knowledge/log.md":2,".novadev/archive/2026":919,".novadev/knowledge/memories":3,".novadev/todos/2026-11-29_1":3,".novadev/todos/2026-12-01_2":8,".novadev/todos/2026-12-01_3":2,".novadev/todos/2026-12-01_6":11,".novadev/todos/2026-12-02_3":3,".novadev/todos/2026-12-03_1":2,".novadev/totest/FEAT-0025-unique-numbers-and-renumber":1}
+  unsure lines that hold the WHOLE old name (FEAT-0026-beta-thing): 469
+  read: null
+  next:
+    - Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).
+    - Read the lines under "unsure": each names FEAT-0026 where novadev could not tell which feature is meant (FEAT-0026-alpha-thing has that id too). Change the ones that mean FEAT-0027-beta-thing. The last 953 of them were there before this branch made FEAT-0026-beta-thing: they cannot mean it.
+    - Files outside .novadev/ name FEAT-0026 too (under "outside"): novadev did not touch them — read them.
+
+todo 2026-12-03_1/01-beta-work → 2026-12-03_1/02-beta-work: moved 1, rewritten 4, unsure 1, read 0, recorded []
+  rewritten: .novadev/knowledge/features/FEAT-0026-alpha-thing/work.md (1)
+             .novadev/knowledge/features/FEAT-0027-beta-thing/work.md (1)
+             .novadev/todos/2026-12-03_1/02-beta-work/ai_completed.md (1)
+             .novadev/totest/FEAT-0027-beta-thing/test-plan.md (1)
+  unsure, by folder: {".novadev/todos/2026-12-03_1":1}
+  unsure lines that hold the WHOLE old name (01-beta-work): 0
+  read: null
+  next:
+    - Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).
+    - Read the lines under "unsure": each says "2026-12-03_1/01", which named 2 todos (01-beta-work, 01-alpha-work). Change the ones that mean 02-beta-work to "2026-12-03_1/02".
+
+left: null
+nothing: null   error: null
+
+===== what changed in the archive (old evidence: nothing may change on a task branch), and git status
+$ git diff --stat -- .novadev/archive
+[exit 0]
+$ git status --short
+ M .novadev/knowledge/features/FEAT-0026-alpha-thing/tests.md
+ M .novadev/knowledge/features/FEAT-0026-alpha-thing/work.md
+ D .novadev/knowledge/features/FEAT-0026-beta-thing/feature.md
+ D .novadev/knowledge/features/FEAT-0026-beta-thing/tests.md
+ D .novadev/knowledge/features/FEAT-0026-beta-thing/work.md
+ M .novadev/knowledge/features/index.md
+ M .novadev/knowledge/log.md
+ D .novadev/todos/2026-12-03_1/01-beta-work/ai_completed.md
+ D .novadev/todos/2026-12-03_1/01-beta-work/ai_needstest.md
+ D .novadev/todos/2026-12-03_1/01-beta-work/prompt.md
+ D .novadev/totest/FEAT-0026-beta-thing/test-plan.md
+ D .novadev/totest/FEAT-0026-beta-thing/test-results/README.md
+?? .novadev/knowledge/features/FEAT-0027-beta-thing/
+?? .novadev/todos/2026-12-03_1/02-beta-work/
+?? .novadev/totest/FEAT-0027-beta-thing/
+[exit 0]
+
+===== novadev sync, then tests/tools/renumber-check.ts check with the baseline
+[sync exit 0]
+1:derived: regenerated 4 file(s)
+$ bun <branch checkout>/tests/tools/renumber-check.ts check . <scratch>/s6/fbB-clash-run/real.json <scratch>/s6/fbB-clash-run/baseline
+       .novadev/knowledge/features/FEAT-0026-alpha-thing/tests.md: 1 line(s) are new or differ beyond the number, 1 line(s) of HEAD are gone (26 → 26 lines)
+         - - `totest/FEAT-0026-beta-thing` — rev 1, 2 scenario(s), awaiting the human
+         + (none — nothing is waiting on a human right now)
+       .novadev/knowledge/features/FEAT-0026-alpha-thing/work.md: 0 line(s) are new or differ beyond the number, 1 line(s) of HEAD are gone (27 → 26 lines)
+         - - `2026-12-03_1/01-beta-work` — needstest · 2026-12-03
+       .novadev/knowledge/features/FEAT-0027-beta-thing/feature.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (42 → 42 lines)
+         - generated: { by: claude-code/claude-opus-5-5-tester, at: 2026-12-03T11:19:05+01:00 }
+         - stale_after: 2027-12-03T11:19:05+01:00
+         + generated: { by: claude-code/claude-opus-5-5-tester, at: 2026-12-03T11:19:16+01:00 }
+         + stale_after: 2027-12-03T11:19:16+01:00
+       .novadev/knowledge/features/FEAT-0027-beta-thing/work.md: 0 line(s) are new or differ beyond the number, 1 line(s) of HEAD are gone (27 → 26 lines)
+         - - `2026-12-03_1/01-alpha-work` — completed · 2026-12-03
+       .novadev/knowledge/log.md: 1 line(s) are new or differ beyond the number, 0 line(s) of HEAD are gone (210 → 211 lines)
+         + * **Update**: [Beta thing](features/FEAT-0027-beta-thing/feature.md) — Renumbered: FEAT-0026-beta-thing is now FEAT-0027-beta-thing (`novadev renumber feature`). (claude-code/claude-opus-5-5-tester)
+       .novadev/todos/2026-12-03_1/02-beta-work/ai_completed.md: 1 line(s) are new or differ beyond the number, 1 line(s) of HEAD are gone (11 → 11 lines)
+         - The beta thing (FEAT-0026), for the clash fixture. See `2026-12-03_1/01` and `2026-12-03_1/01-beta-work`.
+         + The beta thing (FEAT-0027), for the clash fixture. See `2026-12-03_1/01` and `2026-12-03_1/02-beta-work`.
+       * **Update**: [Beta thing](features/FEAT-0027-beta-thing/feature.md) — Renumbered: FEAT-0026-beta-thing is now FEAT-0027-beta-thing (`novadev renumber feature`). (claude-code/claude-opus-5-5-tester)
+       -   → knowledge/features/FEAT-0026-beta-thing: feature-status "planned" but completed work links to it — advance it (loop phase 7)
+       -   · knowledge/features/FEAT-0026-beta-thing: feature-status "planned" but completed work links to it — advance it
+       -   · knowledge/features/FEAT-0026-beta-thing: feature-status "planned" but completed work links to it — advance it
+
+renumber-check: every check passed
+[exit 0]
+f8916a2 beta: renumbered (novadev renumber clashes)
+
+===== after the cure: the check, the gate, the merge from main, and what main holds
+(no line above: the check names nothing)
+$ nd worktree gate beta
+✓ gate passed for beta
+  ran:
+    project: novadev sync --check → ok
+  The merge request still names the targeted checks you ran, with their results (novadev worktree mr).
+[exit 0]
+$ nd worktree merge beta --yes
+✓ the gate passed on the merged result
+✓ merged beta into project main
+  novadev sync --after-merge: nothing in .novadev/ needed regenerating — no commit
+Next: novadev worktree remove beta. Pushing is not novadev's.
+[exit 0]
+main's tip before: 3ec325c; now: be72670
+FEAT-0026-alpha-thing
+FEAT-0027-beta-thing
+todos/2026-12-03_1/01-alpha-work
+todos/2026-12-03_1/02-beta-work
+(no line above: the check on main names nothing)
+
+=================== s6-01-tnA: copy-project.sh; make-clash.sh --shared-batch; clash-to-merge.sh 
+clash: id=FEAT-0026 batch=2026-12-03_1 number=02 alpha=<scratch>/s6/tnA-worktrees/alpha beta=<scratch>/s6/tnA-worktrees/beta
+
+===== in beta: novadev sync --check — the lines that name what is wrong, and the count
+[sync --check exit 1]
+3:  ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one)
+4:  ✗ todos/2026-12-03_1/02-beta-work: "2026-12-03_1/02" is 02-alpha-work on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-03_1/02-beta-work` (`novadev renumber clashes` does every one)
+30:sync --check: ✗ 2 problem(s)
+
+===== in beta: novadev doctor — the same lines
+[doctor exit 1]
+2:  ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one)
+3:  ✗ todos/2026-12-03_1/02-beta-work: "2026-12-03_1/02" is 02-alpha-work on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-03_1/02-beta-work` (`novadev renumber clashes` does every one)
+
+===== in beta: novadev worktree gate beta — whole
+$ nd worktree gate beta
+✗ gate FAILED for beta
+  - project: `novadev sync --check` failed:
+      ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one)
+      ✗ todos/2026-12-03_1/02-beta-work: "2026-12-03_1/02" is 02-alpha-work on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-03_1/02-beta-work` (`novadev renumber clashes` does every one)
+      sync --check: ✗ 2 problem(s)
+  ran:
+    project: novadev sync --check → FAILED (exit 1)
+[exit 1]
+
+===== from the main checkout: novadev worktree merge beta --yes — whole (it merges main INTO beta first)
+$ nd worktree merge beta --yes
+✓ on the newest default branch — project: up to date with main
+  novadev sync --after-merge: PROBLEMS — run `novadev sync` in <scratch>/s6/tnA-worktrees/beta: after merge: committed 5 file(s) of .novadev/ as d4e608b
+✗ gate FAILED for beta
+  - project: `novadev sync --check` failed:
+      ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one)
+      ✗ todos/2026-12-03_1/02-beta-work: "2026-12-03_1/02" is 02-alpha-work on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-03_1/02-beta-work` (`novadev renumber clashes` does every one)
+      sync --check: ✗ 2 problem(s)
+  ran:
+    project: novadev sync --check → FAILED (exit 1)
+✗ the checks failed on the merged result — nothing merged. Back to the builder: fix it in the worktree, then queue it again.
+[exit 1]
+
+===== the merge queue: queue add beta, queue run, queue list — whole
+$ nd worktree queue add beta
+✓ beta queued for merge — place 1 of 1
+  The lead runs the queue: novadev worktree queue run
+[exit 0]
+$ nd worktree queue run
+— beta
+  ✗ gate FAILED for beta
+    - project: `novadev sync --check` failed:
+      ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one)
+      ✗ todos/2026-12-03_1/02-beta-work: "2026-12-03_1/02" is 02-alpha-work on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-03_1/02-beta-work` (`novadev renumber clashes` does every one)
+      sync --check: ✗ 2 problem(s)
+    ran:
+      project: novadev sync --check → FAILED (exit 1)
+  ✗ the checks failed on the merged result — nothing merged. Back to the builder: fix it in the worktree, then queue it again.
+  ✗ beta failed — nothing of it merged; the queue goes on
+merge queue: 0 landed, 1 failed, 0 still waiting
+[exit 1]
+$ nd worktree queue list
+ ✗ beta  FAILED 2026-12-03T10:19:12.819Z — the checks failed on the merged result: project: `novadev sync --check` failed: ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one) (fix in the worktree, then: novadev worktree queue add beta)
+[exit 0]
+main's tip before: f8befab; now: f8befab — nothing landed
+what main holds of the fixture: 1 feature(s) alpha/beta; todos: todos/2026-12-03_1/02-alpha-work 
+
+===== the cure in beta: baseline; novadev renumber clashes --dry-run; the real run --by claude-code/claude-opus-5-5-tester; compare
+baseline of <scratch>/s6/tnA-worktrees/beta written to <scratch>/s6/tnA-clash-run/baseline
+[renumber clashes --dry-run exit 0]
+git status lines after the dry run: 0
+[renumber clashes --by exit 0]
+$ bun <branch checkout>/tests/tools/renumber-check.ts compare <scratch>/s6/tnA-clash-run/dry.json <scratch>/s6/tnA-clash-run/real.json
+
+feature FEAT-0026-beta-thing → FEAT-0027-beta-thing
+
+todo 2026-12-03_1/02-beta-work → 2026-12-03_1/03-beta-work
+
+renumber-check compare: the dry run names what the real run did
+[exit 0]
+
+feature FEAT-0026-beta-thing → FEAT-0027-beta-thing: moved 2, rewritten 11, unsure 954, read 0, recorded ["features/FEAT-0027-beta-thing/feature.md"]
+  rewritten: .novadev/knowledge/features/FEAT-0026-alpha-thing/tests.md (1)
+             .novadev/knowledge/features/FEAT-0027-beta-thing/feature.md (2)
+             .novadev/knowledge/features/FEAT-0027-beta-thing/tests.md (5)
+             .novadev/knowledge/features/FEAT-0027-beta-thing/work.md (4)
+             .novadev/knowledge/features/index.md (1)
+             .novadev/knowledge/log.md (1)
+             .novadev/todos/2026-12-03_1/02-beta-work/ai_completed.md (2)
+             .novadev/todos/2026-12-03_1/02-beta-work/ai_needstest.md (2)
+             .novadev/todos/2026-12-03_1/02-beta-work/prompt.md (1)
+             .novadev/totest/FEAT-0027-beta-thing/test-plan.md (3)
+             .novadev/totest/FEAT-0027-beta-thing/test-results/README.md (2)
+  unsure, by folder: {".novadev/knowledge/log.md":2,".novadev/archive/2026":919,".novadev/knowledge/memories":3,".novadev/todos/2026-11-29_1":3,".novadev/todos/2026-12-01_2":8,".novadev/todos/2026-12-01_3":2,".novadev/todos/2026-12-01_6":11,".novadev/todos/2026-12-02_3":3,".novadev/todos/2026-12-03_1":2,".novadev/totest/FEAT-0025-unique-numbers-and-renumber":1}
+  unsure lines that hold the WHOLE old name (FEAT-0026-beta-thing): 469
+  read: null
+  next:
+    - Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).
+    - Read the lines under "unsure": each names FEAT-0026 where novadev could not tell which feature is meant (FEAT-0026-alpha-thing has that id too). Change the ones that mean FEAT-0027-beta-thing. The last 953 of them were there before this branch made FEAT-0026-beta-thing: they cannot mean it.
+    - Files outside .novadev/ name FEAT-0026 too (under "outside"): novadev did not touch them — read them.
+
+todo 2026-12-03_1/02-beta-work → 2026-12-03_1/03-beta-work: moved 1, rewritten 4, unsure 1, read 0, recorded []
+  rewritten: .novadev/knowledge/features/FEAT-0026-alpha-thing/work.md (1)
+             .novadev/knowledge/features/FEAT-0027-beta-thing/work.md (1)
+             .novadev/todos/2026-12-03_1/03-beta-work/ai_completed.md (1)
+             .novadev/totest/FEAT-0027-beta-thing/test-plan.md (1)
+  unsure, by folder: {".novadev/todos/2026-12-03_1":1}
+  unsure lines that hold the WHOLE old name (02-beta-work): 0
+  read: null
+  next:
+    - Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).
+    - Read the lines under "unsure": each says "2026-12-03_1/02", which named 2 todos (02-beta-work, 02-alpha-work). Change the ones that mean 03-beta-work to "2026-12-03_1/03".
+
+left: null
+nothing: null   error: null
+
+===== what changed in the archive (old evidence: nothing may change on a task branch), and git status
+$ git diff --stat -- .novadev/archive
+[exit 0]
+$ git status --short
+ M .novadev/knowledge/features/FEAT-0026-alpha-thing/tests.md
+ M .novadev/knowledge/features/FEAT-0026-alpha-thing/work.md
+ D .novadev/knowledge/features/FEAT-0026-beta-thing/feature.md
+ D .novadev/knowledge/features/FEAT-0026-beta-thing/tests.md
+ D .novadev/knowledge/features/FEAT-0026-beta-thing/work.md
+ M .novadev/knowledge/features/index.md
+ M .novadev/knowledge/log.md
+ D .novadev/todos/2026-12-03_1/02-beta-work/ai_completed.md
+ D .novadev/todos/2026-12-03_1/02-beta-work/ai_needstest.md
+ D .novadev/todos/2026-12-03_1/02-beta-work/prompt.md
+ D .novadev/totest/FEAT-0026-beta-thing/test-plan.md
+ D .novadev/totest/FEAT-0026-beta-thing/test-results/README.md
+?? .novadev/knowledge/features/FEAT-0027-beta-thing/
+?? .novadev/todos/2026-12-03_1/03-beta-work/
+?? .novadev/totest/FEAT-0027-beta-thing/
+[exit 0]
+
+===== novadev sync, then tests/tools/renumber-check.ts check with the baseline
+[sync exit 0]
+1:derived: regenerated 4 file(s)
+$ bun <branch checkout>/tests/tools/renumber-check.ts check . <scratch>/s6/tnA-clash-run/real.json <scratch>/s6/tnA-clash-run/baseline
+       .novadev/knowledge/features/FEAT-0026-alpha-thing/tests.md: 1 line(s) are new or differ beyond the number, 1 line(s) of HEAD are gone (26 → 26 lines)
+         - - `totest/FEAT-0026-beta-thing` — rev 1, 2 scenario(s), awaiting the human
+         + (none — nothing is waiting on a human right now)
+       .novadev/knowledge/features/FEAT-0026-alpha-thing/work.md: 0 line(s) are new or differ beyond the number, 1 line(s) of HEAD are gone (27 → 26 lines)
+         - - `2026-12-03_1/02-beta-work` — needstest · 2026-12-03
+       .novadev/knowledge/features/FEAT-0027-beta-thing/feature.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (42 → 42 lines)
+         - generated: { by: claude-code/claude-opus-5-5-tester, at: 2026-12-03T11:19:05+01:00 }
+         - stale_after: 2027-12-03T11:19:05+01:00
+         + generated: { by: claude-code/claude-opus-5-5-tester, at: 2026-12-03T11:19:17+01:00 }
+         + stale_after: 2027-12-03T11:19:17+01:00
+       .novadev/knowledge/features/FEAT-0027-beta-thing/work.md: 0 line(s) are new or differ beyond the number, 1 line(s) of HEAD are gone (27 → 26 lines)
+         - - `2026-12-03_1/02-alpha-work` — completed · 2026-12-03
+       .novadev/knowledge/log.md: 1 line(s) are new or differ beyond the number, 0 line(s) of HEAD are gone (210 → 211 lines)
+         + * **Update**: [Beta thing](features/FEAT-0027-beta-thing/feature.md) — Renumbered: FEAT-0026-beta-thing is now FEAT-0027-beta-thing (`novadev renumber feature`). (claude-code/claude-opus-5-5-tester)
+       .novadev/todos/2026-12-03_1/03-beta-work/ai_completed.md: 1 line(s) are new or differ beyond the number, 1 line(s) of HEAD are gone (11 → 11 lines)
+         - The beta thing (FEAT-0026), for the clash fixture. See `2026-12-03_1/02` and `2026-12-03_1/02-beta-work`.
+         + The beta thing (FEAT-0027), for the clash fixture. See `2026-12-03_1/02` and `2026-12-03_1/03-beta-work`.
+       * **Update**: [Beta thing](features/FEAT-0027-beta-thing/feature.md) — Renumbered: FEAT-0026-beta-thing is now FEAT-0027-beta-thing (`novadev renumber feature`). (claude-code/claude-opus-5-5-tester)
+       -   → knowledge/features/FEAT-0026-beta-thing: feature-status "planned" but completed work links to it — advance it (loop phase 7)
+       -   · knowledge/features/FEAT-0026-beta-thing: feature-status "planned" but completed work links to it — advance it
+       -   · knowledge/features/FEAT-0026-beta-thing: feature-status "planned" but completed work links to it — advance it
+
+renumber-check: every check passed
+[exit 0]
+63ccdbf beta: renumbered (novadev renumber clashes)
+
+===== after the cure: the check, the gate, the merge from main, and what main holds
+(no line above: the check names nothing)
+$ nd worktree gate beta
+✓ gate passed for beta
+  ran:
+    project: novadev sync --check → ok
+  The merge request still names the targeted checks you ran, with their results (novadev worktree mr).
+[exit 0]
+$ nd worktree merge beta --yes
+✓ the gate passed on the merged result
+✓ merged beta into project main
+  novadev sync --after-merge: nothing in .novadev/ needed regenerating — no commit
+Next: novadev worktree remove beta. Pushing is not novadev's.
+[exit 0]
+main's tip before: f8befab; now: 4e5cb60
+FEAT-0026-alpha-thing
+FEAT-0027-beta-thing
+todos/2026-12-03_1/02-alpha-work
+todos/2026-12-03_1/03-beta-work
+(no line above: the check on main names nothing)
+
+=================== s6-01-tnB: copy-project.sh; make-clash.sh --shared-batch; clash-to-merge.sh --merge-main-first
+clash: id=FEAT-0026 batch=2026-12-03_1 number=02 alpha=<scratch>/s6/tnB-worktrees/alpha beta=<scratch>/s6/tnB-worktrees/beta
+
+===== order B: in beta git merge main, then novadev sync --after-merge
+$ git merge -q --no-edit main
+Auto-merging .novadev/knowledge/features/index.md
+Auto-merging .novadev/knowledge/log.md
+[exit 0]
+
+after merge: committed 5 file(s) of .novadev/ as fd3e3d6
+[exit 1]
+fd3e3d6 novadev sync after merge — 5 file(s) in .novadev/ regenerated
+2c4168d Merge branch 'main' into beta
+
+===== in beta: novadev sync --check — the lines that name what is wrong, and the count
+[sync --check exit 1]
+3:  ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one)
+4:  ✗ todos/2026-12-03_1/02-beta-work: "2026-12-03_1/02" is 02-alpha-work on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-03_1/02-beta-work` (`novadev renumber clashes` does every one)
+32:sync --check: ✗ 2 problem(s)
+
+===== in beta: novadev doctor — the same lines
+[doctor exit 1]
+2:  ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one)
+3:  ✗ todos/2026-12-03_1/02-beta-work: "2026-12-03_1/02" is 02-alpha-work on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-03_1/02-beta-work` (`novadev renumber clashes` does every one)
+
+===== in beta: novadev worktree gate beta — whole
+$ nd worktree gate beta
+✗ gate FAILED for beta
+  - project: `novadev sync --check` failed:
+      ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one)
+      ✗ todos/2026-12-03_1/02-beta-work: "2026-12-03_1/02" is 02-alpha-work on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-03_1/02-beta-work` (`novadev renumber clashes` does every one)
+      sync --check: ✗ 2 problem(s)
+  ran:
+    project: novadev sync --check → FAILED (exit 1)
+[exit 1]
+
+===== from the main checkout: novadev worktree merge beta --yes — whole (it merges main INTO beta first)
+$ nd worktree merge beta --yes
+✗ gate FAILED for beta
+  - project: `novadev sync --check` failed:
+      ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one)
+      ✗ todos/2026-12-03_1/02-beta-work: "2026-12-03_1/02" is 02-alpha-work on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-03_1/02-beta-work` (`novadev renumber clashes` does every one)
+      sync --check: ✗ 2 problem(s)
+  ran:
+    project: novadev sync --check → FAILED (exit 1)
+✗ the checks failed on the merged result — nothing merged. Back to the builder: fix it in the worktree, then queue it again.
+[exit 1]
+
+===== the merge queue: queue add beta, queue run, queue list — whole
+$ nd worktree queue add beta
+✓ beta queued for merge — place 1 of 1
+  The lead runs the queue: novadev worktree queue run
+[exit 0]
+$ nd worktree queue run
+— beta
+  ✗ gate FAILED for beta
+    - project: `novadev sync --check` failed:
+      ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one)
+      ✗ todos/2026-12-03_1/02-beta-work: "2026-12-03_1/02" is 02-alpha-work on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-03_1/02-beta-work` (`novadev renumber clashes` does every one)
+      sync --check: ✗ 2 problem(s)
+    ran:
+      project: novadev sync --check → FAILED (exit 1)
+  ✗ the checks failed on the merged result — nothing merged. Back to the builder: fix it in the worktree, then queue it again.
+  ✗ beta failed — nothing of it merged; the queue goes on
+merge queue: 0 landed, 1 failed, 0 still waiting
+[exit 1]
+$ nd worktree queue list
+ ✗ beta  FAILED 2026-12-03T10:19:13.457Z — the checks failed on the merged result: project: `novadev sync --check` failed: ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one) (fix in the worktree, then: novadev worktree queue add beta)
+[exit 0]
+main's tip before: f8befab; now: f8befab — nothing landed
+what main holds of the fixture: 1 feature(s) alpha/beta; todos: todos/2026-12-03_1/02-alpha-work 
+
+===== the cure in beta: baseline; novadev renumber clashes --dry-run; the real run --by claude-code/claude-opus-5-5-tester; compare
+baseline of <scratch>/s6/tnB-worktrees/beta written to <scratch>/s6/tnB-clash-run/baseline
+[renumber clashes --dry-run exit 0]
+git status lines after the dry run: 0
+[renumber clashes --by exit 0]
+$ bun <branch checkout>/tests/tools/renumber-check.ts compare <scratch>/s6/tnB-clash-run/dry.json <scratch>/s6/tnB-clash-run/real.json
+
+feature FEAT-0026-beta-thing → FEAT-0027-beta-thing
+
+todo 2026-12-03_1/02-beta-work → 2026-12-03_1/03-beta-work
+
+renumber-check compare: the dry run names what the real run did
+[exit 0]
+
+feature FEAT-0026-beta-thing → FEAT-0027-beta-thing: moved 2, rewritten 11, unsure 954, read 0, recorded ["features/FEAT-0027-beta-thing/feature.md"]
+  rewritten: .novadev/knowledge/features/FEAT-0026-alpha-thing/tests.md (1)
+             .novadev/knowledge/features/FEAT-0027-beta-thing/feature.md (2)
+             .novadev/knowledge/features/FEAT-0027-beta-thing/tests.md (5)
+             .novadev/knowledge/features/FEAT-0027-beta-thing/work.md (4)
+             .novadev/knowledge/features/index.md (1)
+             .novadev/knowledge/log.md (1)
+             .novadev/todos/2026-12-03_1/02-beta-work/ai_completed.md (2)
+             .novadev/todos/2026-12-03_1/02-beta-work/ai_needstest.md (2)
+             .novadev/todos/2026-12-03_1/02-beta-work/prompt.md (1)
+             .novadev/totest/FEAT-0027-beta-thing/test-plan.md (3)
+             .novadev/totest/FEAT-0027-beta-thing/test-results/README.md (2)
+  unsure, by folder: {".novadev/knowledge/log.md":2,".novadev/archive/2026":919,".novadev/knowledge/memories":3,".novadev/todos/2026-11-29_1":3,".novadev/todos/2026-12-01_2":8,".novadev/todos/2026-12-01_3":2,".novadev/todos/2026-12-01_6":11,".novadev/todos/2026-12-02_3":3,".novadev/todos/2026-12-03_1":2,".novadev/totest/FEAT-0025-unique-numbers-and-renumber":1}
+  unsure lines that hold the WHOLE old name (FEAT-0026-beta-thing): 469
+  read: null
+  next:
+    - Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).
+    - Read the lines under "unsure": each names FEAT-0026 where novadev could not tell which feature is meant (FEAT-0026-alpha-thing has that id too). Change the ones that mean FEAT-0027-beta-thing. The last 953 of them were there before this branch made FEAT-0026-beta-thing: they cannot mean it.
+    - Files outside .novadev/ name FEAT-0026 too (under "outside"): novadev did not touch them — read them.
+
+todo 2026-12-03_1/02-beta-work → 2026-12-03_1/03-beta-work: moved 1, rewritten 4, unsure 1, read 0, recorded []
+  rewritten: .novadev/knowledge/features/FEAT-0026-alpha-thing/work.md (1)
+             .novadev/knowledge/features/FEAT-0027-beta-thing/work.md (1)
+             .novadev/todos/2026-12-03_1/03-beta-work/ai_completed.md (1)
+             .novadev/totest/FEAT-0027-beta-thing/test-plan.md (1)
+  unsure, by folder: {".novadev/todos/2026-12-03_1":1}
+  unsure lines that hold the WHOLE old name (02-beta-work): 0
+  read: null
+  next:
+    - Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).
+    - Read the lines under "unsure": each says "2026-12-03_1/02", which named 2 todos (02-beta-work, 02-alpha-work). Change the ones that mean 03-beta-work to "2026-12-03_1/03".
+
+left: null
+nothing: null   error: null
+
+===== what changed in the archive (old evidence: nothing may change on a task branch), and git status
+$ git diff --stat -- .novadev/archive
+[exit 0]
+$ git status --short
+ M .novadev/knowledge/features/FEAT-0026-alpha-thing/tests.md
+ M .novadev/knowledge/features/FEAT-0026-alpha-thing/work.md
+ D .novadev/knowledge/features/FEAT-0026-beta-thing/feature.md
+ D .novadev/knowledge/features/FEAT-0026-beta-thing/tests.md
+ D .novadev/knowledge/features/FEAT-0026-beta-thing/work.md
+ M .novadev/knowledge/features/index.md
+ M .novadev/knowledge/log.md
+ D .novadev/todos/2026-12-03_1/02-beta-work/ai_completed.md
+ D .novadev/todos/2026-12-03_1/02-beta-work/ai_needstest.md
+ D .novadev/todos/2026-12-03_1/02-beta-work/prompt.md
+ D .novadev/totest/FEAT-0026-beta-thing/test-plan.md
+ D .novadev/totest/FEAT-0026-beta-thing/test-results/README.md
+?? .novadev/knowledge/features/FEAT-0027-beta-thing/
+?? .novadev/todos/2026-12-03_1/03-beta-work/
+?? .novadev/totest/FEAT-0027-beta-thing/
+[exit 0]
+
+===== novadev sync, then tests/tools/renumber-check.ts check with the baseline
+[sync exit 0]
+1:derived: regenerated 4 file(s)
+$ bun <branch checkout>/tests/tools/renumber-check.ts check . <scratch>/s6/tnB-clash-run/real.json <scratch>/s6/tnB-clash-run/baseline
+       .novadev/knowledge/features/FEAT-0026-alpha-thing/tests.md: 1 line(s) are new or differ beyond the number, 1 line(s) of HEAD are gone (26 → 26 lines)
+         - - `totest/FEAT-0026-beta-thing` — rev 1, 2 scenario(s), awaiting the human
+         + (none — nothing is waiting on a human right now)
+       .novadev/knowledge/features/FEAT-0026-alpha-thing/work.md: 0 line(s) are new or differ beyond the number, 1 line(s) of HEAD are gone (27 → 26 lines)
+         - - `2026-12-03_1/02-beta-work` — needstest · 2026-12-03
+       .novadev/knowledge/features/FEAT-0027-beta-thing/feature.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (42 → 42 lines)
+         - generated: { by: claude-code/claude-opus-5-5-tester, at: 2026-12-03T11:19:05+01:00 }
+         - stale_after: 2027-12-03T11:19:05+01:00
+         + generated: { by: claude-code/claude-opus-5-5-tester, at: 2026-12-03T11:19:17+01:00 }
+         + stale_after: 2027-12-03T11:19:17+01:00
+       .novadev/knowledge/features/FEAT-0027-beta-thing/work.md: 0 line(s) are new or differ beyond the number, 1 line(s) of HEAD are gone (27 → 26 lines)
+         - - `2026-12-03_1/02-alpha-work` — completed · 2026-12-03
+       .novadev/knowledge/log.md: 1 line(s) are new or differ beyond the number, 0 line(s) of HEAD are gone (210 → 211 lines)
+         + * **Update**: [Beta thing](features/FEAT-0027-beta-thing/feature.md) — Renumbered: FEAT-0026-beta-thing is now FEAT-0027-beta-thing (`novadev renumber feature`). (claude-code/claude-opus-5-5-tester)
+       .novadev/todos/2026-12-03_1/03-beta-work/ai_completed.md: 1 line(s) are new or differ beyond the number, 1 line(s) of HEAD are gone (11 → 11 lines)
+         - The beta thing (FEAT-0026), for the clash fixture. See `2026-12-03_1/02` and `2026-12-03_1/02-beta-work`.
+         + The beta thing (FEAT-0027), for the clash fixture. See `2026-12-03_1/02` and `2026-12-03_1/03-beta-work`.
+       * **Update**: [Beta thing](features/FEAT-0027-beta-thing/feature.md) — Renumbered: FEAT-0026-beta-thing is now FEAT-0027-beta-thing (`novadev renumber feature`). (claude-code/claude-opus-5-5-tester)
+       -   → knowledge/features/FEAT-0026-beta-thing: feature-status "planned" but completed work links to it — advance it (loop phase 7)
+       -   · knowledge/features/FEAT-0026-beta-thing: feature-status "planned" but completed work links to it — advance it
+       -   · knowledge/features/FEAT-0026-beta-thing: feature-status "planned" but completed work links to it — advance it
+
+renumber-check: every check passed
+[exit 0]
+130edb6 beta: renumbered (novadev renumber clashes)
+
+===== after the cure: the check, the gate, the merge from main, and what main holds
+(no line above: the check names nothing)
+$ nd worktree gate beta
+✓ gate passed for beta
+  ran:
+    project: novadev sync --check → ok
+  The merge request still names the targeted checks you ran, with their results (novadev worktree mr).
+[exit 0]
+$ nd worktree merge beta --yes
+✓ the gate passed on the merged result
+✓ merged beta into project main
+  novadev sync --after-merge: nothing in .novadev/ needed regenerating — no commit
+Next: novadev worktree remove beta. Pushing is not novadev's.
+[exit 0]
+main's tip before: f8befab; now: a2b098e
+FEAT-0026-alpha-thing
+FEAT-0027-beta-thing
+todos/2026-12-03_1/02-alpha-work
+todos/2026-12-03_1/03-beta-work
+(no line above: the check on main names nothing)
+
+=================== s6-01-fbA2: copy-project.sh; make-clash.sh ; clash-to-merge.sh --no-merge-attempt
+clash: id=FEAT-0026 batch=2026-12-03_1 number=01 alpha=<scratch>/s6/fbA2-worktrees/alpha beta=<scratch>/s6/fbA2-worktrees/beta
+
+===== in beta: novadev sync --check — the lines that name what is wrong, and the count
+[sync --check exit 1]
+3:  ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one)
+4:  ✗ todos/2026-12-03_1: there is another batch of this name on the default branch main (01-alpha-work) — the merge would leave one name with two batches. Renumber yours on this branch, before the merge: `novadev renumber batch 2026-12-03_1` (`novadev renumber clashes` does every one)
+29:sync --check: ✗ 2 problem(s)
+
+===== in beta: novadev doctor — the same lines
+[doctor exit 1]
+2:  ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one)
+3:  ✗ todos/2026-12-03_1: there is another batch of this name on the default branch main (01-alpha-work) — the merge would leave one name with two batches. Renumber yours on this branch, before the merge: `novadev renumber batch 2026-12-03_1` (`novadev renumber clashes` does every one)
+
+===== in beta: novadev worktree gate beta — whole
+$ nd worktree gate beta
+✗ gate FAILED for beta
+  - project: `novadev sync --check` failed:
+      ✗ knowledge/features/FEAT-0026-beta-thing: FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber feature FEAT-0026-beta-thing` (`novadev renumber clashes` does every one)
+      ✗ todos/2026-12-03_1: there is another batch of this name on the default branch main (01-alpha-work) — the merge would leave one name with two batches. Renumber yours on this branch, before the merge: `novadev renumber batch 2026-12-03_1` (`novadev renumber clashes` does every one)
+      sync --check: ✗ 2 problem(s)
+  ran:
+    project: novadev sync --check → FAILED (exit 1)
+[exit 1]
+
+===== the cure in beta: baseline; novadev renumber clashes --dry-run; the real run --by claude-code/claude-opus-5-5-tester; compare
+baseline of <scratch>/s6/fbA2-worktrees/beta written to <scratch>/s6/fbA2-clash-run/baseline
+[renumber clashes --dry-run exit 0]
+git status lines after the dry run: 0
+[renumber clashes --by exit 0]
+$ bun <branch checkout>/tests/tools/renumber-check.ts compare <scratch>/s6/fbA2-clash-run/dry.json <scratch>/s6/fbA2-clash-run/real.json
+
+feature FEAT-0026-beta-thing → FEAT-0027-beta-thing
+
+batch 2026-12-03_1 → 2026-12-03_2
+
+renumber-check compare: the dry run names what the real run did
+[exit 0]
+
+feature FEAT-0026-beta-thing → FEAT-0027-beta-thing: moved 2, rewritten 10, unsure 1110, read 0, recorded ["features/FEAT-0027-beta-thing/feature.md"]
+  rewritten: .novadev/knowledge/features/FEAT-0027-beta-thing/feature.md (2)
+             .novadev/knowledge/features/FEAT-0027-beta-thing/tests.md (5)
+             .novadev/knowledge/features/FEAT-0027-beta-thing/work.md (4)
+             .novadev/knowledge/features/index.md (2)
+             .novadev/knowledge/log.md (2)
+             .novadev/todos/2026-12-03_1/01-beta-work/ai_completed.md (2)
+             .novadev/todos/2026-12-03_1/01-beta-work/ai_needstest.md (2)
+             .novadev/todos/2026-12-03_1/01-beta-work/prompt.md (1)
+             .novadev/totest/FEAT-0027-beta-thing/test-plan.md (3)
+             .novadev/totest/FEAT-0027-beta-thing/test-results/README.md (2)
+  unsure, by folder: {".novadev/archive/2026":1079,".novadev/knowledge/memories":3,".novadev/todos/2026-11-29_1":3,".novadev/todos/2026-12-01_2":8,".novadev/todos/2026-12-01_3":2,".novadev/todos/2026-12-01_6":11,".novadev/todos/2026-12-02_3":3,".novadev/totest/FEAT-0025-unique-numbers-and-renumber":1}
+  unsure lines that hold the WHOLE old name (FEAT-0026-beta-thing): 469
+  read: null
+  next:
+    - Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).
+    - Read the lines under "unsure": each names FEAT-0026 in a line that was there before this branch made FEAT-0026-beta-thing. A line that is older than the thing renumbered was left as it is: it cannot mean it. Change one only when you know it should follow.
+    - Files outside .novadev/ name FEAT-0026 too (under "outside"): novadev did not touch them — read them.
+
+batch 2026-12-03_1 → 2026-12-03_2: moved 1, rewritten 3, unsure 0, read 0, recorded []
+  rewritten: .novadev/knowledge/features/FEAT-0027-beta-thing/work.md (1)
+             .novadev/todos/2026-12-03_2/01-beta-work/ai_completed.md (2)
+             .novadev/totest/FEAT-0027-beta-thing/test-plan.md (1)
+  unsure, by folder: {}
+  unsure lines that hold the WHOLE old name (2026-12-03_1): 0
+  read: null
+  next:
+    - Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).
+
+left: null
+nothing: null   error: null
+
+===== what changed in the archive (old evidence: nothing may change on a task branch), and git status
+$ git diff --stat -- .novadev/archive
+[exit 0]
+$ git status --short
+ D .novadev/knowledge/features/FEAT-0026-beta-thing/feature.md
+ D .novadev/knowledge/features/FEAT-0026-beta-thing/tests.md
+ D .novadev/knowledge/features/FEAT-0026-beta-thing/work.md
+ M .novadev/knowledge/features/index.md
+ M .novadev/knowledge/log.md
+ D .novadev/todos/2026-12-03_1/01-beta-work/ai_completed.md
+ D .novadev/todos/2026-12-03_1/01-beta-work/ai_needstest.md
+ D .novadev/todos/2026-12-03_1/01-beta-work/prompt.md
+ D .novadev/totest/FEAT-0026-beta-thing/test-plan.md
+ D .novadev/totest/FEAT-0026-beta-thing/test-results/README.md
+?? .novadev/knowledge/features/FEAT-0027-beta-thing/
+?? .novadev/todos/2026-12-03_2/
+?? .novadev/totest/FEAT-0027-beta-thing/
+[exit 0]
+
+===== novadev sync, then tests/tools/renumber-check.ts check with the baseline
+[sync exit 0]
+$ bun <branch checkout>/tests/tools/renumber-check.ts check . <scratch>/s6/fbA2-clash-run/real.json <scratch>/s6/fbA2-clash-run/baseline
+       .novadev/knowledge/features/FEAT-0027-beta-thing/feature.md: 2 line(s) are new or differ beyond the number, 2 line(s) of HEAD are gone (42 → 42 lines)
+         - generated: { by: claude-code/claude-opus-5-5-tester, at: 2026-12-03T11:20:01+01:00 }
+         - stale_after: 2027-12-03T11:20:01+01:00
+         + generated: { by: claude-code/claude-opus-5-5-tester, at: 2026-12-03T11:20:09+01:00 }
+         + stale_after: 2027-12-03T11:20:09+01:00
+       .novadev/knowledge/log.md: 1 line(s) are new or differ beyond the number, 0 line(s) of HEAD are gone (209 → 210 lines)
+         + * **Update**: [Beta thing](features/FEAT-0027-beta-thing/feature.md) — Renumbered: FEAT-0026-beta-thing is now FEAT-0027-beta-thing (`novadev renumber feature`). (claude-code/claude-opus-5-5-tester)
+       * **Update**: [Beta thing](features/FEAT-0027-beta-thing/feature.md) — Renumbered: FEAT-0026-beta-thing is now FEAT-0027-beta-thing (`novadev renumber feature`). (claude-code/claude-opus-5-5-tester)
+
+renumber-check: every check passed
+[exit 0]
+980d50c beta: renumbered (novadev renumber clashes)
+
+===== after the cure: the check, the gate, the merge from main, and what main holds
+(no line above: the check names nothing)
+$ nd worktree gate beta
+✓ gate passed for beta
+  ran:
+    project: novadev sync --check → ok
+  The merge request still names the targeted checks you ran, with their results (novadev worktree mr).
+[exit 0]
+$ nd worktree merge beta --yes
+✓ on the newest default branch — project: up to date with main
+  novadev sync --after-merge: committed 2 file(s) of .novadev/ as 62b91b4
+✓ the gate passed on the merged result
+✓ merged beta into project main
+  novadev sync --after-merge: nothing in .novadev/ needed regenerating — no commit
+Next: novadev worktree remove beta. Pushing is not novadev's.
+[exit 0]
+main's tip before: e33629b; now: c0107b0
+FEAT-0026-alpha-thing
+FEAT-0027-beta-thing
+todos/2026-12-03_1/01-alpha-work
+todos/2026-12-03_2/01-beta-work
+(no line above: the check on main names nothing)
+
+=================== s6-02: step 2 — copy-project.sh <branch checkout> <scratch>/s6/big --worktrees 40 --branches 20
+copy: <scratch>/s6/big  branch: main  worktrees: 41  branches: 62
+--- bun tests/tools/time-commands.ts <scratch>/s6/big <default branch checkout>/bin/novadev.ts 5
+in <scratch>/s6/big — 5 run(s) each, milliseconds
+
+novadev sync --check
+  under test   982  1137  1010  1074   913   median 1010   (exit 0)
+  other       1134   907   932   944   938   median 938   (exit 0)
+  the CLI under test adds 71 ms (median)
+
+novadev doctor
+  under test   838   750   641   425   401   median 641   (exit 0)
+  other        743   769   516   422   412   median 516   (exit 1)
+  the CLI under test adds 125 ms (median)
+
+novadev file-todo plan
+  under test   193   203   199   210   210   median 203   (exit 0)
+  other        197   197   209   213   225   median 209   (exit 0)
+  the CLI under test adds -6 ms (median)
+--- the same with 9 runs each (the machine was loaded by other work: load average about 24 on 16 cores)
+in <scratch>/s6/big — 9 run(s) each, milliseconds
+
+novadev sync --check
+  under test   564   491   498   536   476   481   542   512   425   median 498   (exit 0)
+  other        495   530   490   459   502   482   499   438   435   median 490   (exit 0)
+  the CLI under test adds 8 ms (median)
+
+novadev doctor
+  under test   417   372   441   379   371   354   386   359   362   median 372   (exit 0)
+  other        371   386   417   383   354   381   397   380   357   median 381   (exit 1)
+  the CLI under test adds -9 ms (median)
+
+novadev file-todo plan
+  under test   203   241   255   224   202   219   269   216   207   median 219   (exit 0)
+  other        198   278   230   196   210   229   230   200   207   median 210   (exit 0)
+  the CLI under test adds 9 ms (median)
+--- renumber dry runs, 3 runs each, milliseconds (wall clock, bun start included)
+214 221 216  ms — renumber todo 2026-12-02_5/01-batch-name-lands-when-the-todo-folder-names-are --dry-run (in big): "to": "2026-12-02_5/07-batch-name-lands-when-the-todo-folder-names-are"
+196 188 203  ms — renumber batch 2026-12-02_5 --dry-run (in big): "error"
+198 182 184  ms — renumber clashes --dry-run (in big): "nothing"
+195 206 198  ms — renumber clashes --dry-run (in w01): "nothing"
+196 202 194  ms — renumber todo 2026-12-02_5/01-batch-name-lands-when-the-todo-folder-names-are --dry-run (in w01): "error"

@@ -13,8 +13,8 @@ sources:
   - resource: repo:src/sync.ts
   - resource: repo:src/deploy.ts
   - resource: repo:README.md
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T10:53:50+01:00 }
-stale_after: 2027-03-03T10:53:50+01:00
+generated: { by: claude-code/claude-opus-5-5-tester, at: 2026-12-03T11:27:23+01:00 }
+stale_after: 2027-03-03T11:27:23+01:00
 ---
 
 # Workflows
@@ -60,13 +60,20 @@ Not tests: `bun test` does not run them. They drive what fixtures cannot show �
 of a real project, with real worktrees and real merges. Each prints its usage when it is run
 without arguments. In a copy, run the CLI under test as `bun <this checkout>/bin/novadev.ts …`,
 never the linked `novadev`. Built for round `FEAT-0025-unique-numbers-and-renumber` (rev 1 and
-rev 2, 2026-12-01; rev 3 and rev 4, 2026-12-02).
+rev 2, 2026-12-01; rev 3 and rev 4, 2026-12-02; rev 5, 2026-12-03). The case tools and the clash
+tools take the actor of their fixtures from `ACTOR` (default: the tester of the round they were
+built for).
 
 - `tests/tools/copy-project.sh <source checkout> <new folder> [--worktrees N] [--branches M] [--keep-default]`
   — a throw-away copy: `git clone --no-hardlinks`, the remote removed, branch `main` made and
   checked out, `novadev deploy` of this checkout's CLI (a fresh clone lacks the merge driver).
-  `--worktrees` and `--branches` add plain git worktrees and parked branches.
-- `tests/tools/make-clash.sh <copy> [<actor>] [--new-batch] [--todo-only] [--shared-batch] [--archived]`
+  `--worktrees` and `--branches` add plain git worktrees and parked branches. Since round rev 5:
+  `--branch-worktrees` makes every branch of the source a branch of the copy with a worktree on it
+  (`<new folder>-wt/<branch>`, the committed state only — what a large clone's stale worktrees
+  hold), and `--sparse` checks out only `.novadev` on main and only what the numbers audit reads in
+  the worktrees, without `deploy`: a copy of a large real clone in which main can follow its own
+  NEXT ACTION and `audit-numbers.ts` then reads every stale worktree (39 worktrees, about 30 s).
+- `tests/tools/make-clash.sh <copy> [<actor>] [--new-batch] [--todo-only] [--shared-batch] [--archived] [--same-folder]`
   — the clash two clones would make: worktree `alpha` makes a feature and a filed todo with novadev
   and is merged into `main`; worktree `beta` gets, by hand, a feature with the same id, a todo with
   the same number in a batch of the same name, and a test task. WHICH clash the todos make depends
@@ -75,7 +82,10 @@ rev 2, 2026-12-01; rev 3 and rev 4, 2026-12-02).
   the batches only share the name (a batch clash). `--shared-batch` gives `main` such an open batch
   first, `--new-batch` forces a fresh one. `--todo-only`: two recorded todos and no feature — with
   `--new-batch` a complete batch. `--archived`: after alpha's merge `main` finishes and archives
-  the batch, so the other owner of the number is in the default branch's ARCHIVE.
+  the batch, so the other owner of the number is in the default branch's ARCHIVE. `--same-folder`
+  (since round rev 5): beta's todo gets alpha's FOLDER name, and a spark names the shared full ref
+  — two batches that only share folder names; with `--archived`, `alpha` is the stale worktree
+  that still carries the archived batch (`clash-to-merge.sh --archive-day` knows the shape).
 - `tests/tools/clash-to-merge.sh <copy> [<actor>] [--merge-main-first] [--no-merge-attempt] [--no-cure]`
   — after `make-clash.sh`: the check, `doctor` and the gate in `beta`; `novadev worktree merge` and
   the merge queue from `main` (and whether anything landed); the cure with `renumber clashes` — dry
@@ -95,7 +105,14 @@ rev 2, 2026-12-01; rev 3 and rev 4, 2026-12-02).
   second batch of the same name whose todo has the folder name of an archived one (round rev 4: it
   lands, and the cure rewrites the archived record). `stale`, `stale-renumbered`, `stale-removed`,
   `renamed-on-main`: worktrees that added nothing (rev 4: three of the four are called a clash).
-  `branch-archives`, `file-in-shared`: a branch that archives, and a merge that conflicts.
+  `branch-archives`, `file-in-shared`: a branch that archives, and a merge that conflicts. Since
+  round rev 5 (eleven cases): `same-folder-two` (two todos, one with an archived folder name, to the
+  merge: rev 5, the cure is refused while `alpha` carries the archived batch, and works after
+  `novadev worktree sync alpha`) and `same-folder-held` (the same with a todo in work in `alpha`:
+  every way out); the stale cases say what the worktree answers BEFORE its sync, and `OWN=1` gives
+  it a todo of its own first (a real clash beside the stale carry); `file-in-shared` follows its
+  PROBLEM line to the landing. A CONFLICT it shows is git's line, not the PROBLEM line that quotes
+  the word.
 - `tests/tools/lock-cases.sh <new folder> [<case>…]` — `novadev renumber` against a todo that is in
   work, or that another place also has: nineteen cases, each in a fresh copy, one line each (about
   26 s for all). An answer is one word with the reason of a refusal, read off its sentence
@@ -109,6 +126,14 @@ rev 2, 2026-12-01; rev 3 and rev 4, 2026-12-02).
   a batch name; rev 4: in work twice), `main-shared` (`main` renumbers one of two todos merged with
   one number: what the worktrees say before and after their sync), `take-start`, `take-stop` (the
   two ways out of a lock that is only a file), `clone` (a `git clone` with three committed locks).
+  Since rev 5 (27 cases; the refusals "another worktree shows it" and "moved on the default branch:
+  merge it in"): `batch-twin-held`, `batch-own-lock`, `batch-added-elsewhere` (`renumber batch` and
+  the locks: elsewhere, its own, a todo another worktree ADDED to the batch), `parked-exception`
+  (the exception that stays: a branch nobody has checked out), `exception-way-on` (a refusal's way
+  on followed literally), `take-start-alone`, `take-stop-alone` (a file lock with no other
+  checkout), `main-shared-feature` (`main` cures two features with one id: rev 5, every stale
+  worktree fails its gate). `main-shared` looks before the sync too and takes `OWN=1`; `clone` ends
+  the batch lock with `--take` and renames.
 - `bun tests/tools/renumber-check.ts baseline <project> <folder>` before a renumbering, then
   `bun tests/tools/renumber-check.ts check <project> <answer.json> [<folder>]` after it and after
   `novadev sync`, before the commit — is the renumbering complete, and did nothing else change?

@@ -1,0 +1,135 @@
+Scenario 5 — evidence (tester claude-code/claude-opus-5-5-tester, 2026-12-03, round rev 5). CLI under test: branch numbers-round4 at ef56a2c (code as in 2d615c5). Every run is on a throw-away copy; <scratch> is the tester's temp folder, <host> this machine.
+
+=================== s5-01: step 1 — tests/tools/lock-cases.sh <scratch>/s5/lc take-start take-start-alone take-stop-alone take-stop (the two -alone cases new this round)
+take-start: on main: refused (a lock that is only a file); `work start … --take`: taken (resumed); `renumber todo` on main then, while a worktree carries the todo: refused (in work here, and another checkout has it); with no other checkout: renumbered to 03-first-thing; the lock file names: 03-first-thing, registry entries that name it: 1; in work on main: 1
+take-start-alone: on main, no other checkout of the todo: refused (a lock that is only a file) — it offers: Resume it here,or end it; `work start … --take`: done; `renumber todo` then: renumbered to 03-first-thing; the lock file there names: 2026-12-03_1/03-first-thing; registry entries that name it: 1; in work on main: 1
+take-stop-alone: on main, no other checkout of the todo: refused (a lock that is only a file) — it offers: Resume it here,or end it; `work stop … --take`: done; `renumber todo` then: renumbered to 03-first-thing; the lock file there names: ; registry entries that name it: 0; in work on main: 0
+take-stop: on main: refused (a lock that is only a file); `work stop … --take`: released (working.md left there: 0); `renumber todo` in a worktree that still has the lock file: refused (one todo: the default branch has it); on main: renumbered to 03-first-thing; a word in `next` about who still has the old number: yes; in work on main: 0
+--- take-start-0.json
+{
+  "error": "2026-12-03_1/01-first-thing has a lock in this checkout (paused by claude-code/the-holder) that no worktree of this clone answers for: it came with a merge, or from another clone. Every checkout that has that file reads the todo as in work under its old name. End it (`novadev work stop 2026-12-03_1/01-first-thing --take`), then renumber: resumed here, it would still be refused while in worktree <scratch>/s5/lc/take-start-worktrees/b (branch b) shows the todo under this name."
+}
+--- take-start-1.json
+{
+  "error": "2026-12-03_1/01-first-thing is in work here, and it is also in worktree <scratch>/s5/lc/take-start-worktrees/b (branch b) under the same name: renumbered now, it would read \"open\" there, with no holder, until that is merged with this. Stop the work (`novadev work stop`), then renumber it."
+}
+--- take-start-alone-0.json
+{
+  "error": "2026-12-03_1/01-first-thing has a lock in this checkout (paused by claude-code/the-holder) that no worktree of this clone answers for: it came with a merge, or from another clone. Every checkout that has that file reads the todo as in work under its old name. Resume it here (`novadev work start 2026-12-03_1/01-first-thing --take`) or end it (`novadev work stop 2026-12-03_1/01-first-thing --take`), then renumber."
+}
+--- take-stop-alone-0.json
+{
+  "error": "2026-12-03_1/01-first-thing has a lock in this checkout (paused by claude-code/the-holder) that no worktree of this clone answers for: it came with a merge, or from another clone. Every checkout that has that file reads the todo as in work under its old name. Resume it here (`novadev work start 2026-12-03_1/01-first-thing --take`) or end it (`novadev work stop 2026-12-03_1/01-first-thing --take`), then renumber."
+}
+--- take-stop-0.json
+{
+  "error": "2026-12-03_1/01-first-thing has a lock in this checkout (paused by claude-code/the-holder) that no worktree of this clone answers for: it came with a merge, or from another clone. Every checkout that has that file reads the todo as in work under its old name. End it (`novadev work stop 2026-12-03_1/01-first-thing --take`), then renumber: resumed here, it would still be refused while in worktree <scratch>/s5/lc/take-stop-worktrees/b (branch b) shows the todo under this name."
+}
+
+=================== s5-02: step 2 — tests/tools/archived-batch-cases.sh <scratch>/s5/ab2 file-in-shared (extended this round: the line followed to the merge)
+file-in-shared: problems 1 (says 'merge first': yes; the line names the file: yes); git merge main: CONFLICT (1 path(s)) — CONFLICT (file location): .novadev/todos/2026-12-03_1/01-open-thing/notes.md added in HEAD inside a directory that was renamed in main, suggesting it should perhaps be moved to .novadev/archive/2026/t
+file-in-shared, the line followed: the note moved to .novadev/archive/2026/todos/2026-12-03_1/01-open-thing/notes.md ; the merge committed: yes; problems then: 1; `renumber clashes` → 2026-12-03_2; problems after the cure: 0; `novadev worktree merge beta`: landed; on main: the note at .novadev/archive/2026/todos/2026-12-03_1/01-open-thing/notes.md , `sync --check` exit 0; names main holds in todos/ and in the archive: none
+--- every check line of the case, in order (line 113 is `novadev sync` run BEFORE beta committed its note; 138 is `sync --check` after the commit)
+113:  ✗ todos/2026-12-03_1: on the default branch main this batch is archived, and 03-beta-more was added to it here — a batch does not come back from the archive, so the merge would leave one name with two batches. Merge the default branch in first (`novadev worktree sync`, or `git merge main` and `novadev sync --after-merge`): it archives the rest here too. Then give what is left a name of its own: `novadev renumber batch 2026-12-03_1`
+137:$ novadev sync --check  (in <scratch>/s5/ab2/file-in-shared-worktrees/beta)
+138:  ✗ todos/2026-12-03_1: on the default branch main this batch is archived, and 03-beta-more was added to it here — a batch does not come back from the archive, so the merge would leave one name with two batches. Merge the default branch in first (`novadev worktree sync`, or `git merge main` and `novadev sync --after-merge`): it archives the rest here too. This branch added a file to a todo the default branch archived (.novadev/todos/2026-12-03_1/01-open-thing/notes.md): git stops on it in that merge ("CONFLICT (file location)") — move it into the same todo in the archive, then commit the merge. Then give what is left a name of its own: `novadev renumber batch 2026-12-03_1`
+139:sync --check: ✗ 1 problem(s)
+169:  ✗ todos/2026-12-03_1: there is another batch of this name on the default branch main, in its archive (01-open-thing, 02-alpha-work) — the merge would leave one name with two batches. Renumber yours on this branch, before the merge: `novadev renumber batch 2026-12-03_1` (`novadev renumber clashes` does every one)
+195:$ novadev sync --check  (in <scratch>/s5/ab2/file-in-shared-worktrees/beta)
+196:  ✗ todos/2026-12-03_1: there is another batch of this name on the default branch main, in its archive (01-open-thing, 02-alpha-work) — the merge would leave one name with two batches. Renumber yours on this branch, before the merge: `novadev renumber batch 2026-12-03_1` (`novadev renumber clashes` does every one)
+197:sync --check: ✗ 1 problem(s)
+247:$ novadev sync --check  (in <scratch>/s5/ab2/file-in-shared-worktrees/beta)
+--- the merge, the conflict, git status, the move, the commit
+141:$ git merge --no-edit main
+142-CONFLICT (file location): .novadev/todos/2026-12-03_1/01-open-thing/notes.md added in HEAD inside a directory that was renamed in main, suggesting it should perhaps be moved to .novadev/archive/2026/todos/2026-12-03_1/01-open-thing/notes.md.
+143-Automatic merge failed; fix conflicts and then commit the result.
+144-[exit 1]
+145-$ git status --short
+146-R  .novadev/todos/2026-12-03_1/.filed-from-chat -> .novadev/archive/2026/todos/2026-12-03_1/.filed-from-chat
+147-A  .novadev/archive/2026/todos/2026-12-03_1/01-open-thing/ai_completed.md
+148-AU .novadev/archive/2026/todos/2026-12-03_1/01-open-thing/notes.md
+149-R  .novadev/todos/2026-12-03_1/01-open-thing/prompt.md -> .novadev/archive/2026/todos/2026-12-03_1/01-open-thing/prompt.md
+150-A  .novadev/archive/2026/todos/2026-12-03_1/02-alpha-work/ai_completed.md
+151-A  .novadev/archive/2026/todos/2026-12-03_1/02-alpha-work/prompt.md
+152-D  .novadev/todos/2026-12-03_1/01-open-thing/notes.md
+153-[exit 0]
+154:$ git mv -f .novadev/todos/2026-12-03_1/01-open-thing/notes.md .novadev/archive/2026/todos/2026-12-03_1/01-open-thing/notes.md
+155-fatal: bad source, source=.novadev/todos/2026-12-03_1/01-open-thing/notes.md, destination=.novadev/archive/2026/todos/2026-12-03_1/01-open-thing/notes.md
+--
+157:$ mv .novadev/todos/2026-12-03_1/01-open-thing/notes.md .novadev/archive/2026/todos/2026-12-03_1/01-open-thing/notes.md
+158-mv: cannot stat '.novadev/todos/2026-12-03_1/01-open-thing/notes.md': No such file or directory
+--
+163:$ git add -A
+164-[exit 0]
+165:$ git commit -q --no-edit
+166-[exit 0]
+--- the first run of the case (<scratch>/s5/ab): the gate refused the merge on 'whitespace errors (git diff --check main...beta)': the tool's fixture record had a trailing space ('A fixture. '). Tool fixed, case run again above.
+249:$ nd worktree merge beta --yes
+250-✗ gate FAILED for beta
+251-  - project: whitespace errors (git diff --check main...beta)
+252-  ran:
+
+=================== s5-03: step 3 — make-clash.sh <copy> --todo-only --new-batch --archived; clash-to-merge.sh <copy> --merge-main-first --no-cure
+clash: id=none batch=2026-12-03_1 number=01 alpha=<scratch>/s5/c3-worktrees/alpha beta=<scratch>/s5/c3-worktrees/beta (the batch is archived on main)
+
+===== order B: in beta git merge main, then novadev sync --after-merge
+$ git merge -q --no-edit main
+[exit 0]
+
+after merge: nothing in .novadev/ needed regenerating — no commit
+[exit 1]
+48b5755 Merge branch 'main' into beta
+c0b451c beta: none-beta-thing and 2026-12-03_1/01-beta-work, by hand
+
+===== in beta: novadev sync --check — the lines that name what is wrong, and the count
+[sync --check exit 1]
+3:  ✗ todos/2026-12-03_1: there is another batch of this name on the default branch main, in its archive (01-alpha-work) — the merge would leave one name with two batches. Renumber yours on this branch, before the merge: `novadev renumber batch 2026-12-03_1` (`novadev renumber clashes` does every one)
+28:sync --check: ✗ 1 problem(s)
+
+===== in beta: novadev doctor — the same lines
+[doctor exit 1]
+2:  ✗ todos/2026-12-03_1: there is another batch of this name on the default branch main, in its archive (01-alpha-work) — the merge would leave one name with two batches. Renumber yours on this branch, before the merge: `novadev renumber batch 2026-12-03_1` (`novadev renumber clashes` does every one)
+
+===== in beta: novadev worktree gate beta — whole
+$ nd worktree gate beta
+✗ gate FAILED for beta
+  - project: `novadev sync --check` failed:
+      ✗ todos/2026-12-03_1: there is another batch of this name on the default branch main, in its archive (01-alpha-work) — the merge would leave one name with two batches. Renumber yours on this branch, before the merge: `novadev renumber batch 2026-12-03_1` (`novadev renumber clashes` does every one)
+      sync --check: ✗ 1 problem(s)
+  ran:
+    project: novadev sync --check → FAILED (exit 1)
+[exit 1]
+
+===== from the main checkout: novadev worktree merge beta --yes — whole (it merges main INTO beta first)
+$ nd worktree merge beta --yes
+✗ gate FAILED for beta
+  - project: `novadev sync --check` failed:
+      ✗ todos/2026-12-03_1: there is another batch of this name on the default branch main, in its archive (01-alpha-work) — the merge would leave one name with two batches. Renumber yours on this branch, before the merge: `novadev renumber batch 2026-12-03_1` (`novadev renumber clashes` does every one)
+      sync --check: ✗ 1 problem(s)
+  ran:
+    project: novadev sync --check → FAILED (exit 1)
+✗ the checks failed on the merged result — nothing merged. Back to the builder: fix it in the worktree, then queue it again.
+[exit 1]
+
+===== the merge queue: queue add beta, queue run, queue list — whole
+$ nd worktree queue add beta
+✓ beta queued for merge — place 1 of 1
+  The lead runs the queue: novadev worktree queue run
+[exit 0]
+$ nd worktree queue run
+— beta
+  ✗ gate FAILED for beta
+    - project: `novadev sync --check` failed:
+      ✗ todos/2026-12-03_1: there is another batch of this name on the default branch main, in its archive (01-alpha-work) — the merge would leave one name with two batches. Renumber yours on this branch, before the merge: `novadev renumber batch 2026-12-03_1` (`novadev renumber clashes` does every one)
+      sync --check: ✗ 1 problem(s)
+    ran:
+      project: novadev sync --check → FAILED (exit 1)
+  ✗ the checks failed on the merged result — nothing merged. Back to the builder: fix it in the worktree, then queue it again.
+  ✗ beta failed — nothing of it merged; the queue goes on
+merge queue: 0 landed, 1 failed, 0 still waiting
+[exit 1]
+$ nd worktree queue list
+ ✗ beta  FAILED 2026-12-03T10:17:44.630Z — the checks failed on the merged result: project: `novadev sync --check` failed: ✗ todos/2026-12-03_1: there is another batch of this name on the default branch main, in its archive (01-alpha-work) — the merge would leave one name with two batches. Renumber yours on this branch, before the merge: `novadev renumber batch 2026-12-03_1` (`novadev renumber clashes` does every one) (fix in the worktree, then: novadev worktree queue add beta)
+[exit 0]
+main's tip before: 8bd5480; now: 8bd5480 — nothing landed
+what main holds of the fixture: 0 feature(s) alpha/beta; todos: archive/2026/todos/2026-12-03_1/01-alpha-work 

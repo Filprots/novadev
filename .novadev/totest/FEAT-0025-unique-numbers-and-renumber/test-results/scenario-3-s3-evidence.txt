@@ -1,0 +1,184 @@
+Scenario 3 — evidence (tester claude-code/claude-opus-5-5-tester, 2026-12-03, round rev 5). CLI under test: branch numbers-round4 at ef56a2c (code as in 2d615c5). Every run is on a throw-away copy; <scratch> is the tester's temp folder, <host> this machine.
+
+=================== s3-01: tests/tools/lock-cases.sh <scratch>/s3/lc exception-batch-held clone batch-twin-held batch-own-lock batch-added-elsewhere (the last three new this round; clone extended)
+exception-batch-held: the second worktree has a todo of the batch in work; `renumber clashes` in the first: left (another worktree shows it, in work there); a word about the lock in the answer: NO; then `work start` on the todo under the new batch name in the first: refused — in work on main: 1 (1 todo)
+clone: a `git clone` of a copy with three committed locks (registry entries in the clone: 0): `novadev status` there says in work: 2; `renumber todo` on the todo in work — dry run: refused (a lock that is only a file); real: refused (a lock that is only a file); on the paused todo: refused (a lock that is only a file); on a todo of the batch held whole: refused (a lock that is only a file); `renumber batch` on that batch: refused (a lock that is only a file); git status lines: 0
+clone, then: `work stop 2026-12-03_2 --take` in the clone: released; `renumber batch` again: renumbered to 2026-12-03_3; a working.md left in the batch: 0; `novadev status` in work: 2
+batch-twin-held: doctor on main names the state: yes; a worktree has 2026-12-03_1/02-second-thing in work; `renumber batch` on main — dry run: refused (in work elsewhere); real: refused (in work elsewhere) (todos/2026-12-03_1 still there: 1); after `work stop` there: renumbered to 2026-12-03_2; in work on main: 0
+batch-own-lock: main holds the whole batch and renames it: renumbered to 2026-12-03_2; working.md in the new folder: 0; registry entries that name the new name: 1; `work stop 2026-12-03_2`: released; in work on main: 0
+batch-added-elsewhere: a worktree has its own 2026-12-03_1/03-w-own in work (main has no such todo); `renumber batch` on main — dry run: renumbered; real: renumbered to 2026-12-03_2; does the answer name 03-w-own: NO; in work on main then: 1; the worktree merges main: clean; the files of its todo: todos/2026-12-03_1/03-w-own/working.md 
+(batch-own-lock printed 0 for working.md there: a slip of the tool, which counted after `work stop`; fixed and run again:)
+batch-own-lock: main holds the whole batch and renames it: renumbered to 2026-12-03_2; working.md in the new folder before `work stop`: 1 (the first batch name in it: 2026-12-03_2); registry entries that name the new name: 1; `work stop 2026-12-03_2`: released; in work on main: 0
+--- exception-batch-held.json
+{
+  "renumbered": [],
+  "left": [
+    "batch 2026-12-03_2: not renumbered — 2026-12-03_2 is also in worktree <scratch>/s3/lc/exception-batch-held-worktrees/s2 (branch s2) under the same name, in work there (claude-code/session-in-s2): renumbered in one worktree, it would have two names until the two are merged, and work could start on each. Renumber it in one worktree only, once no other shows it: bring what that one holds into this branch if it is wanted (`git merge s2`), remove that worktree (`novadev worktree remove <name>`, or `git worktree remove <path>`), then renumber it here."
+  ]
+}
+--- clone-whole-batch.json
+{
+  "error": "2026-12-03_2/01-whole-thing has a lock in this checkout (working by claude-code/session-on-the-first-machine) that no worktree of this clone answers for: it came with a merge, or from another clone. Every checkout that has that file reads the todo as in work under its old name. Resume it here (`novadev work start 2026-12-03_2 --take`) or end it (`novadev work stop 2026-12-03_2 --take`), then renumber."
+}
+--- clone-whole-batch-2.json
+{
+  "renumbered": [
+    {
+      "kind": "batch",
+      "from": "2026-12-03_2",
+      "to": "2026-12-03_3",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-03_2",
+          "to": ".novadev/todos/2026-12-03_3"
+        }
+      ],
+      "rewritten": [
+        {
+          "path": ".novadev/todos/2026-12-03_1/02-second-thing/working.md",
+          "mentions": 1
+        }
+      ],
+      "unsure": [],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md)."
+      ]
+    }
+  ]
+}
+--- batch-twin-held-dry.json
+{
+  "error": "2026-12-03_1/02-second-thing is in work in <scratch>/s3/lc/batch-twin-held-worktrees/w (claude-code/the-holder): its lock would go on guarding the old name only. Renumber the batch once that work has stopped (`novadev work stop` there)."
+}
+--- batch-twin-held.json
+{
+  "error": "2026-12-03_1/02-second-thing is in work in <scratch>/s3/lc/batch-twin-held-worktrees/w (claude-code/the-holder): its lock would go on guarding the old name only. Renumber the batch once that work has stopped (`novadev work stop` there)."
+}
+--- batch-twin-held-2.json
+{
+  "renumbered": [
+    {
+      "kind": "batch",
+      "from": "2026-12-03_1",
+      "to": "2026-12-03_2",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-03_1",
+          "to": ".novadev/todos/2026-12-03_2"
+        }
+      ],
+      "rewritten": [],
+      "unsure": [],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+        "2026-12-03_1 is also in worktree <scratch>/s3/lc/batch-twin-held-worktrees/w (branch w) under its old name, until that is merged with this: bring this renumbering there soon, and do not rename it there too."
+      ]
+    }
+  ]
+}
+--- batch-added-elsewhere.json
+{
+  "renumbered": [
+    {
+      "kind": "batch",
+      "from": "2026-12-03_1",
+      "to": "2026-12-03_2",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-03_1",
+          "to": ".novadev/todos/2026-12-03_2"
+        }
+      ],
+      "rewritten": [],
+      "unsure": [],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+        "2026-12-03_1 is also in worktree <scratch>/s3/lc/batch-added-elsewhere-worktrees/w (branch w) under its old name, until that is merged with this: bring this renumbering there soon, and do not rename it there too."
+      ]
+    }
+  ]
+}
+--- batch-own-lock.json (lc2)
+{
+  "renumbered": [
+    {
+      "kind": "batch",
+      "from": "2026-12-03_1",
+      "to": "2026-12-03_2",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-03_1",
+          "to": ".novadev/todos/2026-12-03_2"
+        }
+      ],
+      "rewritten": [
+        {
+          "path": ".novadev/todos/2026-12-03_2/working.md",
+          "mentions": 1
+        }
+      ],
+      "unsure": [],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md)."
+      ]
+    }
+  ]
+}
+
+=================== s3-02: renumber clashes on main and in the holder's worktree (batch-twin-held copy)
+4f1f94a main: an archived batch of the name 2026-12-03_1 too
+--- main: renumber clashes --dry-run
+{
+  "dryRun": true,
+  "note": "Nothing was changed: this is what would change.",
+  "renumbered": [],
+  "nothing": "No number of this branch is taken by something else on the default branch."
+}
+--- the holder's worktree w (its todo was stopped by the case; main has renamed the batch since, uncommitted on main): renumber clashes --dry-run
+{
+  "dryRun": true,
+  "note": "Nothing was changed: this is what would change.",
+  "renumbered": [],
+  "nothing": "No number of this branch is taken by something else on the default branch."
+}
+
+=================== s3-03: beyond the steps — batch-added-elsewhere: the worktree whose own todo was in work, after it merged main: sync --check, renumber clashes, novadev status
+  ✗ todos/2026-12-03_1: there is another batch of this name on the default branch main, in its archive (01-old-thing) — the merge would leave one name with two batches. Renumber yours on this branch, before the merge: `novadev renumber batch 2026-12-03_1` (`novadev renumber clashes` does every one)
+sync --check: ✗ 1 problem(s)
+{
+  "renumbered": [
+    {
+      "kind": "batch",
+      "from": "2026-12-03_1",
+      "to": "2026-12-03_3",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-03_1",
+          "to": ".novadev/todos/2026-12-03_3"
+        }
+      ],
+      "rewritten": [
+        {
+        }
+      ],
+      "unsure": [],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md)."
+      ]
+    }
+  ]
+}
+2026-12-03_2
+2026-12-03_3
+.novadev/todos/2026-12-03_3/03-w-own/working.md
+in work — 1 todo(s)
+  ● 2026-12-03_3/03-w-own — WORKING: claude-code/the-holder on <host> (process 1447573, alive), last waypoint just now
+
+--- the log of the case, the merge and novadev status
+122:$ git merge --no-edit main
+123-Merge made by the 'ort' strategy.
+124- .novadev/todos/{2026-12-03_1 => 2026-12-03_2}/.filed-from-chat          | 0
+125- .novadev/todos/{2026-12-03_1 => 2026-12-03_2}/01-first-thing/prompt.md  | 0
+126- .novadev/todos/{2026-12-03_1 => 2026-12-03_2}/02-second-thing/prompt.md | 0
+127- 3 files changed, 0 insertions(+), 0 deletions(-)
+128- rename .novadev/todos/{2026-12-03_1 => 2026-12-03_2}/.filed-from-chat (100%)

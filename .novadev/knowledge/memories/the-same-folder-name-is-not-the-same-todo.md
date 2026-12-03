@@ -10,11 +10,14 @@ sources:
     title: round rev 4 of FEAT-0025-unique-numbers-and-renumber, scenarios 1 and 3
   - resource: todo:2026-12-02_5/01-batch-name-lands-when-the-todo-folder-names-are
   - resource: todo:2026-12-02_5/03-a-worktree-that-added-nothing-is-called-a-clash
+  - id: rev5
+    resource: todo:2026-12-03_2/01-cure-refused-by-a-stale-carrier-of-the-archived
+    title: round rev 5 of FEAT-0025-unique-numbers-and-renumber, scenarios 1 and 2
   - resource: repo:tests/tools/archived-batch-cases.sh
   - resource: repo:tests/tools/lock-cases.sh
   - resource: repo:src/numbers.ts
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T10:54:07+01:00 }
-stale_after: 2027-06-01T10:54:07+01:00
+generated: { by: claude-code/claude-opus-5-5-tester, at: 2026-12-03T11:27:37+01:00 }
+stale_after: 2027-06-01T11:27:37+01:00
 ---
 The numbers audit (`numberClashes`, `src/numbers.ts`) and `novadev renumber` decided whether this
 checkout and another place hold "the same" todo by comparing folder names. A folder name is not an
@@ -54,3 +57,9 @@ state before the second case, carried by 46 and by 40 worktrees).
   `todos/` and in the archive of ONE checkout is two batches whatever its todos are called.
 - git helps and hinders: it moves a renamed folder with the merge, but a FILE added in a folder the
   other side moved is a conflict ("CONFLICT (file location)"), also for a `working.md`.
+- A rule taught to ONE question is not taught to the next. Round rev 5 found the folder name still
+  deciding "does another worktree show this batch?" in `renumber batch` (a worktree that only carries
+  the ARCHIVED batch refuses the cure), and the merge-base question missing from `doctor`'s archive
+  line and from the features' "duplicate id" line.[^rev5] After such a fix, grep every place that
+  compares a folder or an id with another checkout's, and run the same-folder and stale cases for
+  each kind — todo, batch AND feature (`lock-cases.sh <folder> main-shared-feature`).

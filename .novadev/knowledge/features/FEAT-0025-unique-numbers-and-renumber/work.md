@@ -35,12 +35,13 @@ The work that built [FEAT-0025 — Unique numbers across worktrees, and novadev 
 - `2026-12-02_3/02-renumber-then-lock-puts-one-todo-in-work-twice` — confirmed · 2026-12-02
 - `2026-12-02_3/03-renumber-todo-does-not-see-a-lock-that-is-only-a` — confirmed · 2026-12-02
 - `2026-12-02_4/01-test-tools-feat-0025-round-4` — completed · 2026-12-02
-- `2026-12-02_5/01-batch-name-lands-when-the-todo-folder-names-are` — needstest · 2026-12-03
-- `2026-12-02_5/02-renumber-batch-rewrites-the-archived-batch-own-r` — needstest · 2026-12-03
-- `2026-12-02_5/03-a-worktree-that-added-nothing-is-called-a-clash` — needstest · 2026-12-03
-- `2026-12-02_5/04-renumber-batch-takes-no-notice-of-locks` — needstest · 2026-12-03
-- `2026-12-02_5/05-the-exception-leaves-both-names-to-be-started` — needstest · 2026-12-03
-- `2026-12-02_5/06-numbers-small-things-of-round-rev-4` — needstest · 2026-12-03
+- `2026-12-02_5/01-batch-name-lands-when-the-todo-folder-names-are` — confirmed · 2026-12-03
+- `2026-12-02_5/02-renumber-batch-rewrites-the-archived-batch-own-r` — confirmed · 2026-12-03
+- `2026-12-02_5/03-a-worktree-that-added-nothing-is-called-a-clash` — confirmed · 2026-12-03
+- `2026-12-02_5/04-renumber-batch-takes-no-notice-of-locks` — confirmed · 2026-12-03
+- `2026-12-02_5/05-the-exception-leaves-both-names-to-be-started` — confirmed · 2026-12-03
+- `2026-12-02_5/06-numbers-small-things-of-round-rev-4` — confirmed · 2026-12-03
+- `2026-12-03_1/01-test-tools-feat-0025-round-5` — completed · 2026-12-03
 
 ## Commits
 
@@ -72,6 +73,7 @@ The work that built [FEAT-0025 — Unique numbers across worktrees, and novadev 
 - `2d615c5` — 2026-12-02_5/04-renumber-batch-takes-no-notice-of-locks
 - `2d615c5` — 2026-12-02_5/05-the-exception-leaves-both-names-to-be-started
 - `2d615c5` — 2026-12-02_5/06-numbers-small-things-of-round-rev-4
+- `587b6bb` — 2026-12-03_1/01-test-tools-feat-0025-round-5
 
 _Linked by `**Feature:** FEAT-0025` in each todo's record._
 <!-- novadev:work:end -->

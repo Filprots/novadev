@@ -1,0 +1,80 @@
+Scenario 2 — evidence (tester claude-code/claude-opus-5-5-tester, 2026-12-03, round rev 5). CLI under test: branch numbers-round4 at ef56a2c (code as in 2d615c5). Fixture runs on throw-away copies (tests/tools/copy-project.sh); <scratch> is the tester's temp folder. The large real clone was only READ; what is quoted of it is counts and novadev's wording with its names masked (<batch>, <todo>, <worktree>, <branch>).
+
+=================== s2-01: steps 1 and 2 — tests/tools/lock-cases.sh <scratch>/s2/lc main-shared; tests/tools/archived-batch-cases.sh <scratch>/s2/ab stale-renumbered stale-removed renamed-on-main (each stale worktree looked at BEFORE it syncs: sync --check, doctor, renumber clashes --dry-run, renumber todo|batch --dry-run on what main changed; then git merge main / novadev worktree sync)
+main-shared: `novadev sync` on main names the two (action): yes; `renumber todo` on main: renumbered to 03-twin-thing; a word in `next` about the worktrees: yes. In a worktree that still carries the old number, before it syncs: problems 0; doctor ✗ 0; `renumber todo 2026-12-03_1/02-twin-thing --dry-run` there: refused (moved on the default branch: merge it in); `renumber clashes --dry-run` there: nothing to renumber; after `novadev worktree sync`: problems 0, todos: 01-first-thing 02-second-thing 03-twin-thing. A second worktree that does what its line says: nothing to renumber; `novadev worktree merge` then: nothing landed
+stale-renumbered: main renumbered a todo, then archived the batch (01-open-thing 03-alpha-work ); the worktree that carries it under the old number: problems 0; before it syncs: doctor ✗ 0; `renumber clashes --dry-run`: nothing; `renumber todo 2026-12-03_1/02-alpha-work --dry-run`: refused (it has been renumbered, renamed, archived or removed since); `renumber batch 2026-12-03_1 --dry-run`: refused (it has been archived since); after git merge main (clean): 0
+stale-removed: main took a todo out of the batch, then archived it (01-open-thing ); the worktree that still carries that todo: problems 0; before it syncs: doctor ✗ 0; `renumber clashes --dry-run`: nothing; `renumber todo 2026-12-03_1/02-alpha-work --dry-run`: refused (it has been renumbered, renamed, archived or removed since); `renumber batch 2026-12-03_1 --dry-run`: refused (it has been archived since); after git merge main (clean): 0 (todos/2026-12-03_1 here: )
+renamed-on-main: main renamed its batch in todos/ to 2026-12-03_2; a worktree made before that (it carries todos/2026-12-03_1: 02-beta-work): problems before main's cure: 0; after it: 0; before it syncs: doctor ✗ 1; `renumber clashes --dry-run`: nothing; `renumber batch 2026-12-03_1 --dry-run`: refused (it has been renamed or removed since); `renumber clashes --dry-run` there would rename it to: nothing (main: 2026-12-03_2); after git merge main instead (clean): problems 0 (todos of the day there: 2026-12-03_2: 02-beta-work ; ). A second worktree that does what the line says (`renumber clashes`), then `novadev worktree merge`: nothing landed; the batches of today main holds in todos/: 2026-12-03_2 
+--- the refusals, whole (main-shared: renumber todo in the stale worktree; stale-renumbered: renumber todo and renumber batch)
+{
+  "error": "2026-12-03_1/02-twin-thing was there under this name where this branch left the default branch, and on the default branch main it has been renumbered, renamed, archived or removed since: it is not this branch's to renumber, and renumbered here it would get a third name. Merge the default branch in (`novadev worktree sync`, or `git merge main` and `novadev sync --after-merge`): git moves it here too."
+}
+$ novadev renumber todo 2026-12-03_1/02-alpha-work --dry-run  (in <scratch>/s2/ab/stale-renumbered-worktrees/stale)
+{
+  "error": "2026-12-03_1/02-alpha-work was there under this name where this branch left the default branch, and on the default branch main it has been renumbered, renamed, archived or removed since: it is not this branch's to renumber, and renumbered here it would get a third name. Merge the default branch in (`novadev worktree sync`, or `git merge main` and `novadev sync --after-merge`): git moves it here too."
+}
+$ novadev renumber batch 2026-12-03_1 --dry-run  (in <scratch>/s2/ab/stale-renumbered-worktrees/stale)
+{
+  "error": "2026-12-03_1 was in todos/ where this branch left the default branch, and on the default branch main it has been archived since; this checkout still has its todos in todos/ (01-open-thing, 02-alpha-work). Merge the default branch in first (`novadev worktree sync`, or `git merge main` and `novadev sync --after-merge`): it moves them here too. Nothing of it was added on this branch: after that merge there is nothing to renumber."
+}
+
+=================== s2-02: FINDING 2 — renamed-on-main: the stale worktree late, after main's cure, before it syncs: sync --check names nothing, but doctor says PROBLEMS (1) and names a command that is refused there
+231:PROBLEMS (1):
+232:  ✗ todos/2026-12-03_1: archive/2026/todos/2026-12-03_1 already exists — this name is taken. Give the batch in todos/ a name of its own: `novadev renumber batch 2026-12-03_1` (the next free one is 2026-12-03_2; it moves the folder and what refers to it)
+$ novadev renumber batch 2026-12-03_1 --dry-run  (in <scratch>/s2/ab/renamed-on-main-worktrees/late)
+{
+  "error": "2026-12-03_1 was in todos/ where this branch left the default branch, and on the default branch main it has been renamed or removed since; this checkout still has its todos in todos/ (02-beta-work). Merge the default branch in first (`novadev worktree sync`, or `git merge main` and `novadev sync --after-merge`): it moves them here too. Nothing of it was added on this branch: after that merge there is nothing to renumber."
+}
+
+=================== s2-03: step 3 — the same with OWN=1: the stale worktree also added a todo of its own by hand (a real clash beside the stale carry)
+main-shared: `novadev sync` on main names the two (action): yes; `renumber todo` on main: renumbered to 03-twin-thing; a word in `next` about the worktrees: yes. In a worktree that still carries the old number (OWN=1: and its own 03-own-thing), before it syncs: problems 1 — "  ✗ todos/2026-12-03_1/03-own-thing: "2026-12-03_1/03" is 03-twin-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-03_1/03-own-thing` (`novadev …"; doctor ✗ 1; `renumber todo 2026-12-03_1/02-twin-thing --dry-run` there: refused (moved on the default branch: merge it in); `renumber clashes --dry-run` there: renumbered to 04-own-thing (main: 03-twin-thing); after `novadev worktree sync`: problems 1, todos: 01-first-thing 02-second-thing 03-own-thing 03-twin-thing. A second worktree that does what its line says: nothing to renumber; `novadev worktree merge` then: nothing landed
+stale-renumbered (OWN=1: it also added 04-own-thing by hand): main renumbered a todo, then archived the batch (01-open-thing 03-alpha-work ); the worktree that carries it under the old number: problems 1 — "  ✗ todos/2026-12-03_1: on the default branch main this batch is archived, and 04-own-thing was added to it here — a batch does not come back from the archive, so the merge would leave one name with two batches. Merge the default branch in first (`novadev worktree sync`, or `git merge main` and `nov…"; before it syncs: doctor ✗ 1; `renumber clashes --dry-run`: nothing; `renumber todo 2026-12-03_1/02-alpha-work --dry-run`: refused (it has been renumbered, renamed, archived or removed since); `renumber batch 2026-12-03_1 --dry-run`: refused (it has been archived since); after git merge main (clean): 1 — "  ✗ todos/2026-12-03_1: there is another batch of this name on the default branch main, in its archive (01-open-thing, 03-alpha-work) — the merge would leave one name with two batches. Renumber yours …"
+stale-removed (OWN=1: it also added 04-own-thing by hand): main took a todo out of the batch, then archived it (01-open-thing ); the worktree that still carries that todo: problems 1 — "  ✗ todos/2026-12-03_1: on the default branch main this batch is archived, and 04-own-thing was added to it here — a batch does not come back from the archive, so the merge would leave one name with two batches. Merge the default branch in first (`novadev worktree sync`, or `git merge main` and `nov…"; before it syncs: doctor ✗ 1; `renumber clashes --dry-run`: nothing; `renumber todo 2026-12-03_1/02-alpha-work --dry-run`: refused (it has been renumbered, renamed, archived or removed since); `renumber batch 2026-12-03_1 --dry-run`: refused (it has been archived since); after git merge main (clean): 1 — "  ✗ todos/2026-12-03_1: there is another batch of this name on the default branch main, in its archive (01-open-thing) — the merge would leave one name with two batches. Renumber yours on this branch,…" (todos/2026-12-03_1 here: 04-own-thing completed.md )
+renamed-on-main (OWN=1: it also added 03-late-own by hand): main renamed its batch in todos/ to 2026-12-03_2; a worktree made before that (it carries todos/2026-12-03_1: 02-beta-work): problems before main's cure: 0; after it: 1 — the line says "Merge the default branch in first" — "  ✗ todos/2026-12-03_1: on the default branch main this batch is archived, and 03-late-own was added to it here — a batch does not come back from the archive, so the merge would leave one name with two batches. Merge the default branch in first (`novadev worktree sync`, or `git merge main` and `nova…"; before it syncs: doctor ✗ 1; `renumber clashes --dry-run`: nothing; `renumber batch 2026-12-03_1 --dry-run`: refused (it has been renamed or removed since); `renumber clashes --dry-run` there would rename it to: nothing (main: 2026-12-03_2); after git merge main instead (clean): problems 1 — "  ✗ todos/2026-12-03_1: there is another batch of this name on the default branch main, in its archive (01-open-thing, 02-alpha-work) — the merge would leave one name with two batches. Renumber yours …" (todos of the day there: 2026-12-03_1: 03-late-own ; 2026-12-03_2: 02-beta-work ; ). A second worktree that does what the line says (`renumber clashes`), then `novadev worktree merge`: nothing landed; the batches of today main holds in todos/: 2026-12-03_2 
+
+=================== s2-04: step 4 — the large real clone, read-only: bun tests/tools/audit-numbers.ts <clone>; bun tests/tools/numbers-crosscheck.ts <clone>; a read-only count of stale carriers (a script in the tester's scratch, not kept); and for each report, git merge-base + git ls-tree + git log --diff-filter=A in that worktree
+worktrees of the clone at the time (it was in use: 48 when the round began, 51 at this snapshot): 51 before and 51 after the three tools ran
+audit: 2 problem(s) and 2 action(s) in 51 worktree(s); 31.5 s in all
+  a worktree with a report: — 0 problem(s), 2 action(s), 624 ms
+  a worktree with a report: — 1 problem(s), 0 action(s), 581 ms
+  a worktree with a report: — 1 problem(s), 0 action(s), 747 ms
+  action  todos/<batch>: <todo> and <todo> share the number 01, so "<batch>/01" names 2 todos — give one a number of its own: `novadev renumber todo <batch>/<todo>`
+  action  todos/<batch>: <todo> and <todo> share the number 05, so "<batch>/05" names 2 todos — give one a number of its own: `novadev renumber todo <batch>/<todo>`
+  PROBLEM todos/<batch>/<todo>: "<batch>/08" is <todo> on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo <batch>/<todo>` (`novadev renumber clashes` does every one)
+  PROBLEM todos/<batch>: on the default branch main this batch is archived, and <todo> was added to it here — a batch does not come back from the archive, so the merge would leave one name with two batches. Merge the default branch in first (`novadev worktree sync`, or `git merge main` and `novadev sync --after-merge`): it archi
+the two actions are on main itself (its own two pairs of todos with one number)
+stale carriers: 50 worktree(s) on another branch than main; 42 carry batches main archived (663 batch folders); 0 carry a todo main renumbered (0); 0 both.
+each report judged (was the folder it names made on that branch?):
+report 1: a todo-number PROBLEM; the folder at the merge base: 0; commits on the branch since the merge base that add it: 1; on main's todos/ of that batch: 0
+report 2: an archived-batch PROBLEM; todo #01 of the batch here: at the merge base: 1; commits on the branch since the merge base that add it: 0
+report 2: an archived-batch PROBLEM; todo #02 of the batch here: at the merge base: 1; commits on the branch since the merge base that add it: 0
+report 2: an archived-batch PROBLEM; todo #03 of the batch here: at the merge base: 1; commits on the branch since the merge base that add it: 0
+report 2: an archived-batch PROBLEM; todo #04 of the batch here: at the merge base: 1; commits on the branch since the merge base that add it: 0
+report 2: an archived-batch PROBLEM; todo #05 of the batch here: at the merge base: 1; commits on the branch since the merge base that add it: 0
+report 2: an archived-batch PROBLEM; todo #06 of the batch here: at the merge base: 0; commits on the branch since the merge base that add it: 1
+report 2: main has the batch in its archive: 1; in its todos/: 0
+cross-check, its lines counted by shape:
+     51 [<branch>] <worktree>
+     51   here: <batch>/01 is 2 todos — <todo>, <todo>
+     45   here: <batch>/05 is 2 todos — <todo>, <todo>
+      1 98 line(s) in 51 worktree(s); the default branch: main
+      1   against main: <batch>/<todo> — main has <todo> (the batch: shared, archived on main)
+      1   against main: <batch>/<todo> — main has <todo> (the batch: shared)
+
+=================== s2-05: beyond the steps — a sparse copy of the large real clone with one worktree per branch (tests/tools/copy-project.sh <clone> <disk scratch>/big --branch-worktrees --sparse, new this round: 39 worktrees, committed state only), then main follows its own two NEXT ACTIONS (novadev renumber todo, as the action lines name them), novadev sync, commit; the audit before and after
+before: 2 problem(s) and 2 action(s) in 39 worktree(s); 15.6 s in all
+  — 0 problem(s), 2 action(s),
+  — 1 problem(s), 0 action(s),
+  — 1 problem(s), 0 action(s),
+main's two renumberings: exit 0 both; git status -- .novadev/archive after them: 0 lines
+after: 2 problem(s) and 0 action(s) in 39 worktree(s); 14.0 s in all
+  — 1 problem(s), 0 action(s),
+  — 1 problem(s), 0 action(s),
+the PROBLEM lines before and after: identical (diff empty)
+cross-check after main's cure (it knows no exception), its lines counted by shape:
+     71   against main: <batch>/<todo> — main has <todo> (the batch: shared)
+     39 [<branch>] <worktree>
+     38   here: <batch>/01 is 2 todos — <todo>, <todo>
+     32   here: <batch>/05 is 2 todos — <todo>, <todo>
+      1 142 line(s) in 39 worktree(s); the default branch: main
+      1   against main: <batch>/<todo> — main has <todo> (the batch: shared, archived on main)
