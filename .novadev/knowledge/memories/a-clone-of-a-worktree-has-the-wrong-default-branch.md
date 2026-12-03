@@ -11,7 +11,9 @@ sources:
   - resource: repo:tests/tools/copy-project.sh
   - resource: repo:src/git.ts
 generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-01T16:41:55+01:00 }
-stale_after: 2027-05-30T16:41:55+01:00
+stale_after: 2027-06-01T10:54:07+01:00
+verified:
+  - { by: claude-code/claude-opus-5-5, at: 2026-12-03T10:54:07+01:00 }
 ---
 A clone of a checkout that is on branch `x` has `refs/remotes/origin/HEAD → origin/x`. `defaultBranch`
 (`src/git.ts`) asks that ref first, so in the copy novadev answers `x` as the default branch — even after

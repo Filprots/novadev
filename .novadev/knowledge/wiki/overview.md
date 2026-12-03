@@ -8,8 +8,8 @@ sources:
   - resource: repo:package.json
   - resource: repo:bin/novadev.ts
   - resource: repo:templates/skills/novadev-work.md
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-02T20:02:32+01:00 }
-stale_after: 2027-03-02T20:02:32+01:00
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T10:53:50+01:00 }
+stale_after: 2027-03-03T10:53:50+01:00
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-26T13:38:06+01:00 }
 ---
@@ -85,7 +85,7 @@ bin/novadev.ts     the CLI entry: HELP text + one switch that lazy-imports a src
 src/               ~19k lines of TypeScript in 47 modules, one per command or concern (see architecture)
 templates/skills/  the six canonical playbooks deploy copies into a project's .novadev/skills/
 templates/readmes/ the self-describing READMEs deploy writes into .novadev/ and its work folders
-tests/             bun:test suites on throw-away fixture projects (~15k lines, 46 files, 887 tests)
+tests/             bun:test suites on throw-away fixture projects (~15k lines, 46 files, 894 tests)
 README.md          the user manual (~117 KB); tests/docs.test.ts keeps it true to the code
 .novadev/          this repo's own novadev tree (todos, knowledge, …) — bookkeeping, not source
 .claude/, .cursor/, AGENTS.md, CLAUDE.md   adapters written by `novadev deploy`

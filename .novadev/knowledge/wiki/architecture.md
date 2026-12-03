@@ -12,8 +12,8 @@ sources:
   - resource: repo:src/knowledge.ts
   - resource: repo:src/links.ts
   - resource: repo:src/work.ts
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-02T20:02:32+01:00 }
-stale_after: 2027-03-02T20:02:32+01:00
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T10:53:50+01:00 }
+stale_after: 2027-03-03T10:53:50+01:00
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-26T13:38:06+01:00 }
 ---
@@ -131,7 +131,8 @@ read-only and answers `null` when git cannot tell, and callers then fall back to
 the working tree. `src/git.ts` is the shared home of those questions (`lastCommitDate`,
 `headSummary`, `dirtyPaths`, `fileAtHead`, `fileAtRef`, `unchangedSinceHead`, `commitPaths`, the drift
 check's `lastCommit`, `lastCommitBetween`, `filesAtCommits`, `renamedFrom`, and what `numbers.ts`
-and `renumber.ts` ask: `localBranches`, `foldersAtRef`, `mergeBase`, `filesMentioning`).
+and `renumber.ts` ask: `localBranches`, `foldersAtRef`, `mergeBase`, `filesMentioning`,
+`filesAddedSince`).
 `lastCommitDate` and the drift check's questions ask the repository that *holds* the path
 (possibly one nested in the project) and strip `GIT_DIR`-style variables to do so; most of
 the rest ask the project's repo.

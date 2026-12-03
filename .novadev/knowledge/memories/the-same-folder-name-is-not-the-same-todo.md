@@ -13,12 +13,15 @@ sources:
   - resource: repo:tests/tools/archived-batch-cases.sh
   - resource: repo:tests/tools/lock-cases.sh
   - resource: repo:src/numbers.ts
-generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-02T20:41:26+01:00 }
-stale_after: 2027-05-31T20:41:26+01:00
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T10:54:07+01:00 }
+stale_after: 2027-06-01T10:54:07+01:00
 ---
-The numbers audit (`numberClashes`, `src/numbers.ts`) and `novadev renumber` decide whether this
+The numbers audit (`numberClashes`, `src/numbers.ts`) and `novadev renumber` decided whether this
 checkout and another place hold "the same" todo by comparing folder names. A folder name is not an
-identity, and round rev 4 found it wrong in both directions.[^found]
+identity, and round rev 4 found it wrong in both directions.[^found] Since commit 2d615c5
+(2026-12-03, batch `2026-12-02_5`) they ask the merge base instead, as the third bullet below says:
+what a task branch made is what was not in `todos/` (or `features/`) there. Folder names decide only
+where git cannot tell. The fixtures below stay the test of any such rule.
 
 - **Two todos, one name: nothing is said.** A second batch of the name of an archived one, whose
   only todo has the folder name of an archived todo (two clones that filed one brief), reads as "a

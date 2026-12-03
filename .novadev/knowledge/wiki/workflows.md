@@ -1,7 +1,7 @@
 ---
 type: Wiki Page
 title: Workflows
-description: "Exact commands to install (bun link), run (bun bin/novadev.ts vs the linked novadev, which is this working tree), test (bun test, ~110–175 s, 887 tests; a tester's tools in tests/tools/), and release a version (the bump places, migrations, migrate-repo + deploy here and in consumer projects); no CI, no hooks, no secrets."
+description: "Exact commands to install (bun link), run (bun bin/novadev.ts vs the linked novadev, which is this working tree), test (bun test, ~110–175 s, 894 tests; a tester's tools in tests/tools/), and release a version (the bump places, migrations, migrate-repo + deploy here and in consumer projects); no CI, no hooks, no secrets."
 tags: [workflows, install, run, test, release, version, deploy, dogfooding]
 sources:
   - resource: repo:package.json
@@ -13,8 +13,8 @@ sources:
   - resource: repo:src/sync.ts
   - resource: repo:src/deploy.ts
   - resource: repo:README.md
-generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-02T20:41:26+01:00 }
-stale_after: 2027-03-02T20:41:26+01:00
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T10:53:50+01:00 }
+stale_after: 2027-03-03T10:53:50+01:00
 ---
 
 # Workflows
@@ -42,7 +42,7 @@ No build step, no install step: there are no dependencies. Bun >= 1.4 is require
 ## Test
 
 ```sh
-bun test                     # the whole suite: 887 tests in 46 files, ~110–175 s (verified 2026-12-02, branch numbers-round4: 149 s)
+bun test                     # the whole suite: 894 tests in 46 files, ~110–180 s (verified 2026-12-03, branch numbers-round4: 179 s)
 bun test tests/work.test.ts  # one file
 bun test -t "novadev work stop"   # by test name
 ```
@@ -214,6 +214,10 @@ Batch `2026-12-01_6` and todo `2026-12-01_4/01` (2026-12-02) change only what co
 print: `renumber todo` refuses a todo in work where its lock would guard one name only, a failed
 gate quotes the PROBLEM lines, and `novadev sync` words the heading of held batches anew. No derived
 file changes.
+Batch `2026-12-02_5` (2026-12-03) the same: what a task branch made is asked of the merge base, so a
+consumer worktree that only still carries what its default branch renamed or archived no longer
+fails its gate, and one whose batch only shares folder names with an archived batch now does;
+`renumber` refuses on a task branch what another worktree shows. No derived file changes.
 
 ## Editing the playbooks
 

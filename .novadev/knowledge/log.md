@@ -1,5 +1,16 @@
 # Knowledge log
 
+## 2026-12-03
+
+* **Update**: [Unique numbers across worktrees, and novadev renumber](features/FEAT-0025-unique-numbers-and-renumber/feature.md) — The six findings of test round rev 4 fixed (2026-12-02_5/01-06, commit 2d615c5): what a task branch made is asked of where it left the default branch; renumber batch keeps the archived batch and asks the locks; another worktree refuses on a task branch (the owner's decision, 2026-12-03). How it works, Known limits and Progress updated. (claude-code/claude-opus-5-5)
+* **Update**: [A new number is found by looking at every worktree and branch of the clone — there is no counter](memories/numbers-by-looking-not-by-a-counter.md) — Round rev 4's lesson: a folder name is not a todo's identity; what a branch made is asked of the merge base, tested before and after the merge of the default branch and in a stale worktree after each cure. (claude-code/claude-opus-5-5)
+* **Update**: [Glossary](wiki/glossary.md) — Clash: only what the task branch made can clash — a folder at the merge base under the same name was not made on it (2026-12-02_5/01, 03). (claude-code/claude-opus-5-5)
+* **Update**: [Architecture](wiki/architecture.md) — git.ts: filesAddedSince, asked by the numbers audit (2026-12-02_5/06). (claude-code/claude-opus-5-5)
+* **Update**: [Workflows](wiki/workflows.md) — 894 tests (verified 2026-12-03, 179 s); what batch 2026-12-02_5 changes for consumer worktrees on 0.18.0. (claude-code/claude-opus-5-5)
+* **Update**: [Overview](wiki/overview.md) — 894 tests in 46 files (verified 2026-12-03). (claude-code/claude-opus-5-5)
+* **Update**: [A rule that tells "the same todo" by its folder name is wrong both ways: two todos that share a name pass, and one todo the default branch renamed is called new](memories/the-same-folder-name-is-not-the-same-todo.md) — Since 2d615c5 the audit and renumber ask the merge base, not folder names; the gotcha stays as the test of any such rule. (claude-code/claude-opus-5-5)
+* **Verification**: [A `git clone` of a checkout keeps origin/HEAD, so novadev calls the source's checked-out branch the default branch — and a fresh clone has no merge driver](memories/a-clone-of-a-worktree-has-the-wrong-default-branch.md) — Re-checked: git.ts only gained filesAddedSince; defaultBranch still asks origin/HEAD first, and copy-project.sh still removes the remote. (claude-code/claude-opus-5-5)
+
 ## 2026-12-02
 
 * **Creation**: [This repository is public on GitHub — nothing committed here names another project's worktrees, branches, batches, todos or features](memories/this-repository-is-public-no-names-of-other-projects.md) — The repository is public: names of other projects' worktrees, branches, batches, todos and features are written as placeholders, and what to do when one is found before a push. (claude-code/claude-fable-5-2 · 2026-12-02_1/01-no-names-of-other-projects-before-the-push)

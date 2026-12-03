@@ -12,8 +12,8 @@ sources:
   - resource: repo:src/debt-budget.ts
   - resource: repo:src/placement.ts
   - resource: repo:templates/skills/novadev-work.md
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-02T18:48:40+01:00 }
-stale_after: 2027-03-02T18:48:40+01:00
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T10:53:50+01:00 }
+stale_after: 2027-03-03T10:53:50+01:00
 ---
 
 # Glossary
@@ -55,7 +55,9 @@ wording for agents; this page maps each word to the code.
   checkout, in every other worktree's checkout and on every local branch (`freeFeatureId`,
   `freeBatchName`, `freeTodoNumber` in `src/numbers.ts`). **Clash** — a number held twice (`Clash`,
   `numberClashes`): against the default branch a PROBLEM on the task branch, against a sibling a
-  NEXT ACTION; two todos of one batch with one number are `sharedTodoNumbers`. **Renumber** —
+  NEXT ACTION; two todos of one batch with one number are `sharedTodoNumbers`. Only what the task
+  branch MADE can clash: a folder that was there, under the same name, where it left the default
+  branch (the merge base) was not made on it. **Renumber** —
   `novadev renumber`: the folder moves and every reference under `.novadev/` follows. In its
   answer, `unsure` is a line it left as it was (older than the thing renumbered, or not
   attributable), `read` a changed line of a knowledge page for somebody to read, and `left` — of
