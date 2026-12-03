@@ -23,7 +23,8 @@
 #                         `novadev worktree merge` runs at all;
 #   --cure-batch <batch>  the cure of step 4 is `novadev renumber batch <batch>`, not `renumber clashes`;
 #   --archive-day         after step 5, on main: `novadev doctor`, then the `completed.md` of every batch in
-#                         todos/ that holds a `…-beta-work` todo is set back a month and `novadev sync` runs — it
+#                         todos/ that holds a `…-beta-work` todo (or, after make-clash.sh --same-folder, an
+#                         `…-alpha-work` one: alpha's batch is in the archive) is set back a month and `novadev sync` runs — it
 #                         must archive the batch and not stop on "archive already contains"; and whether the
 #                         batch main archived in the fixture is byte for byte what it was.
 # The answers are kept beside the copy, in <copy>-clash-run/ (dry.json, real.json, the baseline).
@@ -34,7 +35,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cli="$here/../../bin/novadev.ts"
 copy="$(cd "${1:?usage: clash-to-merge.sh <copy> [<actor>] [--merge-main-first] [--no-merge-attempt] [--no-cure]}" && pwd)"
 shift
-actor="claude-code/claude-fable-5-2-tester"
+actor="${ACTOR:-claude-code/claude-fable-5-2-tester}"  # or the first plain argument, or ACTOR=<actor> in the environment
 order_b=0
 attempt=1
 cure=1
@@ -140,7 +141,7 @@ nd sync --check 2>&1 | wrong; echo "(no line above: the check on main names noth
 say "on main, after the merge: novadev doctor; then the archive day of the batch that came from beta (completed.md set back a month), and novadev sync"
 nd doctor 2>&1 | wrong; echo "[doctor exit ${PIPESTATUS[0]}] (no line above: doctor names nothing)"
 for marker in .novadev/todos/*/completed.md; do
-  ls -d "$(dirname "$marker")"/[0-9]*-beta-work >/dev/null 2>&1 || continue
+  ls -d "$(dirname "$marker")"/[0-9]*-beta-work "$(dirname "$marker")"/[0-9]*-alpha-work >/dev/null 2>&1 || ls -d "$(dirname "$marker")"/[0-9]*-beta-work >/dev/null 2>&1 || ls -d "$(dirname "$marker")"/[0-9]*-alpha-work >/dev/null 2>&1 || continue
   sed -i -e 's/^completed: .*/completed: 2026-01-01/' -e 's/^archive-after: .*/archive-after: 2026-01-04/' "$marker"
   echo "set back: $marker"
 done
