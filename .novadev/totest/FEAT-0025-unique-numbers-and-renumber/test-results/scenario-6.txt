@@ -1,0 +1,15 @@
+## Scenario 6 — The clashes of the earlier rounds, and the cost, once more
+
+pass — the clashes of the earlier rounds are all still seen and cured, and the cost is near zero.
+
+Tools: tests/tools/copy-project.sh, make-clash.sh (with and without --shared-batch), clash-to-merge.sh (default, --merge-main-first, and one more copy with --no-merge-attempt), time-commands.ts. CLI: branch numbers-round4 at ef56a2c (code as in 2d615c5).
+
+- Step 1 (part s6-01), a feature and a batch name, in both orders, and a todo number (--shared-batch), in both orders. In each: one PROBLEM line per number, in `sync --check` and in `doctor` (the feature "FEAT-0026 is FEAT-0026-alpha-thing on the default branch main — the merge would leave one number with two owners …"; the batch "there is another batch of this name … one name with two batches …", or the todo number after main was merged in). The gate, `novadev worktree merge` and the queue refused ("nothing landed"). The dry run named exactly what the real run did (`compare`). `git diff --stat -- .novadev/archive` was empty in every cure, and renumber-check passed every check. After the cure the merge landed FEAT-0026-alpha-thing and FEAT-0027-beta-thing, and two numbers in one batch (01-alpha-work and 02-beta-work, or 02 and 03). `worktree merge` merges main into beta first, which turns the batch-name clash into a todo-number clash. With --no-merge-attempt the batch is renamed and two batch names land (2026-12-03_1/01-alpha-work and 2026-12-03_2/01-beta-work). `sync --check` on main names nothing afterwards. The feature's `unsure` is 954 to 1110 lines, nearly all this repository's archived evidence of earlier rounds (memory this-archive-names-the-clash-fixture), so it was not read line by line.
+- Step 2 (part s6-02), a copy with 40 worktrees and 20 parked branches (62 branches), against the default branch's CLI (0.18.0). With 5 runs: `sync --check` +71 ms, `doctor` +125 ms, `file-todo plan` −6 ms, but the runs were noisy because the machine was loaded by other work. Run again with 9 runs each: `sync --check` +8 ms (median 498 vs 490), `doctor` −9 ms (372 vs 381), `file-todo plan` +9 ms (219 vs 210). That is near zero. The renumber dry runs, timed with bun's start included: `renumber todo` about 215 ms, `renumber batch` about 195 ms, `renumber clashes` about 185 ms on main and about 200 ms in a worktree. All well under a second. (The default branch's `doctor` exits 1 in this copy because its installed playbook differs from the branch's; that is not a number.)
+
+**Tested by:** claude-code/claude-opus-5-5-tester
+
+**Tested by:** claude-code/claude-opus-5-5-tester
+
+
+Attached: scenario-6-s6-evidence.txt

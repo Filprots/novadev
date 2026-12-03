@@ -239,7 +239,7 @@ describe('a number of this branch that the default branch gave to something else
         `Renumber yours on this branch, before the merge: \`novadev renumber todo ${BATCH}/02-mine\` (\`novadev renumber clashes\` does every one)`,
     );
     expect(check.stdout).toContain(
-      '✗ todos/2026-10-02_1: there is another batch of this name on the default branch main (01-alpha-work) — the merge would leave one number with two owners. ' +
+      '✗ todos/2026-10-02_1: there is another batch of this name on the default branch main (01-alpha-work) — the merge would leave one name with two batches. ' +
         'Renumber yours on this branch, before the merge: `novadev renumber batch 2026-10-02_1` (`novadev renumber clashes` does every one)',
     );
   });
@@ -296,6 +296,60 @@ describe('a number of this branch that the default branch gave to something else
     expect(numberClashes(wt)).toEqual([]);
   });
 
+  test('a batch the default branch has ARCHIVED: what this branch added to it is a problem before the default branch is merged in and after, and is cured after', () => {
+    const { main, wts } = clone(1, (root) => todo(root, '2026-10-02_1/01-old', { 'ai_completed.md': completed('01-old') }));
+    const wt = wts[0]!;
+    todo(wt, '2026-10-02_1/02-mine', { 'ai_completed.md': completed('02-mine') });
+    run(wt, 'sync');
+    commitAll(wt, 'a todo added to the batch');
+    // What `novadev sync` does on the default branch once the batch is due.
+    Bun.spawnSync({ cmd: ['mkdir', '-p', join(main, '.novadev/archive/2026/todos')] });
+    git(main, 'mv', '.novadev/todos/2026-10-02_1', '.novadev/archive/2026/todos/2026-10-02_1');
+    run(main, 'sync');
+    commitAll(main, 'archived');
+
+    // Before the merge: the todos the default branch archived are still in todos/ here. Its merge moves them.
+    const before = run(wt, 'sync', '--check');
+    expect(before.code).toBe(1);
+    expect(before.stdout).toContain(
+      '✗ todos/2026-10-02_1: on the default branch main this batch is archived, and 02-mine was added to it here — a batch does not come back from the archive, so the merge would leave one name with two batches. ' +
+        'Merge the default branch in first (`novadev worktree sync`, or `git merge main` and `novadev sync --after-merge`): it archives the rest here too. Then give what is left a name of its own: `novadev renumber batch 2026-10-02_1`\n',
+    );
+    const early = JSON.parse(run(wt, 'renumber', 'clashes').stdout);
+    expect(early.renumbered).toEqual([]);
+    expect(early.left).toEqual([
+      'batch 2026-10-02_1: not renumbered — 2026-10-02_1 was in todos/ where this branch left the default branch, and on the default branch main it has been archived since; this checkout still has its todos in todos/ (01-old). ' +
+        'Merge the default branch in first (`novadev worktree sync`, or `git merge main` and `novadev sync --after-merge`): it moves them here too. Then renumber the batch: it will hold only what this branch added (02-mine).',
+    ]);
+
+    // After it — what `novadev worktree merge` checks: both batches of the name are in this checkout, and it is STILL a problem.
+    git(wt, 'merge', '-q', '--no-edit', '-X', 'ours', 'main');
+    run(wt, 'sync');
+    commitAll(wt, 'the default branch merged in');
+    expect(exists(wt, '.novadev/todos/2026-10-02_1/02-mine/ai_completed.md')).toBe(true);
+    expect(exists(wt, '.novadev/archive/2026/todos/2026-10-02_1/01-old/ai_completed.md')).toBe(true);
+    const after = run(wt, 'sync', '--check');
+    expect(after.code).toBe(1);
+    expect(after.stdout).toContain(
+      '✗ todos/2026-10-02_1: there is another batch of this name on the default branch main, in its archive (01-old) — the merge would leave one name with two batches. ' +
+        'Renumber yours on this branch, before the merge: `novadev renumber batch 2026-10-02_1` (`novadev renumber clashes` does every one)\n',
+    );
+
+    const cured = JSON.parse(run(wt, 'renumber', 'clashes').stdout);
+    expect(cured.renumbered.map((r: { kind: string; from: string; to: string }) => [r.kind, r.from, r.to])).toEqual([['batch', '2026-10-02_1', '2026-10-02_2']]);
+    expect(exists(wt, '.novadev/todos/2026-10-02_2/02-mine/ai_completed.md')).toBe(true);
+    expect(exists(wt, '.novadev/todos/2026-10-02_1')).toBe(false);
+    expect(exists(wt, '.novadev/archive/2026/todos/2026-10-02_1/01-old/ai_completed.md')).toBe(true);
+    run(wt, 'sync');
+    commitAll(wt, 'renumbered');
+    expect(run(wt, 'sync', '--check').code).toBe(0);
+    expect(numberClashes(wt)).toEqual([]);
+    // A worktree that only still carries the batch — it added nothing — has nothing to cure: the merge archives it there.
+    const stale = join(tempDir(), 'stale');
+    git(main, 'worktree', 'add', '-q', '-b', 'task/stale', stale, 'main~1');
+    expect(numberClashes(stale)).toEqual([]);
+  });
+
   test('a branch that already merged the default branch has nothing left to say', () => {
     const { main, wts } = clone(1);
     commitFeature(main, 'FEAT-0001', 'alpha');
@@ -343,5 +397,136 @@ describe('a number a sibling worktree also took', () => {
     const second = run(wts[1]!, 'sync', '--check');
     expect(second.code).toBe(0);
     expect(second.stdout).toContain(`→ knowledge/features/FEAT-0001-beta: FEAT-0001 is FEAT-0001-alpha in worktree ${wts[0]!} (branch task/1)`);
+  });
+});
+
+describe('what this branch added is asked of where it left the default branch, not of folder names (round rev 4)', () => {
+  /** What `novadev sync` does on the default branch once a batch is due: it moves it to the archive. */
+  function archive(root: string, batch: string): void {
+    Bun.spawnSync({ cmd: ['mkdir', '-p', join(root, '.novadev/archive/2026/todos')] });
+    git(root, 'mv', `.novadev/todos/${batch}`, `.novadev/archive/2026/todos/${batch}`);
+    run(root, 'sync');
+    commitAll(root, `archived ${batch}`);
+  }
+  const SAME = '2026-10-02_1';
+
+  test('a batch of the same name whose only todo has a FOLDER name the archived one has too is still a problem — before the merge and after; `doctor` says it once', () => {
+    // beta is made before the batch exists on main: it never had it.
+    const { main, wts } = clone(1);
+    const beta = wts[0]!;
+    todo(main, `${SAME}/01-open-thing`, { 'ai_completed.md': completed('01-open-thing') });
+    todo(main, `${SAME}/02-alpha-work`, { 'ai_completed.md': completed('02-alpha-work') });
+    run(main, 'sync');
+    commitAll(main, 'a batch');
+    archive(main, SAME);
+    // Another session filed the same brief under the same name: one folder name, two todos.
+    todo(beta, `${SAME}/02-alpha-work`, { 'ai_completed.md': completed('02-alpha-work') });
+    run(beta, 'sync');
+    commitAll(beta, 'the same brief');
+    const line =
+      `✗ todos/${SAME}: there is another batch of this name on the default branch main, in its archive (01-open-thing, 02-alpha-work) — the merge would leave one name with two batches. ` +
+      `Renumber yours on this branch, before the merge: \`novadev renumber batch ${SAME}\` (\`novadev renumber clashes\` does every one)\n`;
+    const before = run(beta, 'sync', '--check');
+    expect(before.code).toBe(1);
+    expect(before.stdout).toContain(line);
+
+    // Merged by hand, as `novadev worktree merge` would merge it: both batches of the name in one checkout — still the problem, and no "merge first" any more.
+    git(beta, 'merge', '-q', '--no-edit', '-X', 'ours', 'main');
+    run(beta, 'sync');
+    commitAll(beta, 'the default branch merged in');
+    expect(exists(beta, `.novadev/archive/2026/todos/${SAME}/02-alpha-work`)).toBe(true);
+    const after = run(beta, 'sync', '--check');
+    expect(after.code).toBe(1);
+    expect(after.stdout).toContain(line);
+    expect(after.stdout).not.toContain('Merge the default branch in first');
+    const doctor = run(beta, 'doctor');
+    expect(doctor.stdout).toContain(line.slice(2, -1));
+    expect(doctor.stdout).not.toContain('already exists — this name is taken');
+
+    // The cure renames beta's batch, and not one byte of the archived batch changes.
+    const cured = json(run(beta, 'renumber', 'clashes'));
+    expect(cured.renumbered.map((r: { from: string; to: string }) => [r.from, r.to])).toEqual([[SAME, '2026-10-02_2']]);
+    expect(git(beta, 'status', '--porcelain', '--', '.novadev/archive').stdout).toBe('');
+    run(beta, 'sync');
+    commitAll(beta, 'renumbered');
+    expect(run(beta, 'sync', '--check').code).toBe(0);
+  });
+
+  test('a file this branch added to a todo the default branch archived: the line says git will stop on it, and what to do', () => {
+    const { main, wts } = clone(1, (root) => todo(root, `${SAME}/01-old`, { 'ai_completed.md': completed('01-old') }));
+    const wt = wts[0]!;
+    write(wt, `.novadev/todos/${SAME}/01-old/notes.md`, 'A note added on the branch.\n');
+    todo(wt, `${SAME}/02-mine`, { 'ai_completed.md': completed('02-mine') });
+    run(wt, 'sync');
+    commitAll(wt, 'a note and a todo');
+    archive(main, SAME);
+    const check = run(wt, 'sync', '--check');
+    expect(check.code).toBe(1);
+    expect(check.stdout).toContain(
+      `✗ todos/${SAME}: on the default branch main this batch is archived, and 02-mine was added to it here — a batch does not come back from the archive, so the merge would leave one name with two batches. ` +
+        'Merge the default branch in first (`novadev worktree sync`, or `git merge main` and `novadev sync --after-merge`): it archives the rest here too. ' +
+        `This branch added a file to a todo the default branch archived (.novadev/todos/${SAME}/01-old/notes.md): git stops on it in that merge ("CONFLICT (file location)") — move it into the same todo in the archive, then commit the merge. ` +
+        `Then give what is left a name of its own: \`novadev renumber batch ${SAME}\`\n`,
+    );
+  });
+
+  test('a worktree that added nothing is no clash after the default branch renumbers a todo, renames a batch, or archives one it changed', () => {
+    // (1) Two todos were merged with one number; main cures it with its own NEXT ACTION.
+    {
+      const { main, wts } = clone(1, (root) => {
+        todo(root, `${BATCH}/02-second-thing`);
+        todo(root, `${BATCH}/02-twin-thing`);
+      });
+      const w = wts[0]!;
+      expect(json(run(main, 'renumber', 'todo', `${BATCH}/02-twin-thing`)).renumbered[0].to).toBe(`${BATCH}/03-twin-thing`);
+      run(main, 'sync');
+      commitAll(main, 'renumbered');
+      const check = run(w, 'sync', '--check');
+      expect(check.code).toBe(0);
+      expect(check.stdout).not.toContain('✗');
+      expect(check.stdout).not.toContain('share the number');
+      expect(numberClashes(w)).toEqual([]);
+      expect(json(run(w, 'renumber', 'clashes'))).toEqual({ renumbered: [], nothing: 'No number of this branch is taken by something else on the default branch.' });
+      // Renumbered here it would get a third number: refused, and the answer says what cures it.
+      expect(json(run(w, 'renumber', 'todo', `${BATCH}/02-twin-thing`))).toEqual({
+        error:
+          `${BATCH}/02-twin-thing was there under this name where this branch left the default branch, and on the default branch main it has been renumbered, renamed, archived or removed since: it is not this branch's to renumber, and renumbered here it would get a third name. ` +
+          'Merge the default branch in (`novadev worktree sync`, or `git merge main` and `novadev sync --after-merge`): git moves it here too.',
+      });
+      git(w, 'merge', '-q', '--no-edit', 'main');
+      expect(exists(w, `.novadev/todos/${BATCH}/03-twin-thing`)).toBe(true);
+      expect(exists(w, `.novadev/todos/${BATCH}/02-twin-thing`)).toBe(false);
+    }
+    // (2) main renumbers a todo of a batch, then archives the batch.
+    {
+      const { main, wts } = clone(1, (root) => {
+        todo(root, `${SAME}/01-a`, { 'ai_completed.md': completed('01-a') });
+        todo(root, `${SAME}/02-b`, { 'ai_completed.md': completed('02-b') });
+      });
+      expect(run(main, 'renumber', 'todo', `${SAME}/02-b`, '--to', '05').code).toBe(0);
+      run(main, 'sync');
+      commitAll(main, 'renumbered');
+      archive(main, SAME);
+      expect(run(wts[0]!, 'sync', '--check').stdout).not.toContain('✗');
+      expect(numberClashes(wts[0]!)).toEqual([]);
+    }
+    // (3) main has a batch in todos/ and one of the same name in its archive, and cures it with `novadev renumber batch`.
+    {
+      const { main, wts } = clone(1, (root) => {
+        write(root, `.novadev/archive/2026/todos/${SAME}/01-old/prompt.md`, '# prompt — old\n\nDone long ago.\n');
+        todo(root, `${SAME}/01-new`);
+      });
+      const w = wts[0]!;
+      expect(json(run(main, 'renumber', 'batch', SAME)).renumbered[0].to).toBe('2026-10-02_2');
+      run(main, 'sync');
+      commitAll(main, 'renamed');
+      expect(run(w, 'sync', '--check').stdout).not.toContain('✗');
+      expect(numberClashes(w)).toEqual([]);
+      expect(json(run(w, 'renumber', 'batch', SAME))).toEqual({
+        error:
+          `${SAME} was in todos/ where this branch left the default branch, and on the default branch main it has been renamed or removed since; this checkout still has its todos in todos/ (01-new). ` +
+          'Merge the default branch in first (`novadev worktree sync`, or `git merge main` and `novadev sync --after-merge`): it moves them here too. Nothing of it was added on this branch: after that merge there is nothing to renumber.',
+      });
+    }
   });
 });

@@ -36,6 +36,13 @@
 //      whole before any page says "more". With SEVERAL renumberings in one answer a changed line cannot be
 //      given to one of them from the disk alone: then every changed page must be named by one of them, every
 //      listed line must have changed, and the listed and counted lines together must cover what changed.
+//  11. (round rev 4) TWO BATCHES OF ONE NAME in the checkout — a batch was renamed while the archive of the same
+//      checkout has a batch of the old name (`novadev renumber batch` then rewrites only what certainly is the
+//      one in todos/). No file of the archived batch changed; inside the renamed batch the old name is left
+//      only in a ref to a todo of the ARCHIVED batch (its folder, or a number only it has); outside both
+//      batches no full ref to a todo of the renamed batch and no short ref of a number only it has keeps the
+//      old name, and every other line that still names it is under `unsure`; no ref to a todo that only the
+//      archived batch has was given the new name. A changed line may have changed in SOME of its mentions only.
 // `compare` reads two answers — `--dry-run` and the real run — and says where `moved`, `rewritten` (paths and
 // mentions), `unsure`, `read` and `outside` differ.
 // It writes nothing in the project but what `novadev sync` writes. Exit 1 when a check fails.
@@ -169,6 +176,36 @@ const walk = (dir: string) => {
 walk('.novadev');
 const text = new Map(files.map((path) => [path, readFileSync(join(root, path), 'utf8')]));
 
+// Round rev 4 — a batch renamed while this checkout's ARCHIVE has a batch of the old name: two batches of one name.
+const dirsOf = (path: string): string[] => (existsSync(join(root, path)) ? readdirSync(join(root, path)).filter((name) => lstatSync(join(root, path, name)).isDirectory()).sort() : []);
+const numberOf = (folder: string): number | null => (/^(\d+)-/.test(folder) ? Number(/^(\d+)-/.exec(folder)![1]) : null);
+type Twin = { item: Item; archived: string[]; theirTodos: string[]; mine: string[]; theirRef: RegExp | null; mineRef: RegExp; back: RegExp };
+const sameName: Twin[] = [];
+for (const item of items) {
+  if (item.kind !== 'batch') continue;
+  const archived = dirsOf('.novadev/archive').flatMap((year) => [`.novadev/archive/${year}/todos/${item.from}`, `.novadev/archive/${year}/${item.from}`]).filter((path) => existsSync(join(root, path)));
+  if (archived.length === 0) continue;
+  const theirTodos = archived.flatMap((path) => dirsOf(path));
+  const mine = dirsOf(`.novadev/todos/${item.to}`);
+  const [theirNumbers, myNumbers] = [theirTodos, mine].map((list) => new Set(list.map(numberOf).filter((n): n is number => n !== null)));
+  // A ref that certainly means the ARCHIVED batch: one of its todo folders (that this batch does not have too), or a number only it has.
+  const their = [...theirTodos.filter((folder) => !mine.includes(folder)).map(esc), ...[...theirNumbers!].filter((n) => !myNumbers!.has(n)).map((n) => `0*${n}`)];
+  // A ref that certainly means the batch in todos/: one of its todo folders (that the archived batch does not have too), or a number only it has.
+  const own = [...mine.filter((folder) => !theirTodos.includes(folder)).map(esc), ...[...myNumbers!].filter((n) => !theirNumbers!.has(n)).map((n) => `0*${n}`)];
+  sameName.push({
+    item,
+    archived,
+    theirTodos,
+    mine,
+    theirRef: their.length === 0 ? null : new RegExp(`(?<![0-9A-Za-z_-])(?:${esc(item.from)}|${esc(item.to)})/(?:${their.join('|')})(?![a-z0-9-])`),
+    mineRef: new RegExp(`(?<![0-9A-Za-z_-])${esc(item.from)}/(?:${own.length === 0 ? '(?!)' : own.join('|')})(?![a-z0-9-])`),
+    back: new RegExp(`(?<![0-9A-Za-z_-])${esc(item.to)}(?![0-9])`, 'g'),
+  });
+}
+const twinOf = (item: Item): Twin | undefined => sameName.find((twin) => twin.item === item);
+/** A line with every NEW batch name of a two-batch renaming put back: what it was in HEAD, when it changed in some mentions only. */
+const backTwins = (line: string): string => sameName.reduce((out, twin) => out.replace(twin.back, twin.item.from), line);
+
 // 1 — the folders
 for (const item of items) {
   for (const move of item.moved) say(!existsSync(join(root, move.from)) && existsSync(join(root, move.to)), `moved: ${move.from} → ${move.to}`);
@@ -210,6 +247,8 @@ for (const item of items) {
   // novadev.json), and a line of a derived index that `novadev sync` wrote back from one of those (a folder's
   // description in novadev.json): counted, not failed.
   let byDesign = 0;
+  const twin = twinOf(item);
+  let archivedOwn = 0;
   for (const [path, content] of text) {
     const leftOut = /^\.novadev\/(skills|metrics)\//.test(path) || path === '.novadev/novadev.json';
     const derivedThen = /^\.novadev\/knowledge\/(?:.*\/)?index\.md$/.test(path) ? new Set((atHead(before(path)) ?? '').split('\n')) : null;
@@ -217,11 +256,19 @@ for (const item of items) {
       if (path === LOG && logAdded.includes(line)) return;
       if (theirs(path, line)) return;
       if (!rules(item).old.some((re) => new RegExp(re.source).test(line)) || unsure.has(`${path}:${index + 1}`)) return;
+      if (twin !== undefined) {
+        // The archived batch keeps its name: its own files, and — anywhere — a line whose every mention of the old
+        // name is a ref to one of ITS todos.
+        if (twin.archived.some((folder) => path.startsWith(`${folder}/`))) return void archivedOwn++;
+        const rest = twin.theirRef === null ? line : line.replace(new RegExp(twin.theirRef.source, 'g'), '');
+        if (!rules(item).old.some((re) => new RegExp(re.source).test(rest))) return void archivedOwn++;
+      }
       if (leftOut || derivedThen?.has(line)) byDesign++;
       else left.push(`${path}:${index + 1}: ${line.trim()}`);
     });
   }
   if (byDesign > 0) console.log(`info ${byDesign} line(s) name the old number in files renumber leaves alone by design (skills/, metrics/, novadev.json) or in a derived index line written from them`);
+  if (twin !== undefined) console.log(`info two batches of one name here: ${item.from} is also ${twin.archived.join(', ')} (${twin.theirTodos.join(', ') || 'no todo'}) — ${archivedOwn} line(s) keep the old name as the archived batch's own (its files, or a ref to one of its todos)`);
   if (twins.length > 0) console.log(`info ${oldId} has another owner here (${twins.join(', ')}): its own folders and the lines that name its folder are left out of the next check`);
   say(left.length === 0, `${item.kind} ${item.from}: ${left.length} line(s) still name the old number outside "unsure" (${item.unsure.length} line(s) under "unsure")`, left);
 }
@@ -241,8 +288,9 @@ for (const [path, content] of text) {
   for (const stamp of verified(was)) if (!verified(content).includes(stamp)) lostStamps.push(`${path}: lost ${stamp.trim()}`);
   const [now, then] = [content.split('\n'), was.split('\n')];
   const allowed = new Set([...then, ...then.map((line) => forth(line, path)), ...then.map((line) => partly(line, path))]);
-  const added = now.filter((line) => !allowed.has(line));
-  const kept = new Set(now);
+  // Two batches of one name: only SOME mentions of a line follow. Such a line is HEAD's once the new name is put back.
+  const added = now.filter((line) => !allowed.has(line) && !(sameName.length > 0 && then.includes(backTwins(line))));
+  const kept = new Set(sameName.length > 0 ? [...now, ...now.map(backTwins)] : now);
   const removed = then.filter((line) => !kept.has(line) && !kept.has(forth(line, path)) && !kept.has(partly(line, path)));
   if (added.length === 0 && removed.length === 0 && now.length === then.length) continue;
   other.push(`${path}: ${added.length} line(s) are new or differ beyond the number, ${removed.length} line(s) of HEAD are gone (${then.length} → ${now.length} lines)`, ...removed.slice(0, 6).map((l) => `  - ${l}`), ...added.slice(0, 6).map((l) => `  + ${l}`));
@@ -307,7 +355,8 @@ items.forEach((item, index) => {
     if (now === undefined || cut(now) !== u.text) wrongUnsure.push(`${u.path}:${u.line}: on disk it is not the line answered — ${now === undefined ? '(no such line)' : cut(now)}`);
     // With two owners of the number a line may have had the WHOLE name rewritten (`<batch>/02-x` → `<batch>/03-x`) and
     // still hold the bare number nobody could attribute: that line is under "unsure" too.
-    else if (!then.includes(now) && !then.some((line) => line.includes(oldNumberOf(item)) && candidates(line, path).has(now))) wrongUnsure.push(`${u.path}:${u.line}: not a line of HEAD — it was changed, not left: ${cut(now)}`);
+    // … and with two BATCHES of one name (round rev 4) a full ref to one of the renamed batch's todos in the same line followed.
+    else if (!then.includes(now) && !then.some((line) => line.includes(oldNumberOf(item)) && candidates(line, path).has(now)) && !(twinOf(item) !== undefined && then.includes(backTwins(now)))) wrongUnsure.push(`${u.path}:${u.line}: not a line of HEAD — it was changed, not left: ${cut(now)}`);
     else if (!rules(item).old.some((re) => new RegExp(re.source).test(now))) wrongUnsure.push(`${u.path}:${u.line}: does not hold the old number: ${cut(now)}`);
   }
   if (item.unsure.length > 0) say(wrongUnsure.length === 0, `${item.kind} ${item.from}: the ${item.unsure.length} line(s) under "unsure" are on disk, unchanged since HEAD, and hold the old number`, wrongUnsure);
@@ -414,6 +463,39 @@ say(
 const longest = [...changedByPage].sort((x, y) => y[1].length - x[1].length).slice(0, 3);
 if (longest.length > 0) console.log(`info the pages with most changed lines: ${longest.map(([path, list]) => `${path} (${list.length})`).join(', ')}`);
 
+// 11 — two batches of one name: what followed is what certainly was the batch in todos/, and the archived batch is untouched
+for (const twin of sameName) {
+  const { item } = twin;
+  const unsure = new Set(item.unsure.map((u) => `${u.path}:${u.line}`));
+  const touched = [...changed].filter((path) => twin.archived.some((folder) => path.startsWith(`${folder}/`)));
+  const goneThere = sh('git', ['ls-files', ...twin.archived]).stdout.split('\n').filter((path) => path !== '' && !existsSync(join(root, path)));
+  say(touched.length + goneThere.length === 0, `${item.from} (archived): ${touched.length} of its file(s) changed, ${goneThere.length} are gone — the archived batch must be byte for byte as in HEAD`, [...touched, ...goneThere]);
+  const oldName = new RegExp(`(?<![0-9A-Za-z_-])${esc(item.from)}(?![0-9])`);
+  const ownFolder = `.novadev/todos/${item.to}/`;
+  const [leftInside, leftRefs, notListed, wronglyNew]: string[][] = [[], [], [], []];
+  for (const [path, content] of text) {
+    if (twin.archived.some((folder) => path.startsWith(`${folder}/`)) || /^\.novadev\/(skills|metrics)\//.test(path) || path === '.novadev/novadev.json') continue;
+    content.split('\n').forEach((line, index) => {
+      const at = `${path}:${index + 1}: ${line.trim().slice(0, 200)}`;
+      if (twin.theirRef !== null && new RegExp(`(?<![0-9A-Za-z_-])${esc(item.to)}/`).test(line)) {
+        // The new name before a todo that only the ARCHIVED batch has: a ref that was not this batch's to take.
+        const their = new RegExp(twin.theirRef.source.replace(`(?:${esc(item.from)}|${esc(item.to)})`, esc(item.to)));
+        if (their.test(line) && !(path === LOG && logAdded.includes(line))) wronglyNew.push(at);
+      }
+      if (!oldName.test(line) || (path === LOG && logAdded.includes(line))) return;
+      const rest = twin.theirRef === null ? line : line.replace(new RegExp(twin.theirRef.source, 'g'), '');
+      if (!oldName.test(rest)) return; // every mention is a ref to a todo of the archived batch
+      if (path.startsWith(ownFolder)) leftInside.push(at);
+      else if (twin.mineRef.test(rest)) leftRefs.push(at);
+      else if (!unsure.has(`${path}:${index + 1}`)) notListed.push(at);
+    });
+  }
+  say(leftInside.length === 0, `${item.to}: ${leftInside.length} line(s) of the renamed batch's own files still name ${item.from} where it is not a ref to a todo of the archived batch`, leftInside);
+  say(leftRefs.length === 0, `${item.to}: ${leftRefs.length} line(s) outside it still name one of its todos by the old batch (a full ref, or the short ref of a number only it has)`, leftRefs);
+  say(notListed.length === 0, `${item.from}: ${notListed.length} line(s) outside both batches still name it and are not under "unsure"`, notListed);
+  say(wronglyNew.length === 0, `${item.to}: ${wronglyNew.length} line(s) give the NEW name to a todo that only the archived batch has`, wronglyNew);
+}
+
 // 4 — nothing outside .novadev/
 const outside = sh('git', ['status', '--porcelain']).stdout.split('\n').filter((line) => line !== '' && !line.slice(3).replace(/^"/, '').startsWith('.novadev/'));
 say(outside.length === 0, `${outside.length} change(s) outside .novadev/`, outside);
@@ -448,7 +530,7 @@ if (third !== undefined) {
     const diff = [...b.filter((_, at) => ![...becomes[at]!].some((text) => a.includes(text))).map((l) => `- ${l}`), ...a.filter((line) => !allowed.has(line)).map((l) => `+ ${l}`)];
     // A renumbering that CURES a clash: the baseline's lines about the number held twice are gone, and with them
     // the count of problems and the exit code. That is the cure, not a difference to fail on.
-    const HELD = /the merge would leave one number with two owners|duplicate id FEAT-|share the number|must be renumbered before both are merged/;
+    const HELD = /the merge would leave one number with two owners|the merge would leave one name with two batches|already exists — this name is taken|duplicate id FEAT-|share the number|must be renumbered before both are merged/;
     const cured = diff.filter((line) => line.startsWith('- ') && HELD.test(line));
     const rest = diff.filter((line) => !cured.includes(line) && !/^[-+] (exit \d+|PROBLEMS \(\d+\):|problems \(\d+\):|notes \(\d+\):|NEXT ACTIONS — you \(\d+\):|sync --check: ✗ \d+ problem\(s\)|doctor: .*|)$/.test(line));
     if (cured.length > 0) {

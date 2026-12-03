@@ -1,0 +1,19 @@
+## Scenario 3 — and locks
+
+pass — `renumber batch` is refused in every case while a todo of the batch, or the batch itself, is in work in another worktree, or has a lock no worktree of the clone answers for. Nothing moves, `working.md` included. After the way on that the refusal names, the batch is renamed, and a lock of this checkout follows it. `novadev status` never showed one todo in work twice.
+
+Tools: tests/tools/lock-cases.sh, cases exception-batch-held and clone (clone extended this round: `work stop --take` in the clone, then the renaming), and three new cases: batch-twin-held (step 2, by hand before), batch-own-lock, batch-added-elsewhere. CLI: branch numbers-round4 at ef56a2c (code as in 2d615c5).
+
+- Step 1 (part s3-01). exception-batch-held: `renumber clashes` in the first worktree leaves the batch under `left` with "… is also in worktree …/s2 (branch s2) under the same name, in work there (claude-code/session-in-s2) …"; nothing renamed; in work on main: 1. clone: in a `git clone` with three committed locks (no registry), every `renumber todo`, dry run and real, and `renumber batch` on the batch held whole are refused as "a lock … that no worktree of this clone answers for"; git status unchanged.
+- Step 2 (part s3-01, batch-twin-held). On main a batch whose name the archive has too, so `doctor` names the state, and a worktree made for its open todo has that todo in work. `renumber batch` on main is refused, dry run and real: "…/02-second-thing is in work in …/w (claude-code/the-holder): its lock would go on guarding the old name only. Renumber the batch once that work has stopped (`novadev work stop` there)". The folder is still there. After `work stop` in w, as the line says, it is renamed to 2026-12-03_2; in work: 0. `renumber clashes` (part s3-02) says "nothing" on main and in w: on the default branch there is nothing to renumber, and in w nothing of the batch was added.
+- Step 3 (part s3-01, clone extended). After `work stop <batch held whole> --take` in the clone (released), `renumber batch` renames it to 2026-12-03_3 and no `working.md` is left in the batch.
+- The lock follows (batch-own-lock). Main holds the whole batch itself and renames it: `working.md` is in the new folder and names the new batch, the registry names the new name, and `work stop <new name>` releases it.
+
+Beyond the steps (part s3-03, batch-added-elsewhere): main renames its batch (the archive twin) while another worktree has a todo of its OWN in that batch in work; main has no such todo. The rename goes through, and the answer does not mention that todo. Nothing is in work twice: the todo never was on main. After the worktree merges main (clean), its todo and lock stay under the old batch name, now a batch of its own, which its check rightly calls a clash with the archive. `renumber clashes` there renames it to 2026-12-03_3, and the lock follows (`novadev status`: one todo in work, under the new name). Not a fail, so not filed; noted in the review.
+
+**Tested by:** claude-code/claude-opus-5-5-tester
+
+**Tested by:** claude-code/claude-opus-5-5-tester
+
+
+Attached: scenario-3-s3-evidence.txt

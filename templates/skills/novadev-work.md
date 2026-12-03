@@ -1032,9 +1032,17 @@ the folders and rewrites every reference under `.novadev/`; it answers JSON. Rea
 owners of the number are already in one checkout), `read` (lines of knowledge pages it
 changed — a page may have meant something else) and `outside` (files outside `.novadev/`
 that name the old feature id), and fix by hand what is wrong. `renumber clashes` also answers
-`left`: what it did not renumber, with the reason — a todo that is in work in another worktree
-is renumbered by its holder, there. Merging the default branch
-into your branch does not make a clash go away: cure it, do not merge around it.
+`left`: what it did not renumber, with the reason. A todo or a batch that another worktree
+shows under the same name is renumbered in ONE worktree only: merge what the other holds, if it
+is wanted, remove that worktree, then renumber. A todo in work elsewhere is renumbered once
+that work has stopped. A todo or a batch your branch did not make — it was there when your
+branch left the default branch, and the default branch renumbered, renamed or archived it
+since — is not yours to renumber: merge the default branch in, and git moves it. Merging the default branch
+into your branch does not make a clash go away: cure it, do not merge around it. One clash
+is cured AFTER that merge, and its line says so: a batch the default branch has archived, to
+which your branch added a todo — merge the default branch in, then `novadev renumber clashes`.
+A todo another place also has under the same name is one todo: do not renumber it on your
+branch (the command refuses); renumber the todo that is only yours.
 A number a SIBLING worktree also took is a NEXT ACTION on both sides: one of
 the two renumbers — agree with the other builder or ask the lead, do not both do it. Two
 todos of one batch with one number are a NEXT ACTION too: `novadev renumber todo` on one.

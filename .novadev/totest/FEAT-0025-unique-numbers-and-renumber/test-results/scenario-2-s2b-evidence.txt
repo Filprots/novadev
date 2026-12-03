@@ -1,0 +1,72 @@
+Scenario 2, second result — evidence (tester claude-code/claude-opus-5-5-tester, 2026-12-03, round rev 5). CLI under test: branch numbers-round4 at ef56a2c (code as in 2d615c5). Throw-away copies; <scratch> is the tester's temp folder.
+
+=================== s2-06: tests/tools/lock-cases.sh <scratch>/v/lc main-shared-feature (new this round)
+main-shared-feature: `doctor` on main names the pair: yes; main renumbers FEAT-0090-beta-thing: renumbered to FEAT-0091-beta-thing. In stale, which added nothing, before it syncs: problems 1 — "  ✗ knowledge/features/FEAT-0090-beta-thing: duplicate id FEAT-0090 (also FEAT-0090-alpha-thing) — one of the two takes another id: `novadev renumber feature FEAT-0090-beta-thing`…"; the gate: ✗ gate FAILED for stale; doctor ✗ 1; `renumber clashes --dry-run`: nothing to renumber; `renumber feature FEAT-0090-beta-thing --dry-run`: renumbered to FEAT-0092-beta-thing. A second worktree that does what its line says: renumbered to FEAT-0092-beta-thing; `novadev worktree merge` then: nothing landed (it would conflict). stale merges main instead (clean): problems 0
+--- the case's log: what stale and obeys answered
+21:[exit 0]
+25:  ✗ knowledge/features/FEAT-0090-beta-thing: duplicate id FEAT-0090 (also FEAT-0090-alpha-thing) — one of the two takes another id: `novadev renumber feature FEAT-0090-beta-thing`
+56:[exit 0]
+61:[exit 0]
+62:$ novadev renumber feature FEAT-0090-beta-thing --by claude-code/session-on-main  (in <scratch>/v/lc/main-shared-feature)
+67:      "from": "FEAT-0090-beta-thing",
+68:      "to": "FEAT-0091-beta-thing",
+71:          "from": ".novadev/knowledge/features/FEAT-0090-beta-thing",
+107:[exit 0]
+136:  ✗ knowledge/features/FEAT-0090-beta-thing: duplicate id FEAT-0090 (also FEAT-0090-alpha-thing) — one of the two takes another id: `novadev renumber feature FEAT-0090-beta-thing`
+138:[exit 1]
+139:✗ gate FAILED for stale
+141:  ✗ knowledge/features/FEAT-0090-beta-thing: duplicate id FEAT-0090 (also FEAT-0090-alpha-thing) — one of the two takes another id: `novadev renumber feature FEAT-0090-beta-thing`
+146:$ novadev renumber clashes --dry-run  (in <scratch>/v/lc/main-shared-feature-worktrees/stale)
+153:[exit 0]
+154:$ novadev renumber feature FEAT-0090-beta-thing --dry-run  (in <scratch>/v/lc/main-shared-feature-worktrees/stale)
+161:      "from": "FEAT-0090-beta-thing",
+162:      "to": "FEAT-0092-beta-thing",
+165:          "from": ".novadev/knowledge/features/FEAT-0090-beta-thing",
+199:[exit 0]
+200:$ novadev renumber feature FEAT-0090-beta-thing --by claude-code/session-in-obeys  (in <scratch>/v/lc/main-shared-feature-worktrees/obeys)
+205:      "from": "FEAT-0090-beta-thing",
+206:      "to": "FEAT-0092-beta-thing",
+209:          "from": ".novadev/knowledge/features/FEAT-0090-beta-thing",
+245:[exit 0]
+274:✗ project: obeys would conflict with main — nothing merged. Send it back: the builder runs `novadev worktree sync obeys`.
+275:[exit 1]
+276:$ git merge -q --no-edit main
+277:[exit 0]
+307:[exit 0]
+
+=================== s2-07: the same by hand first, with the fixture's id FEAT-0026 (whose `unsure` is long here: the archive names it) — the stale worktree's lines
+$ bun <branch checkout>/bin/novadev.ts sync --check  (in stale)
+  ✗ knowledge/features/FEAT-0026-beta-thing: duplicate id FEAT-0026 (also FEAT-0026-alpha-thing) — one of the two takes another id: `novadev renumber feature FEAT-0026-beta-thing`
+sync --check: ✗ 1 problem(s)
+[exit 1]
+$ bun <branch checkout>/bin/novadev.ts doctor  (in stale)
+  ✗ knowledge/features/FEAT-0026-beta-thing: duplicate id FEAT-0026 (also FEAT-0026-alpha-thing) — one of the two takes another id: `novadev renumber feature FEAT-0026-beta-thing`
+[exit 1]
+$ bun <branch checkout>/bin/novadev.ts renumber clashes --dry-run  (in stale)
+  "nothing": "No number of this branch is taken by something else on the default branch."
+[exit 0]
+$ bun <branch checkout>/bin/novadev.ts renumber feature FEAT-0026-beta-thing --dry-run  (in stale)
+      "from": "FEAT-0026-beta-thing",
+      "to": "FEAT-0028-beta-thing",
+          "from": ".novadev/knowledge/features/FEAT-0026-beta-thing",
+          "to": ".novadev/knowledge/features/FEAT-0028-beta-thing"
+[exit 0]
+$ bun <branch checkout>/bin/novadev.ts renumber feature FEAT-0026-beta-thing --by claude-code/claude-opus-5-5-tester  (in obeys)
+      "from": "FEAT-0026-beta-thing",
+      "to": "FEAT-0028-beta-thing",
+          "from": ".novadev/knowledge/features/FEAT-0026-beta-thing",
+          "to": ".novadev/knowledge/features/FEAT-0028-beta-thing"
+[exit 0]
+$ bun <branch checkout>/bin/novadev.ts sync --check  (in obeys)
+[exit 0]
+$ bun <branch checkout>/bin/novadev.ts worktree merge obeys --yes  (in feat)
+✗ project: obeys would conflict with main — nothing merged. Send it back: the builder runs `novadev worktree sync obeys`.
+[exit 1]
+$ ls .novadev/knowledge/features  (in feat)
+FEAT-0026-alpha-thing
+FEAT-0027-beta-thing
+[exit 0]
+$ git merge --no-edit main  (in stale)
+[exit 0]
+$ bun <branch checkout>/bin/novadev.ts sync --check  (in stale)
+[exit 0]

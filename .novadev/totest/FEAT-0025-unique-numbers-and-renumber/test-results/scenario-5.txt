@@ -1,0 +1,18 @@
+## Scenario 5 — The small things of rev 4
+
+pass — each piece of advice, followed literally, leads on. Step 1: with another worktree only the end is offered, with the reason; without one both ways are offered and each leads to the renumbering. Step 2: the line names the file and what git will do, and done that way the merge, the cure and the landing work. Step 3: `doctor` says the one clash in ONE line.
+
+Tools: tests/tools/lock-cases.sh, take-start and take-stop, plus take-start-alone and take-stop-alone (new this round). tests/tools/archived-batch-cases.sh file-in-shared, extended this round to follow the line to the merge. tests/tools/make-clash.sh and clash-to-merge.sh. CLI: branch numbers-round4 at ef56a2c (code as in 2d615c5).
+
+- Step 1 (part s5-01). With worktree b showing the todo, main's refusal is "… End it (`novadev work stop …/01-first-thing --take`), then renumber: resumed here, it would still be refused while in worktree …/b (branch b) shows the todo under this name." Only the end is offered, and it says why. Followed (take-stop): released, and `renumber todo` on main renumbers to 03-first-thing, with `next` naming who still has the old number; in work: 0. The resume, tried anyway (take-start): refused "in work here, and it is also in worktree …/b …", exactly as the line warned. Without another checkout (take-start-alone, take-stop-alone), the refusal offers "Resume it here (…--take) or end it (…--take)". After the resume, `renumber todo` renumbers to 03-first-thing, the lock file names 2026-12-03_1/03-first-thing and the registry has it (in work: 1). After the end, it renumbers to 03-first-thing with no lock left (in work: 0).
+- Step 2 (part s5-02). The PROBLEM line in beta: "… this batch is archived, and 03-beta-more was added to it here … Merge the default branch in first … This branch added a file to a todo the default branch archived (.novadev/todos/2026-12-03_1/01-open-thing/notes.md): git stops on it in that merge ("CONFLICT (file location)") — move it into the same todo in the archive, then commit the merge. Then give what is left a name of its own: `novadev renumber batch 2026-12-03_1`". `git merge main` stops with exactly "CONFLICT (file location): …/01-open-thing/notes.md added in HEAD inside a directory that was renamed in main, suggesting it should perhaps be moved to .novadev/archive/2026/todos/2026-12-03_1/01-open-thing/notes.md". Then: the note moved there, the merge committed, 1 problem ("Renumber yours"), `renumber clashes` → 2026-12-03_2, 0 problems, `novadev worktree merge beta` landed. On main the note is in the archived todo, `sync --check` exit 0, and no name is held twice. (The first run of the case was refused by the gate on "whitespace errors". That was a trailing space in the tool's own fixture record, not novadev's; fixed and run again.)
+- Step 3 (part s5-03). After `git merge main` in beta: `doctor` exit 1 with one ✗ line, "there is another batch of this name on the default branch main, in its archive (01-alpha-work) — … Renumber yours …". `sync --check` has the same single line.
+
+Noticed: `novadev sync` run BEFORE the note is committed (the playbook's order is sync, then commit) gives the line without the sentence about the file (line 113 of the log); it appears from the first check after the commit. `filesAddedSince` reads commits only. Minor: the gate reads the committed state. Filed with the other small things.
+
+**Tested by:** claude-code/claude-opus-5-5-tester
+
+**Tested by:** claude-code/claude-opus-5-5-tester
+
+
+Attached: scenario-5-s5-evidence.txt

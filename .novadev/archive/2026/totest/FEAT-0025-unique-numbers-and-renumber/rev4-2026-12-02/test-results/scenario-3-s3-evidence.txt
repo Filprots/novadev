@@ -1,0 +1,899 @@
+Scenario 3 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-02, round rev 4). CLI under test: branch numbers-round4 at 8bc47b8. Every case is built in a fresh throw-away copy by tests/tools/lock-cases.sh (brought up to date in this round: 19 cases); <scratch> is the tester's temp folder, <host> this machine. Below: the tool's one line per case, then the logs of the cases the scenario asks about, each from its first check or renumbering on (the set-up of the copy and the long lists of `novadev sync` are left out).
+
+=================== s3-01-step-1: tests/tools/lock-cases.sh <scratch>/lc — every case, one line each (26 s). The two cases marked again were run once more after a fix of the TOOL's own line (it counted "in worktree" as a word about the lock).
+
+holder: refused (in work here, and another checkout has it); in work on main: 1
+elsewhere: refused (in work elsewhere); in work on main: 1
+batch-lock: a todo of it: refused (in work elsewhere); the batch: refused (one batch)
+paused: refused (in work elsewhere)
+own-todo: renumbered to 06-own-thing; the lock file names: 06-own-thing; registry entries that name it: 1; `work stop` on the new ref: released
+then-start: dry run: refused (one todo: the default branch has it); by folder: refused (one todo: the default branch has it); by number: refused (one todo: the default branch has it); todos in the worktree: 01-first-thing 02-second-thing; then started on main under its name — in work on main: 1 (1 todo)
+sibling: dry run: refused (one todo: another place has it, no number held twice); by folder: refused (one todo: another place has it, no number held twice); by number: refused (one todo: another place has it, no number held twice); todos in the second worktree: 01-first-thing 02-second-thing 04-own-thing; then started in the first — in work on main: 1 (1 todo)
+parked-branch: nobody holds it — dry run: refused (one todo: another place has it, no number held twice); by number: refused (one todo: another place has it, no number held twice); held by its maker: refused (one todo: another place has it, no number held twice); the branch checked out afterwards and the todo started there too: refused — in work on main: 1 (1 todo)
+paused-travels: registry locks after the merge and the removal: 0 (the lock is a file on main); on main — dry run: refused (a lock that is only a file); real: refused (a lock that is only a file); in a new worktree — dry run: refused (a lock that is only a file); real: refused (a lock that is only a file); git status lines on main and in the worktree: 0 and 0; todos: 01-first-thing 02-second-thing
+dead-worktree: refused (in work elsewhere); the refusal says the worktree is gone: no; `work stop --take` there says 'no lock to release': yes (locks left: 1); after `novadev worktree remove dead`: locks left 0, the renumbering: refused (one todo: the default branch has it)
+exception: problems in the first: 1; `renumber clashes` dry run: renumbered; real: renumbered to 05-own-thing; a word in `next` about the second: yes; problems after: 0; problems in the second before it merges the first: 1; it merges the first (clean): 01-first-thing 02-second-thing 05-own-thing; both merged to main (landed): 01-first-thing 02-second-thing 04-other-thing 05-own-thing
+exception-window: `renumber clashes` in the first: renumbered to 05-own-thing; then work started on the old name in the second (taken) and on the new name in the first (taken) — in work on main: 2 (1 todo); the second then merges the first: CONFLICT — CONFLICT (file location): .novadev/todos/2026-12-02_4/04-own-thing/working.md added in HEAD inside a directory that was renamed in s, suggesting it should perha; todo folders in the second: 01-first-thing 02-second-thing 05-own-thing
+exception-batch: problems in the first: 1; `renumber clashes` dry run: renumbered; real: renumbered to 2026-12-02_6; a word in `next` about the second: yes; problems after: 0; problems in the second before it merges the first: 1; it merges the first (clean): batches of today there: 2026-12-02_1 2026-12-02_2 2026-12-02_3 2026-12-02_4 2026-12-02_6 
+main-shared: `novadev sync` on main names the two (action): yes; `renumber todo` on main: renumbered to 03-twin-thing; a word in `next` about the worktrees: yes. In a worktree that still carries the old number, before it syncs: problems 1 — "Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-02_4/02-twin-thing` "; `renumber clashes --dry-run` there: renumbered to 04-twin-thing (main: 03-twin-thing); after `novadev worktree sync`: problems 0, todos: 01-first-thing 02-second-thing 03-twin-thing. A second worktree that does what its line says: renumbered to 04-twin-thing; `novadev worktree merge` then: nothing landed (it would conflict)
+take-start: on main: refused (a lock that is only a file); `work start … --take`: taken (resumed); `renumber todo` on main then, while a worktree carries the todo: refused (in work here, and another checkout has it); with no other checkout: renumbered to 03-first-thing; the lock file names: 03-first-thing, registry entries that name it: 1; in work on main: 1
+take-stop: on main: refused (a lock that is only a file); `work stop … --take`: released (working.md left there: 0); `renumber todo` in a worktree that still has the lock file: refused (a lock that is only a file); on main: renumbered to 03-first-thing; a word in `next` about who still has the old number: yes; in work on main: 0
+clone: a `git clone` of a copy with three committed locks (registry entries in the clone: 0): `novadev status` there says in work: 2; `renumber todo` on the todo in work — dry run: refused (a lock that is only a file); real: refused (a lock that is only a file); on the paused todo: refused (a lock that is only a file); on a todo of the batch held whole: refused (a lock that is only a file); `renumber batch` on that batch: renumbered; git status lines: 8
+exception-held: the second worktree has the todo in work; problems in the first: 1; `renumber clashes` in the first: left (in work elsewhere) (`renumber batch` there: refused (one batch)); in the holder's: left (in work here, and another checkout has it) (`renumber todo` there: refused (in work here, and another checkout has it)); after `novadev work stop` there, the dry run: renumbered
+exception-batch-held: the second worktree has a todo of the batch in work; `renumber clashes` in the first: renumbered to 2026-12-02_6; a word about the lock in the answer: NO; then `work start` on the todo under the new batch name in the first: taken — in work on main: 2 (1 todo)
+
+=================== s3-02-step-2: the three cases of the brief — (a) then-start: the default branch has the todo; (b) sibling: a worktree made from the branch has it; (c) parked-branch: a branch without a checkout has it. novadev renumber todo with --dry-run, by folder, by number; then novadev work start
+
+--- (a) then-start
+$ novadev renumber todo 2026-12-02_4/02-second-thing --dry-run  (in <scratch>/lc/then-start-worktrees/a)
+{
+  "error": "2026-12-02_4/02-second-thing is also on the default branch main under the same name: it is one todo. Renumbered here it would have two names until the merge, and work could start on each. A todo both hold clashes with nothing. If another todo of this branch took its number, renumber that one; two todos that are both on the default branch are renumbered there."
+}
+[exit 1]
+$ novadev renumber todo 2026-12-02_4/02-second-thing  (in <scratch>/lc/then-start-worktrees/a)
+{
+  "error": "2026-12-02_4/02-second-thing is also on the default branch main under the same name: it is one todo. Renumbered here it would have two names until the merge, and work could start on each. A todo both hold clashes with nothing. If another todo of this branch took its number, renumber that one; two todos that are both on the default branch are renumbered there."
+}
+[exit 1]
+$ novadev renumber todo 2026-12-02_4/02  (in <scratch>/lc/then-start-worktrees/a)
+{
+  "error": "2026-12-02_4/02-second-thing is also on the default branch main under the same name: it is one todo. Renumbered here it would have two names until the merge, and work could start on each. A todo both hold clashes with nothing. If another todo of this branch took its number, renumber that one; two todos that are both on the default branch are renumbered there."
+}
+[exit 1]
+$ nd work start 2026-12-02_4/03-second-thing --agent claude-code/session-in-a
+{
+  "error": "No todo \"03-second-thing\" in batch 2026-12-02_4 — its todos: 01-first-thing, 02-second-thing."
+}
+[exit 1]
+$ nd work start 2026-12-02_4/02-second-thing --agent claude-code/session-on-main
+{
+  "batch": "2026-12-02_4",
+  "ref": "2026-12-02_4/02-second-thing",
+  "path": ".novadev/todos/2026-12-02_4/02-second-thing/working.md",
+  "state": "working",
+  "taken": true,
+  "resumed": false,
+  "from": null,
+  "claims": [],
+  "claimsFrom": {
+    "given": [],
+    "features": {}
+  },
+  "covers": [
+    "02-second-thing"
+  ],
+  "claimNote": "this todo claims no path, so no overlap with other worktrees is checked — add some with --claim or `novadev work claim`",
+  "agent": "claude-code/session-on-main",
+  "started": "2026-12-02T20:28:11+01:00",
+  "todo": "02-second-thing",
+  "phase": null,
+  "latest": null,
+  "todos": [
+    {
+      "todo": "01-first-thing",
+      "state": "open"
+    },
+    {
+      "todo": "02-second-thing",
+      "state": "open"
+    }
+  ]
+}
+[exit 0]
+
+--- (b) sibling
+$ novadev renumber todo 2026-12-02_4/04-own-thing --dry-run  (in <scratch>/lc/sibling-worktrees/s2)
+{
+  "error": "2026-12-02_4/04-own-thing is also in worktree <scratch>/lc/sibling-worktrees/s (branch s) under the same name, and nothing holds its number twice: it needs no new number. Renumbered here it would have two names until the two are merged, and work could start on each."
+}
+[exit 1]
+$ novadev renumber todo 2026-12-02_4/04-own-thing  (in <scratch>/lc/sibling-worktrees/s2)
+{
+  "error": "2026-12-02_4/04-own-thing is also in worktree <scratch>/lc/sibling-worktrees/s (branch s) under the same name, and nothing holds its number twice: it needs no new number. Renumbered here it would have two names until the two are merged, and work could start on each."
+}
+[exit 1]
+$ novadev renumber todo 2026-12-02_4/04  (in <scratch>/lc/sibling-worktrees/s2)
+{
+  "error": "2026-12-02_4/04-own-thing is also in worktree <scratch>/lc/sibling-worktrees/s (branch s) under the same name, and nothing holds its number twice: it needs no new number. Renumbered here it would have two names until the two are merged, and work could start on each."
+}
+[exit 1]
+$ nd work start 2026-12-02_4/05-own-thing --agent claude-code/session-in-s2
+{
+  "error": "No todo \"05-own-thing\" in batch 2026-12-02_4 — its todos: 01-first-thing, 02-second-thing, 04-own-thing."
+}
+[exit 1]
+$ nd work start 2026-12-02_4/04-own-thing --agent claude-code/session-in-s
+{
+  "batch": "2026-12-02_4",
+  "ref": "2026-12-02_4/04-own-thing",
+  "path": ".novadev/todos/2026-12-02_4/04-own-thing/working.md",
+  "state": "working",
+  "taken": true,
+  "resumed": false,
+  "from": null,
+  "claims": [],
+  "claimsFrom": {
+    "given": [],
+    "features": {},
+    "worktree": []
+  },
+  "covers": [
+    "04-own-thing"
+  ],
+  "claimNote": "this todo claims no path, so no overlap with other worktrees is checked — add some with --claim or `novadev work claim`",
+  "agent": "claude-code/session-in-s",
+  "started": "2026-12-02T20:28:12+01:00",
+  "todo": "04-own-thing",
+  "phase": null,
+  "latest": null,
+  "todos": [
+    {
+      "todo": "01-first-thing",
+      "state": "open"
+    },
+    {
+      "todo": "02-second-thing",
+      "state": "open"
+    },
+    {
+      "todo": "04-own-thing",
+      "state": "open"
+    }
+  ]
+}
+[exit 0]
+
+--- (c) parked-branch
+$ novadev renumber todo 2026-12-02_4/04-own-thing --dry-run  (in <scratch>/lc/parked-branch-worktrees/s)
+{
+  "error": "2026-12-02_4/04-own-thing is also on branch parked under the same name, and nothing holds its number twice: it needs no new number. Renumbered here it would have two names until the two are merged, and work could start on each."
+}
+[exit 1]
+$ novadev renumber todo 2026-12-02_4/04  (in <scratch>/lc/parked-branch-worktrees/s)
+{
+  "error": "2026-12-02_4/04-own-thing is also on branch parked under the same name, and nothing holds its number twice: it needs no new number. Renumbered here it would have two names until the two are merged, and work could start on each."
+}
+[exit 1]
+$ nd work start 2026-12-02_4/04-own-thing --agent claude-code/the-holder
+{
+  "batch": "2026-12-02_4",
+  "ref": "2026-12-02_4/04-own-thing",
+  "path": ".novadev/todos/2026-12-02_4/04-own-thing/working.md",
+  "state": "working",
+  "taken": true,
+  "resumed": false,
+  "from": null,
+  "claims": [],
+  "claimsFrom": {
+    "given": [],
+    "features": {},
+    "worktree": []
+  },
+  "covers": [
+    "04-own-thing"
+  ],
+  "claimNote": "this todo claims no path, so no overlap with other worktrees is checked — add some with --claim or `novadev work claim`",
+  "agent": "claude-code/the-holder",
+  "started": "2026-12-02T20:28:13+01:00",
+  "todo": "04-own-thing",
+  "phase": null,
+  "latest": null,
+  "todos": [
+    {
+      "todo": "01-first-thing",
+      "state": "open"
+    },
+    {
+      "todo": "02-second-thing",
+      "state": "open"
+    },
+    {
+      "todo": "04-own-thing",
+      "state": "open"
+    }
+  ]
+}
+[exit 0]
+$ novadev renumber todo 2026-12-02_4/04-own-thing  (in <scratch>/lc/parked-branch-worktrees/s)
+{
+  "error": "2026-12-02_4/04-own-thing is also on branch parked under the same name, and nothing holds its number twice: it needs no new number. Renumbered here it would have two names until the two are merged, and work could start on each."
+}
+[exit 1]
+$ git worktree add -q <scratch>/lc/parked-branch-worktrees/parked parked
+[exit 0]
+$ nd work start 2026-12-02_4/04-own-thing --agent claude-code/second-session
+{
+  "error": "Todo 2026-12-02_4/04-own-thing is in work in another worktree: <scratch>/lc/parked-branch-worktrees/s (branch s) — claude-code/the-holder on <host>, last waypoint just now. If that session is gone, pass --take."
+}
+[exit 1]
+
+=================== s3-03-step-3: THE EXCEPTION — a branch makes a todo, a second worktree is made from that branch, main gives the number to another todo
+
+--- exception (the clean flow: the check, renumber clashes, the second worktree merges the first, both are merged to main)
+$ novadev sync --check  (in <scratch>/lc/exception-worktrees/s)
+  ✗ todos/2026-12-02_4/04-own-thing: "2026-12-02_4/04" is 04-other-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-02_4/04-own-thing` (`novadev renumber clashes` does every one)
+sync --check: ✗ 1 problem(s)
+[exit 1]
+$ novadev renumber clashes --dry-run  (in <scratch>/lc/exception-worktrees/s)
+{
+  "dryRun": true,
+  "note": "Nothing was changed: this is what would change.",
+  "renumbered": [
+    {
+      "kind": "todo",
+      "from": "2026-12-02_4/04-own-thing",
+      "to": "2026-12-02_4/05-own-thing",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-02_4/04-own-thing",
+          "to": ".novadev/todos/2026-12-02_4/05-own-thing"
+        }
+      ],
+      "rewritten": [],
+      "unsure": [],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+        "2026-12-02_4/04-own-thing is also in worktree <scratch>/lc/exception-worktrees/s2 (branch s2) under its old number, until that is merged with this: work that starts there on the old name is not guarded. Bring this renumbering there soon."
+      ]
+    }
+  ]
+}
+[exit 0]
+$ novadev renumber clashes  (in <scratch>/lc/exception-worktrees/s)
+{
+  "renumbered": [
+    {
+      "kind": "todo",
+      "from": "2026-12-02_4/04-own-thing",
+      "to": "2026-12-02_4/05-own-thing",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-02_4/04-own-thing",
+          "to": ".novadev/todos/2026-12-02_4/05-own-thing"
+        }
+      ],
+      "rewritten": [],
+      "unsure": [],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+        "2026-12-02_4/04-own-thing is also in worktree <scratch>/lc/exception-worktrees/s2 (branch s2) under its old number, until that is merged with this: work that starts there on the old name is not guarded. Bring this renumbering there soon."
+      ]
+    }
+  ]
+}
+[exit 0]
+$ novadev sync --check  (in <scratch>/lc/exception-worktrees/s)
+[exit 0]
+$ novadev sync --check  (in <scratch>/lc/exception-worktrees/s2)
+  ✗ todos/2026-12-02_4/04-own-thing: "2026-12-02_4/04" is 04-other-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-02_4/04-own-thing` (`novadev renumber clashes` does every one)
+sync --check: ✗ 1 problem(s)
+[exit 1]
+$ git merge -q --no-edit s
+[exit 0]
+$ nd worktree merge s --yes
+✓ on the newest default branch — project: up to date with main
+  novadev sync --after-merge: nothing in .novadev/ needed regenerating — no commit
+✓ the gate passed on the merged result
+✓ merged s into project main
+  novadev sync --after-merge: nothing in .novadev/ needed regenerating — no commit
+Next: novadev worktree remove s. Pushing is not novadev's.
+[exit 0]
+$ nd worktree merge s2 --yes
+novadev worktree: No worktree "s2". Known: s.
+[exit 1]
+
+--- exception-window (work is started on both names before the two are merged)
+$ novadev sync --check  (in <scratch>/lc/exception-window-worktrees/s)
+  ✗ todos/2026-12-02_4/04-own-thing: "2026-12-02_4/04" is 04-other-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-02_4/04-own-thing` (`novadev renumber clashes` does every one)
+sync --check: ✗ 1 problem(s)
+[exit 1]
+$ novadev renumber clashes --dry-run  (in <scratch>/lc/exception-window-worktrees/s)
+{
+  "dryRun": true,
+  "note": "Nothing was changed: this is what would change.",
+  "renumbered": [
+    {
+      "kind": "todo",
+      "from": "2026-12-02_4/04-own-thing",
+      "to": "2026-12-02_4/05-own-thing",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-02_4/04-own-thing",
+          "to": ".novadev/todos/2026-12-02_4/05-own-thing"
+        }
+      ],
+      "rewritten": [],
+      "unsure": [],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+        "2026-12-02_4/04-own-thing is also in worktree <scratch>/lc/exception-window-worktrees/s2 (branch s2) under its old number, until that is merged with this: work that starts there on the old name is not guarded. Bring this renumbering there soon."
+      ]
+    }
+  ]
+}
+[exit 0]
+$ novadev renumber clashes  (in <scratch>/lc/exception-window-worktrees/s)
+{
+  "renumbered": [
+    {
+      "kind": "todo",
+      "from": "2026-12-02_4/04-own-thing",
+      "to": "2026-12-02_4/05-own-thing",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-02_4/04-own-thing",
+          "to": ".novadev/todos/2026-12-02_4/05-own-thing"
+        }
+      ],
+      "rewritten": [],
+      "unsure": [],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+        "2026-12-02_4/04-own-thing is also in worktree <scratch>/lc/exception-window-worktrees/s2 (branch s2) under its old number, until that is merged with this: work that starts there on the old name is not guarded. Bring this renumbering there soon."
+      ]
+    }
+  ]
+}
+[exit 0]
+$ nd work start 2026-12-02_4/04-own-thing --agent claude-code/session-in-s2
+{
+  "batch": "2026-12-02_4",
+  "ref": "2026-12-02_4/04-own-thing",
+  "path": ".novadev/todos/2026-12-02_4/04-own-thing/working.md",
+  "state": "working",
+  "taken": true,
+  "resumed": false,
+  "from": null,
+  "claims": [],
+  "claimsFrom": {
+    "given": [],
+    "features": {}
+  },
+  "covers": [
+    "04-own-thing"
+  ],
+  "claimNote": "this todo claims no path, so no overlap with other worktrees is checked — add some with --claim or `novadev work claim`",
+  "agent": "claude-code/session-in-s2",
+  "started": "2026-12-02T20:28:20+01:00",
+  "todo": "04-own-thing",
+  "phase": null,
+  "latest": null,
+  "todos": [
+    {
+      "todo": "01-first-thing",
+      "state": "open"
+    },
+    {
+      "todo": "02-second-thing",
+      "state": "open"
+    },
+    {
+      "todo": "04-own-thing",
+      "state": "open"
+    }
+  ]
+}
+[exit 0]
+$ nd work start 2026-12-02_4/05-own-thing --agent claude-code/session-in-s
+{
+  "batch": "2026-12-02_4",
+  "ref": "2026-12-02_4/05-own-thing",
+  "path": ".novadev/todos/2026-12-02_4/05-own-thing/working.md",
+  "state": "working",
+  "taken": true,
+  "resumed": false,
+  "from": null,
+  "claims": [],
+  "claimsFrom": {
+    "given": [],
+    "features": {},
+    "worktree": []
+  },
+  "covers": [
+    "05-own-thing"
+  ],
+  "claimNote": "this todo claims no path, so no overlap with other worktrees is checked — add some with --claim or `novadev work claim`",
+  "agent": "claude-code/session-in-s",
+  "started": "2026-12-02T20:28:21+01:00",
+  "todo": "05-own-thing",
+  "phase": null,
+  "latest": null,
+  "todos": [
+    {
+      "todo": "01-first-thing",
+      "state": "open"
+    },
+    {
+      "todo": "02-second-thing",
+      "state": "open"
+    },
+    {
+      "todo": "05-own-thing",
+      "state": "open"
+    }
+  ]
+}
+[exit 0]
+in work — 2 todo(s)
+  ◦ 2026-12-02_4/04-own-thing — WORKING in another worktree: <scratch>/lc/exception-window-worktrees/s2 (branch s2) — claude-code/session-in-s2, last waypoint just now
+  ◦ 2026-12-02_4/05-own-thing — WORKING in another worktree: <scratch>/lc/exception-window-worktrees/s (branch s) — claude-code/session-in-s, last waypoint just now
+  2026-12-02_3
+    ⧗ 01-clash-with-an-archived-batch-lands-through-the-m  (needstest)
+    ⧗ 02-renumber-then-lock-puts-one-todo-in-work-twice  (needstest)
+    ⧗ 03-renumber-todo-does-not-see-a-lock-that-is-only-a  (needstest)
+    · 04-renumber-refusal-for-the-lock-of-a-dead-worktree  (open)
+    · 05-older-lines-are-told-by-path-and-by-the-whole-li  (open)
+    · 06-numbers-small-things-of-round-rev-3  (open)
+  2026-12-02_4
+    · 01-first-thing  (open)
+    · 02-second-thing  (open)
+    · 04-other-thing  (open)
+postponed — 1 item(s)
+  tests-md-wording.md: The derived tests.md still speaks of human testing ("Human test rounds", "awaiting the human")
+      do-when: the next version bump (consumer worktrees re-sync then anyway), or a quiet moment with few open consumer worktrees
+sparks — 0 file(s)
+metrics — off (no "metrics" command in novadev.json)
+archive — 2 batch(es)
+$ git merge --no-edit s
+CONFLICT (file location): .novadev/todos/2026-12-02_4/04-own-thing/working.md added in HEAD inside a directory that was renamed in s, suggesting it should perhaps be moved to .novadev/todos/2026-12-02_4/05-own-thing/working.md.
+Auto-merging .novadev/todos/2026-12-02_4/05-own-thing/working.md
+CONFLICT (add/add): Merge conflict in .novadev/todos/2026-12-02_4/05-own-thing/working.md
+Automatic merge failed; fix conflicts and then commit the result.
+[exit 1]
+
+--- exception-held (the second worktree has the todo in work BEFORE the renumbering)
+$ novadev sync --check  (in <scratch>/lc3/exception-held-worktrees/s)
+  ✗ todos/2026-12-02_4/04-own-thing: "2026-12-02_4/04" is 04-other-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-02_4/04-own-thing` (`novadev renumber clashes` does every one)
+sync --check: ✗ 1 problem(s)
+[exit 1]
+$ novadev renumber clashes  (in <scratch>/lc3/exception-held-worktrees/s)
+{
+  "renumbered": [],
+  "left": [
+    "todo 2026-12-02_4/04-own-thing: not renumbered — 2026-12-02_4/04-own-thing is in work in <scratch>/lc3/exception-held-worktrees/s2 (claude-code/session-in-s2): its lock would go on guarding the old number only. It is renumbered where it is in work, or after that work has stopped."
+  ]
+}
+[exit 0]
+$ novadev renumber batch 2026-12-02_4  (in <scratch>/lc3/exception-held-worktrees/s)
+{
+  "error": "2026-12-02_4 is also on the default branch main, with the same todos (01-first-thing, 02-second-thing): it is one batch, and renaming it here would split it. Renumber the todo that clashes instead: `novadev renumber todo 2026-12-02_4/<folder>`."
+}
+[exit 1]
+$ novadev renumber clashes  (in <scratch>/lc3/exception-held-worktrees/s2)
+{
+  "renumbered": [],
+  "left": [
+    "todo 2026-12-02_4/04-own-thing: not renumbered — 2026-12-02_4/04-own-thing is in work here, and it is also in worktree <scratch>/lc3/exception-held-worktrees/s (branch s) under the same name: renumbered now, it would read \"open\" there, with no holder, until the merge. A todo both hold clashes with nothing, so it needs no new number. If it must change: stop the work (`novadev work stop`), then renumber it."
+  ]
+}
+[exit 0]
+$ novadev renumber todo 2026-12-02_4/04-own-thing  (in <scratch>/lc3/exception-held-worktrees/s2)
+{
+  "error": "2026-12-02_4/04-own-thing is in work here, and it is also in worktree <scratch>/lc3/exception-held-worktrees/s (branch s) under the same name: renumbered now, it would read \"open\" there, with no holder, until the merge. A todo both hold clashes with nothing, so it needs no new number. If it must change: stop the work (`novadev work stop`), then renumber it."
+}
+[exit 1]
+$ nd work stop 2026-12-02_4/04-own-thing
+{
+  "batch": "2026-12-02_4",
+  "ref": "2026-12-02_4/04-own-thing",
+  "state": "released",
+  "path": ".novadev/todos/2026-12-02_4/04-own-thing/working.md",
+  "covers": [
+    "04-own-thing"
+  ],
+  "wasPaused": false,
+  "waypoints": 0,
+  "unfinished": [
+    "04-own-thing"
+  ],
+  "note": "these todos are not recorded as finished — a pause keeps the resume point; a stop does not",
+  "todos": [
+    {
+      "todo": "01-first-thing",
+      "state": "open"
+    },
+    {
+      "todo": "02-second-thing",
+      "state": "open"
+    },
+    {
+      "todo": "04-own-thing",
+      "state": "open"
+    }
+  ]
+}
+[exit 0]
+$ novadev renumber clashes --dry-run  (in <scratch>/lc3/exception-held-worktrees/s2)
+{
+  "dryRun": true,
+  "note": "Nothing was changed: this is what would change.",
+  "renumbered": [
+    {
+      "kind": "todo",
+      "from": "2026-12-02_4/04-own-thing",
+      "to": "2026-12-02_4/05-own-thing",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-02_4/04-own-thing",
+          "to": ".novadev/todos/2026-12-02_4/05-own-thing"
+        }
+      ],
+      "rewritten": [],
+      "unsure": [],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+        "2026-12-02_4/04-own-thing is also in worktree <scratch>/lc3/exception-held-worktrees/s (branch s) under its old number, until that is merged with this: work that starts there on the old name is not guarded. Bring this renumbering there soon."
+      ]
+    }
+  ]
+}
+[exit 0]
+
+=================== s3-04-step-4: the same exception for a batch NAME
+
+--- exception-batch
+$ novadev sync --check  (in <scratch>/lc/exception-batch-worktrees/s)
+  ✗ todos/2026-12-02_5: there is another batch of this name on the default branch main (01-main-thing) — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber batch 2026-12-02_5` (`novadev renumber clashes` does every one)
+sync --check: ✗ 1 problem(s)
+[exit 1]
+$ novadev renumber clashes --dry-run  (in <scratch>/lc/exception-batch-worktrees/s)
+{
+  "dryRun": true,
+  "note": "Nothing was changed: this is what would change.",
+  "renumbered": [
+    {
+      "kind": "batch",
+      "from": "2026-12-02_5",
+      "to": "2026-12-02_6",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-02_5",
+          "to": ".novadev/todos/2026-12-02_6"
+        }
+      ],
+      "rewritten": [],
+      "unsure": [
+        {
+          "path": ".novadev/archive/2026/totest/FEAT-0025-unique-numbers-and-renumber/rev3-2026-12-02/test-results/scenario-1-s1-evidence.txt",
+          "line": 112,
+          "text": "\"ref\": \"2026-12-02_5/01-todo-in-detached\","
+        },
+        {
+          "path": ".novadev/archive/2026/totest/FEAT-0025-unique-numbers-and-renumber/rev3-2026-12-02/test-results/scenario-1-s1-evidence.txt",
+          "line": 113,
+          "text": "\"path\": \".novadev/todos/2026-12-02_5/01-todo-in-detached\","
+        },
+        {
+          "path": ".novadev/archive/2026/totest/FEAT-0025-unique-numbers-and-renumber/rev3-2026-12-02/test-results/scenario-1-s1-evidence.txt",
+          "line": 181,
+          "text": ".novadev/todos/2026-12-02_5"
+        },
+        {
+          "path": ".novadev/archive/2026/totest/FEAT-0025-unique-numbers-and-renumber/rev3-2026-12-02/test-results/scenario-1.txt",
+          "line": 8,
+          "text": "- Step 4: `git worktree add --detach <folder> main`; in it `features --new in-detached` → FEAT-0031 and, beyond the plan, a todo in a fresh batch → 2026-12-02_5; commit; `rm -rf`. `git worktree list`:"
+        },
+        {
+          "path": ".novadev/todos/2026-12-01_6/04-numbers-small-things-of-round-rev-2/ai_confirmed.md",
+          "line": 13,
+          "text": "- **(2) A deleted worktree on a detached HEAD — pass** (scenario 1). FEAT-0031 and batch 2026-12-02_5, held only by the commit of a deleted detached worktree, were not given out again (FEAT-0032, batc"
+        }
+      ],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+        "2026-12-02_5 is also in worktree <scratch>/lc/exception-batch-worktrees/s2 (branch s2) under its old name, until that is merged with this: bring this renumbering there soon, and do not rename it there too.",
+        "Read the lines under \"unsure\": each names 2026-12-02_5 in a line that was there before this branch made the batch. It was left as it is: it cannot mean it. Change one only when you know it should follow."
+      ]
+    }
+  ]
+}
+[exit 0]
+$ novadev renumber clashes  (in <scratch>/lc/exception-batch-worktrees/s)
+{
+  "renumbered": [
+    {
+      "kind": "batch",
+      "from": "2026-12-02_5",
+      "to": "2026-12-02_6",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-02_5",
+          "to": ".novadev/todos/2026-12-02_6"
+        }
+      ],
+      "rewritten": [],
+      "unsure": [
+        {
+          "path": ".novadev/archive/2026/totest/FEAT-0025-unique-numbers-and-renumber/rev3-2026-12-02/test-results/scenario-1-s1-evidence.txt",
+          "line": 112,
+          "text": "\"ref\": \"2026-12-02_5/01-todo-in-detached\","
+        },
+        {
+          "path": ".novadev/archive/2026/totest/FEAT-0025-unique-numbers-and-renumber/rev3-2026-12-02/test-results/scenario-1-s1-evidence.txt",
+          "line": 113,
+          "text": "\"path\": \".novadev/todos/2026-12-02_5/01-todo-in-detached\","
+        },
+        {
+          "path": ".novadev/archive/2026/totest/FEAT-0025-unique-numbers-and-renumber/rev3-2026-12-02/test-results/scenario-1-s1-evidence.txt",
+          "line": 181,
+          "text": ".novadev/todos/2026-12-02_5"
+        },
+        {
+          "path": ".novadev/archive/2026/totest/FEAT-0025-unique-numbers-and-renumber/rev3-2026-12-02/test-results/scenario-1.txt",
+          "line": 8,
+          "text": "- Step 4: `git worktree add --detach <folder> main`; in it `features --new in-detached` → FEAT-0031 and, beyond the plan, a todo in a fresh batch → 2026-12-02_5; commit; `rm -rf`. `git worktree list`:"
+        },
+        {
+          "path": ".novadev/todos/2026-12-01_6/04-numbers-small-things-of-round-rev-2/ai_confirmed.md",
+          "line": 13,
+          "text": "- **(2) A deleted worktree on a detached HEAD — pass** (scenario 1). FEAT-0031 and batch 2026-12-02_5, held only by the commit of a deleted detached worktree, were not given out again (FEAT-0032, batc"
+        }
+      ],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+        "2026-12-02_5 is also in worktree <scratch>/lc/exception-batch-worktrees/s2 (branch s2) under its old name, until that is merged with this: bring this renumbering there soon, and do not rename it there too.",
+        "Read the lines under \"unsure\": each names 2026-12-02_5 in a line that was there before this branch made the batch. It was left as it is: it cannot mean it. Change one only when you know it should follow."
+      ]
+    }
+  ]
+}
+[exit 0]
+$ novadev sync --check  (in <scratch>/lc/exception-batch-worktrees/s)
+[exit 0]
+$ novadev sync --check  (in <scratch>/lc/exception-batch-worktrees/s2)
+  ✗ todos/2026-12-02_5: there is another batch of this name on the default branch main (01-main-thing) — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber batch 2026-12-02_5` (`novadev renumber clashes` does every one)
+sync --check: ✗ 1 problem(s)
+[exit 1]
+$ git merge -q --no-edit s
+[exit 0]
+
+--- exception-batch-held (FINDING: the batch is renamed though a todo of it is in work in the second worktree)
+$ novadev sync --check  (in <scratch>/lc3/exception-batch-held-worktrees/s)
+  ✗ todos/2026-12-02_5: there is another batch of this name on the default branch main (01-main-thing) — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber batch 2026-12-02_5` (`novadev renumber clashes` does every one)
+sync --check: ✗ 1 problem(s)
+[exit 1]
+$ novadev renumber clashes --dry-run  (in <scratch>/lc3/exception-batch-held-worktrees/s)
+{
+  "dryRun": true,
+  "note": "Nothing was changed: this is what would change.",
+  "renumbered": [
+    {
+      "kind": "batch",
+      "from": "2026-12-02_5",
+      "to": "2026-12-02_6",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-02_5",
+          "to": ".novadev/todos/2026-12-02_6"
+        }
+      ],
+      "rewritten": [],
+      "unsure": [
+        {
+          "path": ".novadev/archive/2026/totest/FEAT-0025-unique-numbers-and-renumber/rev3-2026-12-02/test-results/scenario-1-s1-evidence.txt",
+          "line": 112,
+          "text": "\"ref\": \"2026-12-02_5/01-todo-in-detached\","
+        },
+        {
+          "path": ".novadev/archive/2026/totest/FEAT-0025-unique-numbers-and-renumber/rev3-2026-12-02/test-results/scenario-1-s1-evidence.txt",
+          "line": 113,
+          "text": "\"path\": \".novadev/todos/2026-12-02_5/01-todo-in-detached\","
+        },
+        {
+          "path": ".novadev/archive/2026/totest/FEAT-0025-unique-numbers-and-renumber/rev3-2026-12-02/test-results/scenario-1-s1-evidence.txt",
+          "line": 181,
+          "text": ".novadev/todos/2026-12-02_5"
+        },
+        {
+          "path": ".novadev/archive/2026/totest/FEAT-0025-unique-numbers-and-renumber/rev3-2026-12-02/test-results/scenario-1.txt",
+          "line": 8,
+          "text": "- Step 4: `git worktree add --detach <folder> main`; in it `features --new in-detached` → FEAT-0031 and, beyond the plan, a todo in a fresh batch → 2026-12-02_5; commit; `rm -rf`. `git worktree list`:"
+        },
+        {
+          "path": ".novadev/todos/2026-12-01_6/04-numbers-small-things-of-round-rev-2/ai_confirmed.md",
+          "line": 13,
+          "text": "- **(2) A deleted worktree on a detached HEAD — pass** (scenario 1). FEAT-0031 and batch 2026-12-02_5, held only by the commit of a deleted detached worktree, were not given out again (FEAT-0032, batc"
+        }
+      ],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+        "2026-12-02_5 is also in worktree <scratch>/lc3/exception-batch-held-worktrees/s2 (branch s2) under its old name, until that is merged with this: bring this renumbering there soon, and do not rename it there too.",
+        "Read the lines under \"unsure\": each names 2026-12-02_5 in a line that was there before this branch made the batch. It was left as it is: it cannot mean it. Change one only when you know it should follow."
+      ]
+    }
+  ]
+}
+[exit 0]
+$ novadev renumber clashes  (in <scratch>/lc3/exception-batch-held-worktrees/s)
+{
+  "renumbered": [
+    {
+      "kind": "batch",
+      "from": "2026-12-02_5",
+      "to": "2026-12-02_6",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-02_5",
+          "to": ".novadev/todos/2026-12-02_6"
+        }
+      ],
+      "rewritten": [],
+      "unsure": [
+        {
+          "path": ".novadev/archive/2026/totest/FEAT-0025-unique-numbers-and-renumber/rev3-2026-12-02/test-results/scenario-1-s1-evidence.txt",
+          "line": 112,
+          "text": "\"ref\": \"2026-12-02_5/01-todo-in-detached\","
+        },
+        {
+          "path": ".novadev/archive/2026/totest/FEAT-0025-unique-numbers-and-renumber/rev3-2026-12-02/test-results/scenario-1-s1-evidence.txt",
+          "line": 113,
+          "text": "\"path\": \".novadev/todos/2026-12-02_5/01-todo-in-detached\","
+        },
+        {
+          "path": ".novadev/archive/2026/totest/FEAT-0025-unique-numbers-and-renumber/rev3-2026-12-02/test-results/scenario-1-s1-evidence.txt",
+          "line": 181,
+          "text": ".novadev/todos/2026-12-02_5"
+        },
+        {
+          "path": ".novadev/archive/2026/totest/FEAT-0025-unique-numbers-and-renumber/rev3-2026-12-02/test-results/scenario-1.txt",
+          "line": 8,
+          "text": "- Step 4: `git worktree add --detach <folder> main`; in it `features --new in-detached` → FEAT-0031 and, beyond the plan, a todo in a fresh batch → 2026-12-02_5; commit; `rm -rf`. `git worktree list`:"
+        },
+        {
+          "path": ".novadev/todos/2026-12-01_6/04-numbers-small-things-of-round-rev-2/ai_confirmed.md",
+          "line": 13,
+          "text": "- **(2) A deleted worktree on a detached HEAD — pass** (scenario 1). FEAT-0031 and batch 2026-12-02_5, held only by the commit of a deleted detached worktree, were not given out again (FEAT-0032, batc"
+        }
+      ],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+        "2026-12-02_5 is also in worktree <scratch>/lc3/exception-batch-held-worktrees/s2 (branch s2) under its old name, until that is merged with this: bring this renumbering there soon, and do not rename it there too.",
+        "Read the lines under \"unsure\": each names 2026-12-02_5 in a line that was there before this branch made the batch. It was left as it is: it cannot mean it. Change one only when you know it should follow."
+      ]
+    }
+  ]
+}
+[exit 0]
+in work (1):
+  ◦ 2026-12-02_5/01-s-thing — WORKING in another worktree: <scratch>/lc3/exception-batch-held-worktrees/s2 (branch s2) — claude-code/session-in-s2, last waypoint just now
+$ nd work start 2026-12-02_6/01-s-thing --agent claude-code/session-in-s
+{
+  "batch": "2026-12-02_6",
+  "ref": "2026-12-02_6/01-s-thing",
+  "path": ".novadev/todos/2026-12-02_6/01-s-thing/working.md",
+  "state": "working",
+  "taken": true,
+  "resumed": false,
+  "from": null,
+  "claims": [],
+  "claimsFrom": {
+    "given": [],
+    "features": {},
+    "worktree": []
+  },
+  "covers": [
+    "01-s-thing"
+  ],
+  "claimNote": "this todo claims no path, so no overlap with other worktrees is checked — add some with --claim or `novadev work claim`",
+  "agent": "claude-code/session-in-s",
+  "started": "2026-12-02T20:31:09+01:00",
+  "todo": "01-s-thing",
+  "phase": null,
+  "latest": null,
+  "todos": [
+    {
+      "todo": "01-s-thing",
+      "state": "open"
+    }
+  ]
+}
+[exit 0]
+in work — 2 todo(s)
+  ◦ 2026-12-02_5/01-s-thing — WORKING in another worktree: <scratch>/lc3/exception-batch-held-worktrees/s2 (branch s2) — claude-code/session-in-s2, last waypoint just now
+  ◦ 2026-12-02_6/01-s-thing — WORKING in another worktree: <scratch>/lc3/exception-batch-held-worktrees/s (branch s) — claude-code/session-in-s, last waypoint just now
+  2026-12-02_3
+    ⧗ 01-clash-with-an-archived-batch-lands-through-the-m  (needstest)
+    ⧗ 02-renumber-then-lock-puts-one-todo-in-work-twice  (needstest)
+    ⧗ 03-renumber-todo-does-not-see-a-lock-that-is-only-a  (needstest)
+    · 04-renumber-refusal-for-the-lock-of-a-dead-worktree  (open)
+    · 05-older-lines-are-told-by-path-and-by-the-whole-li  (open)
+    · 06-numbers-small-things-of-round-rev-3  (open)
+  2026-12-02_4
+    · 01-first-thing  (open)
+    · 02-second-thing  (open)
+  2026-12-02_5
+    · 01-main-thing  (open)
+postponed — 1 item(s)
+  tests-md-wording.md: The derived tests.md still speaks of human testing ("Human test rounds", "awaiting the human")
+      do-when: the next version bump (consumer worktrees re-sync then anyway), or a quiet moment with few open consumer worktrees
+sparks — 0 file(s)
+metrics — off (no "metrics" command in novadev.json)
+archive — 2 batch(es)
+
+=================== s3-05-step-5: on main two todos that were merged with one number, which three worktrees still carry
+
+--- main-shared
+$ novadev renumber todo 2026-12-02_4/02-twin-thing  (in <scratch>/lc/main-shared)
+{
+  "renumbered": [
+    {
+      "kind": "todo",
+      "from": "2026-12-02_4/02-twin-thing",
+      "to": "2026-12-02_4/03-twin-thing",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-02_4/02-twin-thing",
+          "to": ".novadev/todos/2026-12-02_4/03-twin-thing"
+        }
+      ],
+      "rewritten": [],
+      "unsure": [],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+        "2026-12-02_4/02-twin-thing is also in worktree <scratch>/lc/main-shared-worktrees/a (branch a) and in 2 more place(s) under its old number, until that is merged with this: work that starts there on the old name is not guarded. Bring this renumbering there soon."
+      ]
+    }
+  ]
+}
+[exit 0]
+$ novadev sync --check  (in <scratch>/lc/main-shared-worktrees/a)
+  ✗ todos/2026-12-02_4/02-twin-thing: "2026-12-02_4/02" is 02-second-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: `novadev renumber todo 2026-12-02_4/02-twin-thing` (`novadev renumber clashes` does every one)
+sync --check: ✗ 1 problem(s)
+[exit 1]
+$ novadev renumber clashes --dry-run  (in <scratch>/lc/main-shared-worktrees/a)
+{
+  "dryRun": true,
+  "note": "Nothing was changed: this is what would change.",
+  "renumbered": [
+    {
+      "kind": "todo",
+      "from": "2026-12-02_4/02-twin-thing",
+      "to": "2026-12-02_4/04-twin-thing",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-02_4/02-twin-thing",
+          "to": ".novadev/todos/2026-12-02_4/04-twin-thing"
+        }
+      ],
+      "rewritten": [],
+      "unsure": [],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+        "2026-12-02_4/02-twin-thing is also in worktree <scratch>/lc/main-shared-worktrees/b (branch b) and in 1 more place(s) under its old number, until that is merged with this: work that starts there on the old name is not guarded. Bring this renumbering there soon."
+      ]
+    }
+  ]
+}
+[exit 0]
+$ nd worktree sync a
+✓ project: up to date with main
+  novadev sync --after-merge: nothing in .novadev/ needed regenerating — no commit
+[exit 0]
+$ novadev sync --check  (in <scratch>/lc/main-shared-worktrees/a)
+[exit 0]
+$ novadev renumber clashes  (in <scratch>/lc/main-shared-worktrees/b)
+{
+  "renumbered": [
+    {
+      "kind": "todo",
+      "from": "2026-12-02_4/02-twin-thing",
+      "to": "2026-12-02_4/04-twin-thing",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-02_4/02-twin-thing",
+          "to": ".novadev/todos/2026-12-02_4/04-twin-thing"
+        }
+      ],
+      "rewritten": [],
+      "unsure": [],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+        "2026-12-02_4/02-twin-thing is also in worktree <scratch>/lc/main-shared-worktrees/c (branch c) under its old number, until that is merged with this: work that starts there on the old name is not guarded. Bring this renumbering there soon."
+      ]
+    }
+  ]
+}
+[exit 0]
+$ nd worktree merge b --yes
+✗ project: b would conflict with main — nothing merged. Send it back: the builder runs `novadev worktree sync b`.
+[exit 1]

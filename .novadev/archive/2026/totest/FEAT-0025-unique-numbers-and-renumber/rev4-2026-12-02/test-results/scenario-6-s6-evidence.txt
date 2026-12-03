@@ -1,0 +1,81 @@
+Scenario 6 — evidence (tester claude-code/claude-fable-5-2-tester, 2026-12-02, round rev 4). CLI under test: branch numbers-round4 at 8bc47b8; the other CLI is the main clone's default branch (read from only). <scratch> is the tester's temp folder.
+
+=================== s6-01: tests/tools/copy-project.sh <checkout under test> <scratch>/s6 --worktrees 40 --branches 20
+copy: <scratch>/s6  branch: main  worktrees: 41  branches: 62
+real	0m2.213s
+the other CLI: the default branch of the main clone, at 14325c4 novadev sync after merge — 35 file(s) in .novadev/ regenerated
+
+===== tests/tools/time-commands.ts against the default branch's CLI, three runs
+$ bun <checkout under test>/tests/tools/time-commands.ts . <main clone>/bin/novadev.ts 3
+in <scratch>/s6 — 3 run(s) each, milliseconds
+
+novadev sync --check
+  under test   319   299   326   median 319   (exit 0)
+  other        300   297   324   median 300   (exit 0)
+  the CLI under test adds 18 ms (median)
+
+novadev doctor
+  under test   262   312   282   median 282   (exit 0)
+  other        292   288   286   median 288   (exit 1)
+  the CLI under test adds -6 ms (median)
+
+novadev file-todo plan
+  under test   138   147   151   median 147   (exit 0)
+  other        135   148   145   median 145   (exit 0)
+  the CLI under test adds 2 ms (median)
+
+===== two todos filed on main (2026-12-02_4), committed. Timed, three runs each, in milliseconds:
+--- on main: novadev renumber todo 2026-12-02_4/02-second-thing --dry-run
+  run 1: novadev renumber todo 2026-12-02_4/02-second-thing --dry-run — exit 0, 153 ms
+  run 2: novadev renumber todo 2026-12-02_4/02-second-thing --dry-run — exit 0, 153 ms
+  run 3: novadev renumber todo 2026-12-02_4/02-second-thing --dry-run — exit 0, 157 ms
+      "from": "2026-12-02_4/02-second-thing",
+      "to": "2026-12-02_4/03-second-thing",
+          "from": ".novadev/todos/2026-12-02_4/02-second-thing",
+--- on main: novadev renumber batch 2026-12-02_4 --dry-run
+  run 1: novadev renumber batch 2026-12-02_4 --dry-run — exit 0, 151 ms
+  run 2: novadev renumber batch 2026-12-02_4 --dry-run — exit 0, 155 ms
+  run 3: novadev renumber batch 2026-12-02_4 --dry-run — exit 0, 155 ms
+      "from": "2026-12-02_4",
+      "to": "2026-12-02_5",
+          "from": ".novadev/todos/2026-12-02_4",
+--- in worktree w01 (it has no clash): novadev renumber clashes --dry-run
+  run 1: novadev renumber clashes --dry-run — exit 0, 174 ms
+  run 2: novadev renumber clashes --dry-run — exit 0, 170 ms
+  run 3: novadev renumber clashes --dry-run — exit 0, 166 ms
+  "nothing": "No number of this branch is taken by something else on the default branch."
+--- in worktree w02, which merged main and made a todo with a number main has (one clash): novadev sync --check, then novadev renumber clashes --dry-run
+  ✗ todos/2026-12-02_4/02-own-thing: "2026-12-02_4/02" is 02-second-thing on the default branch main — the merge would leave one number with two owners. Renumber yours on this branch, before the merge
+sync --check: ✗ 1 problem(s)
+  run 1: novadev renumber clashes --dry-run — exit 0, 199 ms
+  run 2: novadev renumber clashes --dry-run — exit 0, 187 ms
+  run 3: novadev renumber clashes --dry-run — exit 0, 190 ms
+      "from": "2026-12-02_4/02-own-thing",
+      "to": "2026-12-02_4/03-own-thing",
+          "from": ".novadev/todos/2026-12-02_4/02-own-thing",
+--- in w02: novadev renumber todo 2026-12-02_4/02-own-thing --dry-run
+  run 1: novadev renumber todo 2026-12-02_4/02-own-thing --dry-run — exit 0, 183 ms
+  run 2: novadev renumber todo 2026-12-02_4/02-own-thing --dry-run — exit 0, 180 ms
+  run 3: novadev renumber todo 2026-12-02_4/02-own-thing --dry-run — exit 0, 179 ms
+      "from": "2026-12-02_4/02-own-thing",
+      "to": "2026-12-02_4/03-own-thing",
+          "from": ".novadev/todos/2026-12-02_4/02-own-thing",
+
+===== once more, seven runs (to tell the 18 ms of the first run from noise)
+$ bun <checkout under test>/tests/tools/time-commands.ts . <main clone>/bin/novadev.ts 7
+in <scratch>/s6 — 7 run(s) each, milliseconds
+
+novadev sync --check
+  under test   307   305   301   308   304   299   304   median 304   (exit 0)
+  other        302   304   306   311   291   303   308   median 304   (exit 0)
+  the CLI under test adds 0 ms (median)
+
+novadev doctor
+  under test   278   277   280   281   275   286   289   median 280   (exit 0)
+  other        274   280   275   279   281   276   274   median 276   (exit 1)
+  the CLI under test adds 5 ms (median)
+
+novadev file-todo plan
+  under test   137   148   134   133   138   136   139   median 137   (exit 0)
+  other        139   132   132   136   134   146   133   median 134   (exit 0)
+  the CLI under test adds 3 ms (median)

@@ -1,0 +1,15 @@
+# prompt — the-exception-leaves-both-names-to-be-started
+
+**Source:** chat-initiated, filed by the agent with /novadev-file-a-todo — 2026-12-02
+
+## The exception: until the two branches are merged, work starts on the old name and on the new one — the owner's decision is wanted
+
+The plan of round rev 4 asks about the exception of 2026-12-02_3/02 (a todo whose number really is held twice is renumbered though a second worktree of the same work carries it): "say what you saw when work was started on both, and whether the line in `next` is enough THERE". What I saw: after `novadev renumber clashes` in the first worktree (04-own-thing → 05-own-thing), `novadev work start` on the old name in the second worktree is taken and on the new name in the first is taken; `novadev status` on main says "in work — 2 todo(s)" for the one todo. Nothing tells the session in the second worktree: its start answers like any other. When the second then merges the first, git stops with "CONFLICT (file location): …/04-own-thing/working.md added in HEAD inside a directory that was renamed in s". My judgement: the line in `next` is not enough there — it reaches only the one who renumbers, which is why the owner chose a refusal over a line in rev 3. A refusal of the renumbering would be the dead end the exception avoids. What could close the window is on the other side: `novadev work start` (and `novadev sync`) in the second worktree seeing that a sibling holds a todo of the same slug under another number of that batch.
+
+## Context from the conversation
+
+Found by the tester of round FEAT-0025-unique-numbers-and-renumber (rev 4, 2026-12-02), which gates todos 2026-12-02_3/01, 02 and 03; their ai_confirmed.md have the review. Tester: claude-code/claude-fable-5-2-tester. CLI tested: branch numbers-round4 at 8bc47b8 (src/ and bin/ as in 6134cf2). Tools, all in tests/tools/ (wiki workflows, Test): copy-project.sh makes the throw-away copy; archived-batch-cases.sh (new in this round) builds nine cases of an archived batch, lock-cases.sh (19 cases now) the cases of locks and of a todo another place has, each with one line per case and a log; clash-to-merge.sh runs a clash to the merge; renumber-check.ts checks a run. Scenario 3, step 3. Not a fail condition of the plan: the builder chose the exception and says in its record "a todo can still have two names between two task branches until they are merged". Filed because it is one todo in work twice, the thing rounds rev 2 and rev 3 were about, and the choice is the owner's.
+
+Reproduction: `tests/tools/lock-cases.sh <new folder> exception-window` prints "… then work started on the old name in the second (taken) and on the new name in the first (taken) — in work on main: 2 (1 todo); the second then merges the first: CONFLICT …". With the todo in work in the second worktree BEFORE the renumbering (case `exception-held`) every renumber command refuses until that work stops — that order is guarded.
+
+Evidence: the round's test-results, file scenario-3-s3-evidence.txt (part s3-03).

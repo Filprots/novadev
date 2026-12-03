@@ -371,6 +371,16 @@ export function filesMentioning(root: string, text: string, except: string): str
   return out === null ? [] : out.split('\0').filter(Boolean);
 }
 
+/**
+ * The files under `paths` that were added between `commit` and HEAD, as paths relative to `root`. Null when
+ * git cannot tell.
+ */
+export function filesAddedSince(root: string, commit: string, paths: readonly string[]): string[] | null {
+  if (paths.length === 0) return [];
+  const out = git(root, ['diff', '--name-only', '--relative', '--diff-filter=A', '-z', commit, 'HEAD', '--', ...paths]);
+  return out === null ? null : out.split('\0').filter(Boolean);
+}
+
 /** The newest commit both `a` and `b` have in their history. Null when git cannot tell, or they share none. */
 export function mergeBase(root: string, a: string, b: string): string | null {
   return git(root, ['merge-base', a, b])?.trim() || null;

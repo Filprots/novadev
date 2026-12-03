@@ -10,7 +10,9 @@ sources:
     title: round rev 2 of FEAT-0025-unique-numbers-and-renumber, scenarios 3 and 4
   - resource: repo:tests/tools/make-clash.sh
 generated: { by: claude-code/claude-fable-5-2-tester, at: 2026-12-02T19:25:49+01:00 }
-stale_after: 2027-05-31T19:25:49+01:00
+stale_after: 2027-06-01T11:28:05+01:00
+verified:
+  - { by: claude-code/claude-opus-5-5-tester, at: 2026-12-03T11:28:05+01:00 }
 ---
 The results of the test rounds of FEAT-0025 are archived in this repository, and they quote the
 fixture: the next free feature id of the day (`FEAT-0026`), the folder names

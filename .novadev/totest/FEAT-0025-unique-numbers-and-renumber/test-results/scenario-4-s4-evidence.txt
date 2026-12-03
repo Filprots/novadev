@@ -1,0 +1,170 @@
+Scenario 4 — evidence (tester claude-code/claude-opus-5-5-tester, 2026-12-03, round rev 5). CLI under test: branch numbers-round4 at ef56a2c (code as in 2d615c5). Every run is on a throw-away copy; <scratch> is the tester's temp folder, <host> this machine.
+
+=================== s4-01: steps 1–3 — tests/tools/lock-cases.sh <scratch>/s4/lc exception-window exception-held parked-exception exception-way-on (the last two new this round)
+exception-window: `renumber clashes` in the first: left (another worktree shows it) to ?; then work started on the old name in the second (taken) and on the new name in the first (refused) — in work on main: 1 (1 todo); the second then merges the first: clean; todo folders in the second: 01-first-thing 02-second-thing 04-own-thing
+exception-held: the second worktree has the todo in work; problems in the first: 1; `renumber clashes` in the first: left (another worktree shows it, in work there) (`renumber batch` there: refused (one batch)); in the holder's: left (another worktree shows it) (`renumber todo` there: refused (another worktree shows it)); after `novadev work stop` there, the dry run: left (another worktree shows it)
+parked-exception: problems in s: 2; `renumber clashes` dry run: renumbered; real: renumbered → 2026-12-03_1/05-own-thing 2026-12-03_3 .novadev/todos/2026-12-03_1/05-own-thing .novadev/todos/2026-12-03_3 ; `next` names the branch parked: yes (2 line(s)); problems after: 0; `novadev worktree merge s`: landed — main: todos 01-first-thing 02-second-thing 04-other-thing 05-own-thing, batches of today 2026-12-03_1 2026-12-03_2 2026-12-03_3 
+exception-way-on: problems in s: 1; `renumber clashes` there: left (another worktree shows it) — the way on: "bring what that one holds into this branch if it is wanted (`git merge s2`), remove that worktree (`novadev worktree remove <name>`, or `git worktree remove <path>`), then renumber it here."; followed: `git merge s2` clean, `novadev worktree remove s2` refused — `git worktree remove` instead; then `renumber clashes`: renumbered to 05-own-thing; `next` names s2 (the branch, still there): yes; problems after: 0; `novadev worktree merge s`: landed — main's todos: 01-first-thing 02-second-thing 04-other-thing 05-own-thing; the spark of s2 on main: 1
+--- exception-window.json
+{
+  "renumbered": [],
+  "left": [
+    "todo 2026-12-03_1/04-own-thing: not renumbered — 2026-12-03_1/04-own-thing is also in worktree <scratch>/s4/lc/exception-window-worktrees/s2 (branch s2) under the same name: renumbered in one worktree, it would have two names until the two are merged, and work could start on each. Renumber it in one worktree only, once no other shows it: bring what that one holds into this branch if it is wanted (`git merge s2`), remove that worktree (`novadev worktree remove <name>`, or `git worktree remove <path>`), then renumber it here."
+  ]
+}
+--- exception-held.json
+{
+  "renumbered": [],
+  "left": [
+    "todo 2026-12-03_1/04-own-thing: not renumbered — 2026-12-03_1/04-own-thing is also in worktree <scratch>/s4/lc/exception-held-worktrees/s2 (branch s2) under the same name, in work there (claude-code/session-in-s2): renumbered in one worktree, it would have two names until the two are merged, and work could start on each. Renumber it in one worktree only, once no other shows it: bring what that one holds into this branch if it is wanted (`git merge s2`), remove that worktree (`novadev worktree remove <name>`, or `git worktree remove <path>`), then renumber it here."
+  ]
+}
+--- exception-held-batch.json
+{
+  "error": "2026-12-03_1 is also on the default branch main, with the same todos (01-first-thing, 02-second-thing): it is one batch, and renaming it here would split it. Renumber the todo that clashes instead: `novadev renumber todo 2026-12-03_1/<folder>`."
+}
+--- exception-held-holder.json
+{
+  "renumbered": [],
+  "left": [
+    "todo 2026-12-03_1/04-own-thing: not renumbered — 2026-12-03_1/04-own-thing is also in worktree <scratch>/s4/lc/exception-held-worktrees/s (branch s) under the same name: renumbered in one worktree, it would have two names until the two are merged, and work could start on each. Renumber it in one worktree only, once no other shows it: bring what that one holds into this branch if it is wanted (`git merge s`), remove that worktree (`novadev worktree remove <name>`, or `git worktree remove <path>`), then renumber it here."
+  ]
+}
+--- exception-held-holder-todo.json
+{
+  "error": "2026-12-03_1/04-own-thing is also in worktree <scratch>/s4/lc/exception-held-worktrees/s (branch s) under the same name: renumbered in one worktree, it would have two names until the two are merged, and work could start on each. Renumber it in one worktree only, once no other shows it: bring what that one holds into this branch if it is wanted (`git merge s`), remove that worktree (`novadev worktree remove <name>`, or `git worktree remove <path>`), then renumber it here."
+}
+--- exception-held-after-stop.json
+{
+  "dryRun": true,
+  "note": "Nothing was changed: this is what would change.",
+  "renumbered": [],
+  "left": [
+    "todo 2026-12-03_1/04-own-thing: not renumbered — 2026-12-03_1/04-own-thing is also in worktree <scratch>/s4/lc/exception-held-worktrees/s (branch s) under the same name: renumbered in one worktree, it would have two names until the two are merged, and work could start on each. Renumber it in one worktree only, once no other shows it: bring what that one holds into this branch if it is wanted (`git merge s`), remove that worktree (`novadev worktree remove <name>`, or `git worktree remove <path>`), then renumber it here."
+  ]
+}
+--- parked-exception.json
+{
+  "renumbered": [
+    {
+      "kind": "todo",
+      "from": "2026-12-03_1/04-own-thing",
+      "to": "2026-12-03_1/05-own-thing",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-03_1/04-own-thing",
+          "to": ".novadev/todos/2026-12-03_1/05-own-thing"
+        }
+      ],
+      "rewritten": [],
+      "unsure": [],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+        "2026-12-03_1/04-own-thing is also on branch parked under its old number, until that is merged with this: work that starts there on the old name is not guarded. Bring this renumbering there soon."
+      ]
+    },
+    {
+      "kind": "batch",
+      "from": "2026-12-03_2",
+      "to": "2026-12-03_3",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-03_2",
+          "to": ".novadev/todos/2026-12-03_3"
+        }
+      ],
+      "rewritten": [],
+      "unsure": [],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+        "2026-12-03_2 is also on branch parked under its old name, until that is merged with this: bring this renumbering there soon, and do not rename it there too."
+      ]
+    }
+  ]
+}
+--- exception-way-on-0.json
+{
+  "renumbered": [],
+  "left": [
+    "todo 2026-12-03_1/04-own-thing: not renumbered — 2026-12-03_1/04-own-thing is also in worktree <scratch>/s4/lc/exception-way-on-worktrees/s2 (branch s2) under the same name: renumbered in one worktree, it would have two names until the two are merged, and work could start on each. Renumber it in one worktree only, once no other shows it: bring what that one holds into this branch if it is wanted (`git merge s2`), remove that worktree (`novadev worktree remove <name>`, or `git worktree remove <path>`), then renumber it here."
+  ]
+}
+--- exception-way-on.json
+{
+  "renumbered": [
+    {
+      "kind": "todo",
+      "from": "2026-12-03_1/04-own-thing",
+      "to": "2026-12-03_1/05-own-thing",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-03_1/04-own-thing",
+          "to": ".novadev/todos/2026-12-03_1/05-own-thing"
+        }
+      ],
+      "rewritten": [],
+      "unsure": [],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md).",
+        "2026-12-03_1/04-own-thing is also on branch s2 under its old number, until that is merged with this: work that starts there on the old name is not guarded. Bring this renumbering there soon."
+      ]
+    }
+  ]
+}
+--- exception-window.log: the work starts and novadev status
+59:$ nd work start 2026-12-03_1/04-own-thing --agent claude-code/session-in-s2
+98:$ nd work start 2026-12-03_1/x --agent claude-code/session-in-s
+103:in work — 1 todo(s)
+--- exception-way-on.log: the way on, followed
+6:[exit 0]
+8:[exit 0]
+12:[exit 1]
+17:    "todo 2026-12-03_1/04-own-thing: not renumbered — 2026-12-03_1/04-own-thing is also in worktree <scratch>/s4/lc/exception-way-on-worktrees/s2 (branch s2) under the same name: renumbered in one worktree, it would have two names until the two ar
+20:[exit 0]
+21:$ git merge --no-edit s2
+27:[exit 0]
+28:$ nd worktree remove s2
+29:novadev worktree: No worktree "s2". Known: s.
+30:[exit 1]
+31:$ git worktree remove <scratch>/s4/lc/exception-way-on-worktrees/s2
+32:[exit 0]
+
+=================== s4-02: step 4, a dead end? — tests/tools/archived-batch-cases.sh <scratch>/s4/ab same-folder-held (new this round), then by hand the last two steps
+same-folder-held: alpha (stale) has 2026-12-03_1/01-open-thing in work; beta (its own 01-open-thing) after git merge main: problems 1; the cure: refused (alpha ); after `novadev worktree sync alpha` (FAILED; left in alpha's todos/2026-12-03_1: 2026-12-03_1/02-alpha-work/ai_completed.md 2026-12-03_1/02-alpha-work/prompt.md 2026-12-03_1/01-open-thing/working.md 2026-12-03_1/01-open-thing/prompt.md 2026-12-03_1/.filed-from-chat ): refused (alpha ); after `novadev worktree remove alpha` (refused: novadev worktree: project: uncommitted changes in <scratch>/s4/ab/same-folder-): refused (alpha ); after `work stop` in alpha (released): refused (alpha )
+219:$ nd worktree sync alpha
+220-✗ project: commit first (uncommitted changes in <scratch>/s4/ab/same-folder-held-worktrees/alpha)
+221-[exit 1]
+--
+230:$ nd worktree remove alpha
+231-novadev worktree: project: uncommitted changes in <scratch>/s4/ab/same-folder-held-worktrees/alpha — commit them, or --force to drop them.
+232-[exit 1]
+--
+241:$ nd work stop 2026-12-03_1/01-open-thing
+242-{
+243-  "batch": "2026-12-03_1",
+$ novadev worktree sync alpha  (after work stop there)
+✓ project: up to date with main
+  novadev sync --after-merge: nothing in .novadev/ needed regenerating — no commit
+[exit 0]
+$ novadev renumber clashes  (in beta)
+{
+  "renumbered": [
+    {
+      "kind": "batch",
+      "from": "2026-12-03_1",
+      "to": "2026-12-03_2",
+      "moved": [
+        {
+          "from": ".novadev/todos/2026-12-03_1",
+          "to": ".novadev/todos/2026-12-03_2"
+        }
+      ],
+      "rewritten": [],
+      "unsure": [],
+      "next": [
+        "Run `novadev sync`: it rewrites the derived files (work.md, tests.md, the indexes, completed.md)."
+      ]
+    }
+  ]
+}
+git status -- .novadev/archive: 0 line(s)

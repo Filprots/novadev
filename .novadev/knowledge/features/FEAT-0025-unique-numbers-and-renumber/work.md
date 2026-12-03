@@ -31,6 +31,17 @@ The work that built [FEAT-0025 — Unique numbers across worktrees, and novadev 
 - `2026-12-01_6/03-renumber-read-misses-changed-knowledge-lines` — confirmed · 2026-12-02
 - `2026-12-01_6/04-numbers-small-things-of-round-rev-2` — confirmed · 2026-12-02
 - `2026-12-02_2/01-test-tools-feat-0025-round-3` — completed · 2026-12-02
+- `2026-12-02_3/01-clash-with-an-archived-batch-lands-through-the-m` — confirmed · 2026-12-02
+- `2026-12-02_3/02-renumber-then-lock-puts-one-todo-in-work-twice` — confirmed · 2026-12-02
+- `2026-12-02_3/03-renumber-todo-does-not-see-a-lock-that-is-only-a` — confirmed · 2026-12-02
+- `2026-12-02_4/01-test-tools-feat-0025-round-4` — completed · 2026-12-02
+- `2026-12-02_5/01-batch-name-lands-when-the-todo-folder-names-are` — confirmed · 2026-12-03
+- `2026-12-02_5/02-renumber-batch-rewrites-the-archived-batch-own-r` — confirmed · 2026-12-03
+- `2026-12-02_5/03-a-worktree-that-added-nothing-is-called-a-clash` — confirmed · 2026-12-03
+- `2026-12-02_5/04-renumber-batch-takes-no-notice-of-locks` — confirmed · 2026-12-03
+- `2026-12-02_5/05-the-exception-leaves-both-names-to-be-started` — confirmed · 2026-12-03
+- `2026-12-02_5/06-numbers-small-things-of-round-rev-4` — confirmed · 2026-12-03
+- `2026-12-03_1/01-test-tools-feat-0025-round-5` — completed · 2026-12-03
 
 ## Commits
 
@@ -52,6 +63,17 @@ The work that built [FEAT-0025 — Unique numbers across worktrees, and novadev 
 - `1cafc18` — 2026-12-01_6/03-renumber-read-misses-changed-knowledge-lines
 - `1cafc18` — 2026-12-01_6/04-numbers-small-things-of-round-rev-2
 - `7d8d856` — 2026-12-02_2/01-test-tools-feat-0025-round-3
+- `6134cf2` — 2026-12-02_3/01-clash-with-an-archived-batch-lands-through-the-m
+- `6134cf2` — 2026-12-02_3/02-renumber-then-lock-puts-one-todo-in-work-twice
+- `6134cf2` — 2026-12-02_3/03-renumber-todo-does-not-see-a-lock-that-is-only-a
+- `08f8606` — 2026-12-02_4/01-test-tools-feat-0025-round-4
+- `2d615c5` — 2026-12-02_5/01-batch-name-lands-when-the-todo-folder-names-are
+- `2d615c5` — 2026-12-02_5/02-renumber-batch-rewrites-the-archived-batch-own-r
+- `2d615c5` — 2026-12-02_5/03-a-worktree-that-added-nothing-is-called-a-clash
+- `2d615c5` — 2026-12-02_5/04-renumber-batch-takes-no-notice-of-locks
+- `2d615c5` — 2026-12-02_5/05-the-exception-leaves-both-names-to-be-started
+- `2d615c5` — 2026-12-02_5/06-numbers-small-things-of-round-rev-4
+- `587b6bb` — 2026-12-03_1/01-test-tools-feat-0025-round-5
 
 _Linked by `**Feature:** FEAT-0025` in each todo's record._
 <!-- novadev:work:end -->

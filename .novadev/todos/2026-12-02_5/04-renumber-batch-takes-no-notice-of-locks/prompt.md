@@ -1,0 +1,17 @@
+# prompt — renumber-batch-takes-no-notice-of-locks
+
+**Source:** chat-initiated, filed by the agent with /novadev-file-a-todo — 2026-12-02
+
+## `novadev renumber batch` takes no notice of a lock — not the registry's, not a lock file: one todo is in work twice
+
+`novadev renumber todo` refuses a todo that is in work in another worktree, and a todo whose lock is only a file. `novadev renumber batch` (and `renumber clashes` for a batch) has neither check: it renames a batch while a todo of it is in work elsewhere, with no word about the lock; the todo then reads "open" under the new batch name, `novadev work start` there is taken, and `novadev status` says "in work — 2 todo(s)" for one todo. Seen three ways: (1) on the default branch, with the command `novadev doctor` names for a batch whose name is also in the archive, while a worktree has an open todo of that batch in work; (2) on a task branch, through the exception for a batch name that really is held twice, while the second worktree of the same branch has a todo of the batch in work; (3) in a `git clone` of a copy in which a batch-root lock is committed: the batch is renamed together with its `working.md`, while `novadev renumber todo` on a todo of that batch is refused one command earlier.
+
+## Context from the conversation
+
+Found by the tester of round FEAT-0025-unique-numbers-and-renumber (rev 4, 2026-12-02), which gates todos 2026-12-02_3/01, 02 and 03; their ai_confirmed.md have the review. Tester: claude-code/claude-fable-5-2-tester. CLI tested: branch numbers-round4 at 8bc47b8 (src/ and bin/ as in 6134cf2). Tools, all in tests/tools/ (wiki workflows, Test): copy-project.sh makes the throw-away copy; archived-batch-cases.sh (new in this round) builds nine cases of an archived batch, lock-cases.sh (19 cases now) the cases of locks and of a todo another place has, each with one line per case and a log; clash-to-merge.sh runs a clash to the merge; renumber-check.ts checks a run. Scenarios 2, 3 and 4. The plan's steps name `renumber todo`; the batch command is where the same question was not asked.
+
+Reproduction: (2) `tests/tools/lock-cases.sh <new folder> exception-batch-held` prints "… `renumber clashes` in the first: renumbered to 2026-12-02_6; a word about the lock in the answer: NO; then `work start` on the todo under the new batch name in the first: taken — in work on main: 2 (1 todo)". (3) `tests/tools/lock-cases.sh <new folder> clone` prints "… on a todo of the batch held whole: refused (a lock that is only a file); `renumber batch` on that batch: renumbered". (1) by hand: main archives a batch; a branch adds an OPEN todo 03-beta-open to it and is merged with plain `git merge`; `novadev worktree create w --todo <batch>/03-beta-open`, in w `novadev work start <batch>/03-beta-open --agent <holder>`; on main `novadev renumber todo <batch>/03-beta-open --dry-run` → "… is in work in …/w (<holder>): its lock would go on guarding the old number only. …"; `novadev renumber batch <batch>` → exit 0, renamed; `novadev todo list`: "<new batch>/03-beta-open (open)"; `novadev work start <new batch>/03-beta-open --agent <a second actor>` → taken; `novadev status`: "in work — 2 todo(s)".
+
+A direction: the checks of `renumberTodo` for a lock held elsewhere and for a lock file nobody of this clone answers for, asked for every todo of the batch and for its batch-root lock.
+
+Evidence: the round's test-results, files scenario-2-s2-evidence.txt (part s2-03), scenario-3-s3-evidence.txt (part s3-04) and scenario-4-s4-evidence.txt (part s4-04).

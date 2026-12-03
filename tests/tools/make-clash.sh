@@ -2,7 +2,7 @@
 # The clash two CLONES would make, built in a throw-away copy (tests/tools/copy-project.sh) — novadev itself
 # no longer makes it, so the second owner is made BY HAND:
 #
-#   tests/tools/make-clash.sh <copy> [<actor>] [--new-batch] [--todo-only] [--shared-batch] [--archived]
+#   tests/tools/make-clash.sh <copy> [<actor>] [--new-batch] [--todo-only] [--shared-batch] [--archived] [--same-folder]
 #
 #   - `novadev worktree create alpha` and `beta`, both from main;
 #   - alpha: `features --new alpha-thing` (filled and recorded), a filed todo `alpha-work` with a record that
@@ -26,24 +26,30 @@
 #                 archives it (`novadev archive <batch>`), committed: the OTHER OWNER of the number is then
 #                 in the ARCHIVE of the default branch — the case in which round rev 3 saw
 #                 `novadev worktree merge` and the merge queue land the clash.
+#   --same-folder (round rev 5) beta's todo gets alpha's FOLDER NAME (`<NN>-alpha-work`), with its own prompt
+#                 and record — two clones that filed one brief — and beta adds a spark that names the full ref
+#                 `<batch>/<NN>-alpha-work` outside both batches (it may mean either todo). With --new-batch
+#                 --todo-only --archived it is the shape of round rev 4's finding 2026-12-02_5/01.
 #
 # It prints the id, the batch and the two worktree folders. The CLI is this checkout's bin/novadev.ts.
 set -euo pipefail
 
 cli="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/bin/novadev.ts"
-copy="$(cd "${1:?usage: make-clash.sh <copy> [<actor>] [--new-batch] [--todo-only] [--shared-batch] [--archived]}" && pwd)"
+copy="$(cd "${1:?usage: make-clash.sh <copy> [<actor>] [--new-batch] [--todo-only] [--shared-batch] [--archived] [--same-folder]}" && pwd)"
 shift
-actor="claude-code/claude-fable-5-2-tester"
+actor="${ACTOR:-claude-code/claude-fable-5-2-tester}"  # or the first plain argument, or ACTOR=<actor> in the environment
 new_batch=""
 todo_only=0
 shared_batch=0
 archived=0
+slug="beta-work"
 for arg in "$@"; do
   case "$arg" in
     --new-batch) new_batch="--new-batch" ;;
     --todo-only) todo_only=1 ;;
     --shared-batch) shared_batch=1 ;;
     --archived) archived=1 ;;
+    --same-folder) slug="alpha-work" ;;
     --*) echo "make-clash.sh: unknown option $arg" >&2; exit 2 ;;
     *) actor="$arg" ;;
   esac
@@ -106,15 +112,19 @@ if [ "$todo_only" = 0 ]; then
   echo "{ \"events\": [ { \"path\": \"features/$id-beta-thing/feature.md\", \"event\": \"create\", \"by\": \"$actor\", \"note\": \"The beta thing: made by hand with the id $id, as a second clone would.\" } ] }" > "$tmp/beta-log.json"
   nd knowledge log "$tmp/beta-log.json" >/dev/null
 fi
-todo=".novadev/todos/$batch/$number-beta-work"
+todo=".novadev/todos/$batch/$number-$slug"
 mkdir -p "$todo"
-printf '# prompt — beta-work\n\n## The work on the beta thing\n\nBuild the beta thing (clash fixture). It is %s here.\n' "$id" > "$todo/prompt.md"
-printf '# ai_completed — beta-work\n\n**Date:** %s\n**Feature:** %s\n\n## What I did\nThe beta thing (%s), for the clash fixture. See `%s/%s` and `%s/%s-beta-work`.\n\n## Placement\nnothing new placed\n' "$(date +%F)" "$feature_line" "$id" "$batch" "$number" "$batch" "$number" > "$todo/ai_completed.md"
+printf '# prompt — %s\n\n## The work on the beta thing\n\nBuild the beta thing (clash fixture). It is %s here.\n' "$slug" "$id" > "$todo/prompt.md"
+printf '# ai_completed — %s\n\n**Date:** %s\n**Feature:** %s\n\n## What I did\nThe beta thing (%s), for the clash fixture. See `%s/%s` and `%s/%s-%s`.\n\n## Placement\nnothing new placed\n' "$slug" "$(date +%F)" "$feature_line" "$id" "$batch" "$number" "$batch" "$number" "$slug" > "$todo/ai_completed.md"
+if [ "$slug" = alpha-work ]; then
+  mkdir -p .novadev/sparks
+  printf '# A spark of beta (clash fixture)\n\nOutside both batches: the full ref %s/%s-alpha-work, which may mean the archived todo or beta'"'"'s.\n' "$batch" "$number" > .novadev/sparks/beta-same-folder.md
+fi
 if [ "$todo_only" = 0 ]; then
-  nd totest --new "$id" --todos "$batch/$number-beta-work" --scope "the beta thing" >/dev/null
-  printf '# ai_needstest — beta-work\n\n**Date:** %s\n**Test:** %s-beta-thing\n**Feature:** %s\n**Built by:** %s\n\n## Why a tester is needed\nA fixture.\n' "$(date +%F)" "$id" "$id" "$actor" > "$todo/ai_needstest.md"
+  nd totest --new "$id" --todos "$batch/$number-$slug" --scope "the beta thing" >/dev/null
+  printf '# ai_needstest — %s\n\n**Date:** %s\n**Test:** %s-beta-thing\n**Feature:** %s\n**Built by:** %s\n\n## Why a tester is needed\nA fixture.\n' "$slug" "$(date +%F)" "$id" "$id" "$actor" > "$todo/ai_needstest.md"
 fi
 nd sync >/dev/null || true
-git add -A && git commit -q -m "beta: $id-beta-thing and $batch/$number-beta-work, by hand"
+git add -A && git commit -q -m "beta: $id-beta-thing and $batch/$number-$slug, by hand"
 rm -rf "$tmp"
-echo "clash: id=$id batch=$batch number=$number alpha=$alpha beta=$beta$([ "$archived" = 1 ] && echo " (the batch is archived on main)")"
+echo "clash: id=$id batch=$batch number=$number alpha=$alpha beta=$beta$([ "$archived" = 1 ] && echo " (the batch is archived on main)")$([ "$slug" = alpha-work ] && echo " (beta's todo has alpha's folder name: $number-alpha-work)")"

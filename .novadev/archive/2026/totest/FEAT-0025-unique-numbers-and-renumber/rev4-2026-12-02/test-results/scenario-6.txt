@@ -1,0 +1,13 @@
+## Scenario 6 — What the audit costs now
+
+pass — the audit costs nothing that can be measured against the default branch's CLI, and every dry run takes under a fifth of a second on a copy with 41 worktrees and 62 branches.
+
+Tools: `tests/tools/copy-project.sh … --worktrees 40 --branches 20`, `tests/tools/time-commands.ts`; the dry runs timed with the shell's clock. The other CLI: the main clone's default branch at 14325c4 (read from only). CLI under test: branch numbers-round4 at 8bc47b8.
+
+- `time-commands.ts`, three runs, medians in ms, under test / other: `sync --check` 319 / 300 (+18), `doctor` 282 / 288 (−6), `file-todo plan` 147 / 145 (+2). The 18 ms were noise: seven runs more give 304 / 304 (0), 280 / 276 (+5), 137 / 134 (+3). Near zero, as the plan expects. (`doctor` of the other CLI exits 1 in the copy for one line: the copy carries the playbook of the CLI under test.)
+- Dry runs, three each: `novadev renumber todo <batch>/02-second-thing --dry-run` on main 153–157 ms; `novadev renumber batch <batch> --dry-run` on main 151–155 ms; `novadev renumber clashes --dry-run` in a worktree with no clash 166–174 ms ("nothing"); in a worktree that merged main and holds one real clash 187–199 ms (it renumbers the todo); `novadev renumber todo` of that todo there, dry run, 179–183 ms. Each asks for the clashes once more now; none comes near a second.
+
+**Tested by:** claude-code/claude-fable-5-2-tester
+
+
+Attached: scenario-6-s6-evidence.txt

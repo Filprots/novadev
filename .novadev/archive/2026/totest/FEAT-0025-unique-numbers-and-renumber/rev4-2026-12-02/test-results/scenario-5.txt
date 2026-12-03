@@ -1,0 +1,18 @@
+## Scenario 5 — The clashes of the earlier rounds, once more
+
+pass — the clashes of the earlier rounds behave as rev 3 saw, in both orders and both kinds: one PROBLEM line per number, the gate, the merge and the queue refuse and print it, the dry run equals the real run, no file of the archive changes, and after the cure the merge lands.
+
+Tools: `tests/tools/make-clash.sh`, `tests/tools/clash-to-merge.sh` (with its `renumber-check.ts` baseline, compare and check). Five copies. CLI: branch numbers-round4 at 8bc47b8.
+
+- c1 and c2: `make-clash.sh <copy>` (on today's tree: a feature id and a batch NAME), then `clash-to-merge.sh` and `clash-to-merge.sh --merge-main-first`. c3 and c4: `--shared-batch` (a feature id and a todo number), the same two orders.
+- In all four: `sync --check` exit 1, "✗ 2 problem(s)", one line for the feature and one for the batch or the todo; `doctor` the same two lines; no "duplicate id" line. `worktree gate beta`: FAILED, both lines printed. `novadev worktree merge beta --yes`: "the checks failed on the merged result — nothing merged"; `queue run`: "0 landed, 1 failed"; `queue list` keeps the first line as its reason; main's tip did not move.
+- The cure, `renumber clashes`: `compare` finds no difference between the dry run and the real run; no refusal (`left: null`); `git diff --stat -- .novadev/archive` is empty; the checker passes every check. FEAT-0026-beta-thing → FEAT-0027-beta-thing (recorded on the feature alone) and the todo → the next number.
+- After the cure the gate passes and the merge lands: FEAT-0026-alpha-thing and FEAT-0027-beta-thing; 01-alpha-work with 02-beta-work in one batch (c1, c2: the merge attempt brings main in first, so the batch name is then cured as a todo number, as rev 3 saw), 02-alpha-work with 03-beta-work (c3, c4).
+- Beyond the step, c5: the cure before any merge of the default branch (`--no-merge-attempt`). The batch name is cured as a batch, 2026-12-02_4 → 2026-12-02_5; main then holds both batch names. The same result as rev 3.
+
+Compared with rev 3's evidence: the count of problems is the same (2), no new refusal, no changed archive. Only the length of `unsure` differs — 807 lines (929 in c5) against 519 and 586 — and for the known reason: this repository's archive gained the evidence of rev 3, which names the fixture's id. All but one of them are counted as "there before this branch made FEAT-0026-beta-thing".
+
+**Tested by:** claude-code/claude-fable-5-2-tester
+
+
+Attached: scenario-5-s5-evidence.txt
