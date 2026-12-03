@@ -20,7 +20,7 @@
 import { existsSync, realpathSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { projectDefaultBranch } from './branch.ts';
-import { foldersAtRef, headSummary, localBranches, mergeBase, worktreeList } from './git.ts';
+import { filesAddedSince, foldersAtRef, headSummary, localBranches, mergeBase, worktreeList } from './git.ts';
 import { BATCH_COMPLETE_FILE, BATCH_RE, FEATURE_DIR_RE, ROOT_DIR_NAME, byCodePoint, listDirs, novadevDir } from './lib.ts';
 import { insideWorktree, samePlace } from './registry.ts';
 
@@ -33,6 +33,8 @@ export type Holdings = {
   readonly batches: ReadonlyMap<string, readonly string[]>;
   /** The batch names that are in the ARCHIVE there. A name can be in `todos/` too: then one name has two batches. */
   readonly archived: ReadonlySet<string>;
+  /** The batches in `todos/` there — not the archive — with their todo folders. */
+  readonly open: ReadonlyMap<string, readonly string[]>;
 };
 
 /** Another place of the same clone, and what it holds. */
@@ -57,11 +59,14 @@ export const featureIdOf = (folder: string): string | null => FEATURE_DIR_RE.exe
 export function holdingsHere(nd: string): Holdings {
   const batches = new Map<string, string[]>();
   const archived = new Set<string>();
+  const open = new Map<string, string[]>();
   const collect = (dir: string, withTodos: boolean) => {
     for (const batch of listDirs(dir)) {
       if (!BATCH_RE.test(batch)) continue;
-      batches.set(batch, [...(batches.get(batch) ?? []), ...(withTodos ? listDirs(join(dir, batch)) : [])]);
-      if (!withTodos) archived.add(batch);
+      const todos = withTodos ? listDirs(join(dir, batch)) : [];
+      batches.set(batch, [...(batches.get(batch) ?? []), ...todos]);
+      if (withTodos) open.set(batch, todos);
+      else archived.add(batch);
     }
   };
   collect(join(nd, 'todos'), true);
@@ -69,7 +74,7 @@ export function holdingsHere(nd: string): Holdings {
     collect(join(nd, 'archive', year, 'todos'), false);
     collect(join(nd, 'archive', year), false); // pre-0.6.0: batches sat directly under the year
   }
-  return { features: listDirs(join(nd, 'knowledge', 'features')).filter((name) => FEATURE_DIR_RE.test(name)), batches, archived };
+  return { features: listDirs(join(nd, 'knowledge', 'features')).filter((name) => FEATURE_DIR_RE.test(name)), batches, archived, open };
 }
 
 /** What the tree of `ref` holds, asked of git. Null when git cannot tell. */
@@ -79,6 +84,7 @@ function holdingsAtRef(root: string, ref: string): Holdings | null {
   const features: string[] = [];
   const batches = new Map<string, string[]>();
   const archived = new Set<string>();
+  const open = new Map<string, string[]>();
   for (const path of folders) {
     const parts = path.split('/').slice(1); // without `.novadev`
     if (parts[0] === 'knowledge' && parts.length === 3 && FEATURE_DIR_RE.test(parts[2]!)) features.push(parts[2]!);
@@ -89,8 +95,10 @@ function holdingsAtRef(root: string, ref: string): Holdings | null {
     if (parts[0] === 'archive') archived.add(batch);
     if (parts.length === at + 1) batches.set(batch, batches.get(batch) ?? []);
     if (parts.length === at + 2) batches.set(batch, [...(batches.get(batch) ?? []), parts[at + 1]!]);
+    if (parts[0] === 'todos' && parts.length === at + 1) open.set(batch, open.get(batch) ?? []);
+    if (parts[0] === 'todos' && parts.length === at + 2) open.set(batch, [...(open.get(batch) ?? []), parts[at + 1]!]);
   }
-  return { features, batches, archived };
+  return { features, batches, archived, open };
 }
 
 /**
@@ -203,10 +211,12 @@ export type Clash = {
   readonly place: Place;
   /**
    * A batch only: the other place has this name in its ARCHIVE, and this checkout's batch in `todos/`
-   * holds todos that one does not (`added`). `mergeFirst`: this checkout still carries, in `todos/`,
-   * todos the other place archived — its merge moves them; what is left is then renamed.
+   * holds todos this branch added (`added`: they were not in `todos/` where the branch left the default
+   * branch). `mergeFirst`: this checkout still carries, in `todos/`, todos that were there — the merge
+   * of the default branch moves them to the archive; what is left is then renamed. `addedFiles`: files
+   * this branch added to such a carried todo; git cannot move them with the rest, and stops on them.
    */
-  readonly archived?: { readonly added: readonly string[]; readonly mergeFirst: boolean };
+  readonly archived?: { readonly added: readonly string[]; readonly mergeFirst: boolean; readonly addedFiles?: readonly string[] };
 };
 
 /** Two todo folders of one batch in `todos/` of this checkout that carry one number: `<batch>/01` names both. */
@@ -231,9 +241,11 @@ export function sharedTodoNumbers(nd: string): SharedNumber[] {
 /**
  * The numbers of this checkout that another place gave to something else.
  *
- * A number counts only when it is NEW here: a folder the default branch already has under the same name
- * is not this branch's doing. Against the default branch, a number that existed where the two parted (the
- * merge base) is not a clash either — one side renamed a folder; nobody took a number twice.
+ * A number counts only when it is NEW here — made on this branch. A folder the default branch already has
+ * under the same name is not this branch's doing; nor is a folder that was there, under the very same name,
+ * where this branch left the default branch (the merge base): if the default branch renumbered, renamed or
+ * archived it since, the merge moves it here too. Against the default branch, a number that existed where
+ * the two parted is not a clash either — one side renamed a folder; nobody took a number twice.
  */
 export function numberClashes(root: string, places: readonly Place[] = otherPlaces(root)): Clash[] {
   // On the default branch there is nothing to renumber here: a clash is the task branch's to cure, and its
@@ -244,13 +256,21 @@ export function numberClashes(root: string, places: readonly Place[] = otherPlac
   const here = holdingsHere(nd);
   const openBatches = new Set(listDirs(join(nd, 'todos')).filter((name) => BATCH_RE.test(name)));
   const base = places.find((place) => place.isDefault) ?? null;
-  let parted: Holdings | null | undefined; // what the merge base holds, asked once and only when needed
-  const atMergeBase = (): Holdings | null => {
+  let parted: { commit: string; holdings: Holdings } | null | undefined; // the merge base, asked once and only when needed
+  const partedHere = (): { commit: string; holdings: Holdings } | null => {
     if (parted === undefined) {
       const commit = base === null || base.branch === null ? null : mergeBase(root, 'HEAD', base.branch);
-      parted = commit === null ? null : holdingsAtRef(root, commit);
+      const holdings = commit === null ? null : holdingsAtRef(root, commit);
+      parted = commit === null || holdings === null ? null : { commit, holdings };
     }
     return parted;
+  };
+  const atMergeBase = (): Holdings | null => partedHere()?.holdings ?? null;
+  // Was this folder there, under this very name, where the branch left the default branch? Then this branch
+  // did not make it. False when git cannot tell.
+  const wasThere = {
+    feature: (folder: string): boolean => atMergeBase()?.features.includes(folder) === true,
+    todo: (batch: string, folder: string): boolean => (atMergeBase()?.open.get(batch) ?? []).includes(folder),
   };
   const clashes: Clash[] = [];
   for (const place of places) {
@@ -258,7 +278,7 @@ export function numberClashes(root: string, places: readonly Place[] = otherPlac
     if (!place.isDefault && base !== null && place.branch === base.branch) continue;
     for (const mine of here.features) {
       const id = featureIdOf(mine)!;
-      if (place.features.includes(mine) || base?.features.includes(mine)) continue;
+      if (place.features.includes(mine) || base?.features.includes(mine) || wasThere.feature(mine)) continue;
       const theirs = place.features.find((folder) => featureIdOf(folder) === id);
       if (theirs === undefined) continue;
       // A sibling that only carries what the default branch has is not a second owner: that clash is told once,
@@ -278,15 +298,22 @@ export function numberClashes(root: string, places: readonly Place[] = otherPlac
       // (and `novadev sync` there would stop on the day it is due). This is asked of the folders, never of
       // the merge base: it holds before the default branch is merged in and after.
       if (place.isDefault && place.archived.has(batch)) {
-        const mine = here.batches.get(batch) ?? [];
-        const added = mine.filter((folder) => !theirTodos.includes(folder));
-        if (added.length > 0) clashes.push({ kind: 'batch', mine: batch, theirs: batch, place, archived: { added, mergeFirst: mine.some((folder) => theirTodos.includes(folder)) } });
+        const mine = here.open.get(batch) ?? [];
+        // Added here: not in todos/ where the branch left the default branch. A folder name says nothing: a
+        // second clone may have filed a todo of the same name. Only when git cannot tell, the archived
+        // batch's folder names are asked instead.
+        const at = partedHere();
+        const added = mine.filter((folder) => (at === null ? !theirTodos.includes(folder) : !wasThere.todo(batch, folder)));
+        if (added.length === 0) continue;
+        const carried = mine.filter((folder) => !added.includes(folder));
+        const addedFiles = at === null || carried.length === 0 ? [] : (filesAddedSince(root, at.commit, carried.map((folder) => `${ROOT_DIR_NAME}/todos/${batch}/${folder}`)) ?? []);
+        clashes.push({ kind: 'batch', mine: batch, theirs: batch, place, archived: { added, mergeFirst: carried.length > 0, ...(addedFiles.length > 0 ? { addedFiles } : {}) } });
         continue;
       }
       const found: Clash[] = [];
       for (const mine of here.batches.get(batch) ?? []) {
         const number = todoNumber(mine);
-        if (number === null || theirTodos.includes(mine) || base?.batches.get(batch)?.includes(mine)) continue;
+        if (number === null || theirTodos.includes(mine) || base?.batches.get(batch)?.includes(mine) || wasThere.todo(batch, mine)) continue;
         const theirs = theirTodos.find((folder) => todoNumber(folder) === number);
         if (theirs === undefined) continue;
         if (!place.isDefault && base?.batches.get(batch)?.includes(theirs)) continue;
@@ -315,17 +342,46 @@ export function partedAt(root: string, places: readonly Place[] = otherPlaces(ro
   return commit === null || holdings === null ? null : { commit, holdings };
 }
 
+/**
+ * What this checkout carries that the default branch has MOVED since this branch left it: a batch or a todo
+ * that is in `todos/` here and was in `todos/` where the branch left the default branch, under the very same
+ * name, but is no longer in the default branch's `todos/` under that name — it was renamed, renumbered,
+ * archived or removed there. The merge of the default branch moves it here too: it is not this branch's to
+ * renumber, and renumbered here it would get a third name. Todos as `<batch>/<folder>`. Empty on the default
+ * branch, and when git cannot tell.
+ */
+export function movedOnDefault(root: string, places: readonly Place[] = otherPlaces(root)): { batches: Set<string>; todos: Set<string> } {
+  const out = { batches: new Set<string>(), todos: new Set<string>() };
+  const base = places.find((place) => place.isDefault);
+  const at = base === undefined ? null : partedAt(root, places);
+  if (base === undefined || at === null) return out;
+  for (const [batch, folders] of holdingsHere(novadevDir(root)).open) {
+    const then = at.holdings.open.get(batch);
+    if (then === undefined) continue;
+    if (!base.open.has(batch)) out.batches.add(batch);
+    for (const folder of folders) if (then.includes(folder) && !(base.open.get(batch) ?? []).includes(folder)) out.todos.add(`${batch}/${folder}`);
+  }
+  return out;
+}
+
 /** What `novadev sync` and `novadev doctor` say about the numbers: what breaks a merge, and what somebody must renumber. */
-export function auditNumbers(root: string): { problems: string[]; actions: string[]; featureIds: string[] } {
+export function auditNumbers(root: string): { problems: string[]; actions: string[]; featureIds: string[]; archivedBatches: string[] } {
   const nd = novadevDir(root);
   const places = otherPlaces(root);
   const base = places.find((place) => place.isDefault) ?? null;
   const problems: string[] = [];
   const actions: string[] = [];
   const clashes = numberClashes(root, places);
+  let parted: Holdings | null | undefined;
+  const wasThere = (batch: string, folder: string): boolean => {
+    if (parted === undefined) parted = partedAt(root, places)?.holdings ?? null;
+    return (parted?.open.get(batch) ?? []).includes(folder);
+  };
   for (const shared of sharedTodoNumbers(nd)) {
     // Both are on the default branch already: it is cured there, once — not in every branch that carries them.
-    if (base !== null && shared.todos.every((folder) => base.batches.get(shared.batch)?.includes(folder))) continue;
+    // So is a pair this branch did not make (both were there where it left the default branch): if the default
+    // branch cured it since, the merge brings the cure; renumbered here too, the todo would get a third number.
+    if (base !== null && shared.todos.every((folder) => base.batches.get(shared.batch)?.includes(folder) || wasThere(shared.batch, folder))) continue;
     // One of them clashes with the default branch: that is said below, as the problem it is.
     if (clashes.some((clash) => clash.kind === 'todo' && clash.place.isDefault && shared.todos.some((folder) => clash.mine === `${shared.batch}/${folder}`))) continue;
     actions.push(
@@ -343,15 +399,26 @@ export function auditNumbers(root: string): { problems: string[]; actions: strin
           : `todos/${clash.mine}: "${clash.mine.split('/')[0]}/${todoNumber(clash.mine.split('/')[1]!)}" is ${clash.theirs.split('/')[1]} ${clash.place.where}`;
     if (clash.archived?.mergeFirst === true) {
       // This checkout still has, in todos/, what the default branch archived: its merge moves those; then the rest is renamed.
+      const files = clash.archived.addedFiles ?? [];
       problems.push(
         `todos/${clash.mine}: ${clash.place.where} this batch is archived, and ${clash.archived.added.slice(0, 3).join(', ')} ${clash.archived.added.length === 1 ? 'was' : 'were'} added to it here — ` +
-          `a batch does not come back from the archive, so the merge would leave one name with two batches. Merge the default branch in first (\`novadev worktree sync\`, or \`git merge ${clash.place.branch}\` and \`novadev sync --after-merge\`): it archives the rest here too. Then give what is left a name of its own: ${cure}`,
+          `a batch does not come back from the archive, so the merge would leave one name with two batches. Merge the default branch in first (\`novadev worktree sync\`, or \`git merge ${clash.place.branch}\` and \`novadev sync --after-merge\`): it archives the rest here too. ` +
+          (files.length > 0
+            ? `This branch added ${files.length === 1 ? 'a file' : `${files.length} files`} to a todo the default branch archived (${files.slice(0, 3).join(', ')}${files.length > 3 ? ', …' : ''}): git stops on ${files.length === 1 ? 'it' : 'them'} in that merge ("CONFLICT (file location)") — move ${files.length === 1 ? 'it' : 'them'} into the same todo in the archive, then commit the merge. `
+            : '') +
+          `Then give what is left a name of its own: ${cure}`,
       );
-    } else if (clash.place.isDefault) problems.push(`${what} — the merge would leave one number with two owners. Renumber yours on this branch, before the merge: ${cure} (\`novadev renumber clashes\` does every one)`);
+    } else if (clash.place.isDefault) {
+      const twice = clash.kind === 'batch' ? 'one name with two batches' : 'one number with two owners';
+      problems.push(`${what} — the merge would leave ${twice}. Renumber yours on this branch, before the merge: ${cure} (\`novadev renumber clashes\` does every one)`);
+    }
     else actions.push(`${what} — one of the two must be renumbered before both are merged: ${cure} here, or the same there`);
   }
   const featureIds = clashes.filter((clash) => clash.kind === 'feature' && clash.place.isDefault).map((clash) => featureIdOf(clash.mine)!);
-  return { problems, actions, featureIds };
+  // The batches said here as a clash with the default branch's archive: `novadev doctor` says the same state
+  // in its own words once both are in this checkout — one line per clash.
+  const archivedBatches = clashes.filter((clash) => clash.archived !== undefined).map((clash) => clash.mine);
+  return { problems, actions, featureIds, archivedBatches };
 }
 
 /**

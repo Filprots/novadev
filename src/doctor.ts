@@ -141,6 +141,10 @@ export function doctor(): void {
   notes.push(...recipients.actions);
   // --- numbers held twice: two todos of one batch, or a number another branch or worktree also took ---
   const numbers = auditNumbers(root);
+  // A batch the audit names as a clash with the default branch's archive is said once, by the audit: it also
+  // says whose it is and in which order to cure it.
+  const saidByAudit = new Set(numbers.archivedBatches.map((batch) => `todos/${batch}: archive/`));
+  for (let at = problems.length - 1; at >= 0; at--) if ([...saidByAudit].some((head) => problems[at]!.startsWith(head))) problems.splice(at, 1);
   problems.push(...numbers.problems);
   notes.push(...numbers.actions);
 

@@ -312,6 +312,25 @@ describe('renumber batch', () => {
     expect(run(root, 'doctor').stdout).not.toContain('this name is taken');
   });
 
+  test('a todo folder name BOTH batches have: its full ref follows inside the batch in todos/ only — the archived batch keeps every byte, and a ref elsewhere is listed', () => {
+    const root = project();
+    const archived = '.novadev/archive/2026/todos/2026-10-01_1/02-alpha-work/ai_completed.md';
+    write(root, archived, `${completed('02-alpha-work')}\nSee ${BATCH}, ${BATCH}/02-alpha-work and ${BATCH}/01-open-thing.\n`);
+    write(root, '.novadev/archive/2026/todos/2026-10-01_1/01-open-thing/prompt.md', '# prompt\n\nDone.\n');
+    todo(root, `${BATCH}/02-alpha-work`, { 'ai_completed.md': `${completed('02-alpha-work')}\nThis is ${BATCH}/02-alpha-work.\n` });
+    todo(root, '2026-10-05_1/01-other', { 'notes.md': `Follows ${BATCH}/02-alpha-work.\n` });
+    const before = read(root, archived);
+
+    const result = json(run(root, 'renumber', 'batch', BATCH)).renumbered[0];
+    expect(result.to).toBe('2026-10-01_2');
+    expect(read(root, archived)).toBe(before);
+    expect(result.rewritten.map((file: { path: string }) => file.path)).toEqual(['.novadev/todos/2026-10-01_2/02-alpha-work/ai_completed.md', '.novadev/todos/2026-10-01_2/02-alpha-work/prompt.md']);
+    expect(read(root, '.novadev/todos/2026-10-01_2/02-alpha-work/ai_completed.md')).toContain('This is 2026-10-01_2/02-alpha-work.');
+    // Elsewhere the full ref could mean either batch's todo: left as it is, and listed.
+    expect(read(root, '.novadev/todos/2026-10-05_1/01-other/notes.md')).toBe(`Follows ${BATCH}/02-alpha-work.\n`);
+    expect(result.unsure).toEqual([{ path: '.novadev/todos/2026-10-05_1/01-other/notes.md', line: 1, text: `Follows ${BATCH}/02-alpha-work.` }]);
+  });
+
   test('`novadev doctor` names the command for a batch whose name the archive already has', () => {
     const root = project();
     write(root, '.novadev/archive/2026/todos/2026-10-01_1/01-old/ai_completed.md', completed('01-old'));
@@ -447,13 +466,17 @@ describe('renumber todo — a todo in work has one lock, on one name', () => {
   }
 
   test('in work in another worktree: refused with who holds it, also on a dry run, and nothing moves', () => {
-    const { a, b } = inTwoWorktrees();
+    const { main, a, b } = inTwoWorktrees();
     expect(run(b, 'work', 'start', `${BATCH}/01-first`, '--agent', AGENT).code).toBe(0);
-    const said = { error: `${BATCH}/01-first is in work in ${b} (${AGENT}): its lock would go on guarding the old number only. It is renumbered where it is in work, or after that work has stopped.` };
-    const refused = run(a, 'renumber', 'todo', `${BATCH}/01-first`);
+    // On the default branch, where a todo other places carry may be renumbered: not while it is in work elsewhere.
+    const said = { error: `${BATCH}/01-first is in work in ${b} (${AGENT}): its lock would go on guarding the old number only. Renumber it once that work has stopped (\`novadev work stop\` there).` };
+    const refused = run(main, 'renumber', 'todo', `${BATCH}/01-first`);
     expect(refused.code).toBe(1);
     expect(json(refused)).toEqual(said);
-    expect(json(run(a, 'renumber', 'todo', `${BATCH}/01-first`, '--dry-run'))).toEqual(said);
+    expect(json(run(main, 'renumber', 'todo', `${BATCH}/01-first`, '--dry-run'))).toEqual(said);
+    expect(dirty(main)).toBe('');
+    // On a task branch it is the default branch's todo: one todo, whoever holds it.
+    expect(json(run(a, 'renumber', 'todo', `${BATCH}/01-first`)).error).toStartWith(`${BATCH}/01-first is also on the default branch main under the same name: it is one todo.`);
     expect(dirty(a)).toBe('');
     // The todo beside it, which nobody holds, is the default branch's too: one todo, and not renumbered on a task branch.
     expect(json(run(a, 'renumber', 'todo', `${BATCH}/02-second`, '--dry-run'))).toEqual({
@@ -462,22 +485,30 @@ describe('renumber todo — a todo in work has one lock, on one name', () => {
   });
 
   test('a lock that is only a file — it came with a merge, no worktree answers for it — is not renumbered away', () => {
-    const { main } = inTwoWorktrees();
+    const { main, a, b } = inTwoWorktrees();
     expect(run(main, 'work', 'start', `${BATCH}/01-first`, '--agent', AGENT).code).toBe(0);
     // What a merged and removed worktree leaves behind: working.md in the tree, nothing in the registry.
     Bun.spawnSync({ cmd: ['rm', '-rf', join(main, '.git', 'novadev', 'locks')] });
     const refused = run(main, 'renumber', 'todo', `${BATCH}/01-first`);
     expect(refused.code).toBe(1);
+    // Two worktrees show the todo under this name: resumed here it would be refused again, so the end is the one way on.
+    const first = [a, b].find((path) => json(refused).error.includes(`in worktree ${path} (`))!;
     expect(json(refused)).toEqual({
-      error: `${BATCH}/01-first has a lock in this checkout (working by ${AGENT}) that no worktree of this clone answers for: it came with a merge, or from another clone. Every checkout that has that file reads the todo as in work under its old name. Resume it here (\`novadev work start ${BATCH}/01-first --take\`) or end it (\`novadev work stop ${BATCH}/01-first --take\`), then renumber.`,
+      error: `${BATCH}/01-first has a lock in this checkout (working by ${AGENT}) that no worktree of this clone answers for: it came with a merge, or from another clone. Every checkout that has that file reads the todo as in work under its old name. End it (\`novadev work stop ${BATCH}/01-first --take\`), then renumber: resumed here, it would still be refused while in worktree ${first} (branch task/${first === a ? 'a' : 'b'}) and in 1 more place(s) shows the todo under this name.`,
     });
     expect(exists(main, `.novadev/todos/${BATCH}/01-first/working.md`)).toBe(true);
+    // With no other worktree, both ways lead on.
+    git(main, 'worktree', 'remove', '--force', a);
+    git(main, 'worktree', 'remove', '--force', b);
+    expect(json(run(main, 'renumber', 'todo', `${BATCH}/01-first`)).error).toEndWith(
+      `Resume it here (\`novadev work start ${BATCH}/01-first --take\`) or end it (\`novadev work stop ${BATCH}/01-first --take\`), then renumber.`,
+    );
     // Ended, it is a todo nobody holds — and on the default branch that one is renumbered.
     expect(run(main, 'work', 'stop', `${BATCH}/01-first`, '--take').code).toBe(0);
     expect(json(run(main, 'renumber', 'todo', `${BATCH}/01-first`, '--dry-run')).renumbered[0].to).toBe(`${BATCH}/03-first`);
   });
 
-  test('a todo another place has under the same name is one todo: refused on a task branch, unless its number is held twice', () => {
+  test('a todo another place has under the same name is one todo: refused on a task branch — in another worktree always, on a branch nobody has checked out unless its number is held twice', () => {
     const { main, a } = inTwoWorktrees();
     todo(a, `${BATCH}/03-mine`);
     todo(a, '2026-10-03_1/01-own-batch');
@@ -486,43 +517,47 @@ describe('renumber todo — a todo in work has one lock, on one name', () => {
     const c = join(tempDir(), 'c');
     git(main, 'worktree', 'add', '-q', '-b', 'task/c', c, 'task/a');
     git(main, 'branch', 'parked', 'task/a');
-    expect(json(run(a, 'renumber', 'todo', `${BATCH}/03-mine`))).toEqual({
-      error: `${BATCH}/03-mine is also in worktree ${c} (branch task/c) and in 1 more place(s) under the same name, and nothing holds its number twice: it needs no new number. Renumbered here it would have two names until the two are merged, and work could start on each.`,
-    });
-    expect(json(run(a, 'renumber', 'batch', '2026-10-03_1')).error).toBe(
-      `2026-10-03_1 is also in worktree ${c} (branch task/c), with the same todos (01-own-batch): it is one batch, and renaming it here would split it. Renumber the todo that clashes instead: \`novadev renumber todo 2026-10-03_1/<folder>\`.`,
-    );
+    const inWorktree = (what: string) =>
+      `${what} is also in worktree ${c} (branch task/c) under the same name: renumbered in one worktree, it would have two names until the two are merged, and work could start on each. ` +
+      `Renumber it in one worktree only, once no other shows it: bring what that one holds into this branch if it is wanted (\`git merge task/c\`), remove that worktree (\`novadev worktree remove <name>\`, or \`git worktree remove <path>\`), then renumber it here.`;
+    expect(json(run(a, 'renumber', 'todo', `${BATCH}/03-mine`))).toEqual({ error: inWorktree(`${BATCH}/03-mine`) });
+    expect(json(run(a, 'renumber', 'batch', '2026-10-03_1'))).toEqual({ error: inWorktree('2026-10-03_1') });
     expect(dirty(a)).toBe('');
-    // The default branch gives the number 03 to another todo, and makes a batch of that name: now each is held twice, and somebody must begin.
+    // The default branch gives the number 03 to another todo, and makes a batch of that name: now each is held twice.
     todo(main, `${BATCH}/03-other`);
     todo(main, '2026-10-03_1/01-another');
     commitAll(main, 'the same number and the same name on main');
+    // Another worktree still shows both: refused all the same (the owner's decision, 2026-12-02) — work could start on both names.
+    expect(json(run(a, 'renumber', 'todo', `${BATCH}/03-mine`))).toEqual({ error: inWorktree(`${BATCH}/03-mine`) });
+    expect(json(run(a, 'renumber', 'batch', '2026-10-03_1'))).toEqual({ error: inWorktree('2026-10-03_1') });
+    // The worktree is removed; its branch and the parked one stay. Nobody can start work there: somebody must begin.
+    git(main, 'worktree', 'remove', '--force', c);
     const one = json(run(a, 'renumber', 'todo', `${BATCH}/03-mine`)).renumbered[0];
     expect(one.to).toBe(`${BATCH}/04-mine`);
     expect(one.next).toEqual([
       SYNC_NEXT,
-      `${BATCH}/03-mine is also in worktree ${c} (branch task/c) and in 1 more place(s) under its old number, until that is merged with this: work that starts there on the old name is not guarded. Bring this renumbering there soon.`,
+      `${BATCH}/03-mine is also on branch parked and in 1 more place(s) under its old number, until that is merged with this: work that starts there on the old name is not guarded. Bring this renumbering there soon.`,
     ]);
     const batch = json(run(a, 'renumber', 'batch', '2026-10-03_1')).renumbered[0];
     expect(batch.to).toBe('2026-10-03_2');
     expect(batch.next).toEqual([
       SYNC_NEXT,
-      `2026-10-03_1 is also in worktree ${c} (branch task/c) and in 1 more place(s) under its old name, until that is merged with this: bring this renumbering there soon, and do not rename it there too.`,
+      `2026-10-03_1 is also on branch parked and in 1 more place(s) under its old name, until that is merged with this: bring this renumbering there soon, and do not rename it there too.`,
     ]);
   });
 
-  test('in work here, and the default branch has it too: refused — a todo both hold needs no new number', () => {
+  test('in work here, and the default branch has it too: refused — it is one todo, and needs no new number', () => {
     const { a } = inTwoWorktrees();
     expect(run(a, 'work', 'start', `${BATCH}/01-first`, '--agent', AGENT).code).toBe(0);
     const refused = run(a, 'renumber', 'todo', `${BATCH}/01-first`);
     expect(refused.code).toBe(1);
     expect(json(refused)).toEqual({
-      error: `${BATCH}/01-first is in work here, and it is also on the default branch main under the same name: renumbered now, it would read "open" there, with no holder, until the merge. A todo both hold clashes with nothing, so it needs no new number. If it must change: stop the work (\`novadev work stop\`), then renumber it.`,
+      error: `${BATCH}/01-first is also on the default branch main under the same name: it is one todo. Renumbered here it would have two names until the merge, and work could start on each. A todo both hold clashes with nothing. If another todo of this branch took its number, renumber that one; two todos that are both on the default branch are renumbered there.`,
     });
     expect(exists(a, `.novadev/todos/${BATCH}/01-first/working.md`)).toBe(true);
   });
 
-  test('in work here, a todo only this worktree has: it is renumbered and the lock follows — until a sibling checkout has it too', () => {
+  test('in work here, a todo only this worktree has: it is renumbered and the lock follows — until another worktree has it too', () => {
     const { main, a } = inTwoWorktrees();
     todo(a, `${BATCH}/03-mine`);
     commitAll(a, 'mine');
@@ -534,9 +569,68 @@ describe('renumber todo — a todo in work has one lock, on one name', () => {
     const c = join(tempDir(), 'c');
     git(main, 'worktree', 'add', '-q', '-b', 'task/c', c, 'task/a');
     expect(json(run(a, 'renumber', 'todo', `${BATCH}/04-mine`))).toEqual({
-      error: `${BATCH}/04-mine is in work here, and it is also in worktree ${c} (branch task/c) under the same name: renumbered now, it would read "open" there, with no holder, until the merge. A todo both hold clashes with nothing, so it needs no new number. If it must change: stop the work (\`novadev work stop\`), then renumber it.`,
+      error:
+        `${BATCH}/04-mine is also in worktree ${c} (branch task/c) under the same name: renumbered in one worktree, it would have two names until the two are merged, and work could start on each. ` +
+        `Renumber it in one worktree only, once no other shows it: bring what that one holds into this branch if it is wanted (\`git merge task/c\`), remove that worktree (\`novadev worktree remove <name>\`, or \`git worktree remove <path>\`), then renumber it here.`,
     });
     expect(json(run(a, 'work', 'stop', `${BATCH}/04-mine`)).state).toBe('released');
+  });
+});
+
+describe('renumber batch — a todo of it in work has one lock, on one name', () => {
+  /**
+   * `main` with a batch of two todos whose NAME its archive also has — the state `novadev doctor` names
+   * `novadev renumber batch` for — committed, and two worktrees of it.
+   */
+  function inTwoWorktrees(): { main: string; a: string; b: string } {
+    const main = project();
+    write(main, `.novadev/archive/2026/todos/${BATCH}/01-old/prompt.md`, '# prompt — old\n\nDone long ago.\n');
+    todo(main, `${BATCH}/01-first`);
+    todo(main, `${BATCH}/02-second`);
+    run(main, 'sync');
+    git(main, 'init', '-q', '-b', 'main');
+    commitAll(main);
+    const a = join(tempDir(), 'a');
+    const b = join(tempDir(), 'b');
+    git(main, 'worktree', 'add', '-q', '-b', 'task/a', a);
+    git(main, 'worktree', 'add', '-q', '-b', 'task/b', b);
+    return { main, a, b };
+  }
+
+  test('a todo of the batch in work in another worktree: refused, also on a dry run, and nothing moves', () => {
+    const { main, b } = inTwoWorktrees();
+    expect(run(b, 'work', 'start', `${BATCH}/02-second`, '--agent', AGENT).code).toBe(0);
+    const said = { error: `${BATCH}/02-second is in work in ${b} (${AGENT}): its lock would go on guarding the old name only. Renumber the batch once that work has stopped (\`novadev work stop\` there).` };
+    expect(json(run(main, 'renumber', 'batch', BATCH))).toEqual(said);
+    expect(json(run(main, 'renumber', 'batch', BATCH, '--dry-run'))).toEqual(said);
+    expect(dirty(main)).toBe('');
+    expect(json(run(b, 'work', 'stop', `${BATCH}/02-second`)).state).toBe('released');
+    expect(json(run(main, 'renumber', 'batch', BATCH, '--dry-run')).renumbered[0].to).toBe('2026-10-01_2');
+  });
+
+  test('a lock that is only a file — on a todo, or on the whole batch — is not renamed away', () => {
+    const { main, a, b } = inTwoWorktrees();
+    expect(run(main, 'work', 'start', BATCH, '--agent', AGENT).code).toBe(0);
+    // What a clone of the project gets: the committed working.md, and no registry.
+    Bun.spawnSync({ cmd: ['rm', '-rf', join(main, '.git', 'novadev', 'locks')] });
+    const error: string = json(run(main, 'renumber', 'batch', BATCH)).error;
+    expect(error).toStartWith(
+      `${BATCH}/01-first has a lock in this checkout (working by ${AGENT}) that no worktree of this clone answers for: it came with a merge, or from another clone. Every checkout that has that file reads the todo as in work under its old name. End it (\`novadev work stop ${BATCH} --take\`), then renumber: resumed here, it would still be refused while in worktree `,
+    );
+    expect(error).toEndWith(' and in 1 more place(s) shows the batch under this name.');
+    expect([a, b].some((path) => error.includes(`in worktree ${path} (branch `))).toBe(true);
+    expect(exists(main, `.novadev/todos/${BATCH}/working.md`)).toBe(true);
+    // Ended, the batch is renamed.
+    expect(run(main, 'work', 'stop', BATCH, '--take').code).toBe(0);
+    expect(json(run(main, 'renumber', 'batch', BATCH, '--dry-run')).renumbered[0].to).toBe('2026-10-01_2');
+  });
+
+  test('in work here while another worktree shows the batch: refused, until the work stops', () => {
+    const { main } = inTwoWorktrees();
+    expect(run(main, 'work', 'start', `${BATCH}/01-first`, '--agent', AGENT).code).toBe(0);
+    expect(json(run(main, 'renumber', 'batch', BATCH)).error).toStartWith(`${BATCH}/01-first is in work here, and the batch is also in worktree `);
+    expect(json(run(main, 'work', 'stop', `${BATCH}/01-first`)).state).toBe('released');
+    expect(json(run(main, 'renumber', 'batch', BATCH)).renumbered[0].to).toBe('2026-10-01_2');
   });
 });
 
@@ -751,19 +845,17 @@ describe('renumber clashes — every number the default branch gave to something
     git(main, 'worktree', 'add', '-q', '-b', 'task/beta-two', other, 'task/beta');
     expect(run(other, 'work', 'start', `${BATCH}/02-mine`, '--agent', AGENT).code).toBe(0);
     const answer = json(run(wt, 'renumber', 'clashes'));
-    // The batch's NAME is held twice (the default branch made another one): it is renamed though the other
-    // worktree shares it — somebody must begin — and the answer says who still has the old name.
-    expect(answer.renumbered.map((r: { to: string }) => r.to)).toEqual(['FEAT-0002-beta', '2026-10-02_2']);
-    expect(answer.renumbered[1].next).toEqual([
-      SYNC_NEXT,
-      `2026-10-02_1 is also in worktree ${other} (branch task/beta-two) under its old name, until that is merged with this: bring this renumbering there soon, and do not rename it there too.`,
-    ]);
-    expect(answer.left).toEqual([
-      `todo ${BATCH}/02-mine: not renumbered — ${BATCH}/02-mine is in work in ${other} (${AGENT}): its lock would go on guarding the old number only. It is renumbered where it is in work, or after that work has stopped.`,
-    ]);
+    // The other worktree shows the todo (in work there) and the batch under the same names: neither is renumbered
+    // in one of the two (the owner's decision, 2026-12-02). The feature is.
+    expect(answer.renumbered.map((r: { to: string }) => r.to)).toEqual(['FEAT-0002-beta']);
+    const inOther = (what: string, holder: string) =>
+      `${what} is also in worktree ${other} (branch task/beta-two) under the same name${holder}: renumbered in one worktree, it would have two names until the two are merged, and work could start on each. ` +
+      `Renumber it in one worktree only, once no other shows it: bring what that one holds into this branch if it is wanted (\`git merge task/beta-two\`), remove that worktree (\`novadev worktree remove <name>\`, or \`git worktree remove <path>\`), then renumber it here.`;
+    // The todo's holder is named; the batch has no todo in work.
+    expect(answer.left).toEqual([`todo ${BATCH}/02-mine: not renumbered — ${inOther(`${BATCH}/02-mine`, `, in work there (${AGENT})`)}`, `batch 2026-10-02_1: not renumbered — ${inOther('2026-10-02_1', '')}`]);
     expect(answer.nothing).toBeUndefined();
     expect(exists(wt, `.novadev/todos/${BATCH}/02-mine`)).toBe(true);
-    expect(exists(wt, '.novadev/todos/2026-10-02_2/01-beta-work')).toBe(true);
+    expect(exists(wt, '.novadev/todos/2026-10-02_1/01-beta-work')).toBe(true);
   });
 
   test('a number a sibling worktree also took is left for the two to settle, and named', () => {

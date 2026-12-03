@@ -226,6 +226,17 @@ stopped on the day the batch was due. `novadev renumber todo` on a task branch r
 another place has under the same name, and a todo whose lock is only a file. `novadev doctor` and
 the archive's "duplicate name" message name the command: `novadev renumber batch`.
 
+Since 2026-12-03 (still 0.18.0; run `novadev deploy`): what a task branch ADDED is what was not in
+`todos/` where the branch left the default branch — never a folder name. So a worktree that added
+nothing is no clash after the default branch renumbers a todo, renames a batch or archives a batch it
+changed; renumbering it there is refused (merge the default branch in: git moves it). A batch whose
+todos only share their folder names with a batch the default branch archived is a PROBLEM, before the
+merge and after. `novadev renumber batch` asks the locks as `renumber todo` does, and leaves every
+byte of an archived batch of the same name. On a task branch a todo or a batch that another WORKTREE
+shows under the same name is not renumbered at all (the owner's decision): renumber it in one
+worktree, after the other is merged and removed. `novadev doctor` says a clash with an archived batch
+once.
+
 ## The system
 
 ```
@@ -1083,13 +1094,19 @@ is the net.
 | a batch the default branch has ARCHIVED holds a todo this branch added | the task branch | a **PROBLEM**: a batch does not come back from the archive, so the merge would leave one name with two batches |
 
 A number that was already there when the branch left the default branch is never a clash: one
-side renamed a folder. On the default branch itself nothing is said about the others — the cure
-is the task branch's. Merging the default branch into the task branch does not hide a clash: with
-both owners in one checkout it is still a PROBLEM, so `novadev worktree merge` and the merge
-queue, which check the merged result, do not land it. That holds for an owner in the archive too:
-a batch in `todos/` whose name the default branch's archive has is asked of the folders, not of the
-branch point. When this checkout still has the archived todos in `todos/`, the line says to merge
-the default branch in first — its merge archives them here — and to rename what is left.
+side renamed a folder. Nor is a folder that was there under the very same name: the task branch
+did not make it, and if the default branch renumbered, renamed or archived it since, the merge
+moves it here too (a worktree that only still carries it is told nothing). On the default branch
+itself nothing is said about the others — the cure is the task branch's.
+Merging the default branch into the task branch does not hide a clash: with both owners in one
+checkout it is still a PROBLEM, so `novadev worktree merge` and the merge queue, which check the
+merged result, do not land it. That holds for an owner in the archive too. What a task branch added to a batch the
+default branch archived is a todo that was not in `todos/` where the branch left it — never told by
+its folder name: a second clone can file the same brief under the same folder name. When this
+checkout still has the archived todos in `todos/`, the line says to merge the default branch in
+first — its merge archives them here — and to rename what is left; when the branch added a file to
+one of those todos, it also says that git will stop on that file, and to move it into the archived
+todo. `novadev doctor` says such a clash once, in the audit's words.
 
 **`novadev renumber` gives a number another one and rewrites every reference to it:**
 
@@ -1119,24 +1136,32 @@ novadev renumber feature FEAT-0001-dark-mode --to FEAT-0012 --by claude-code/cla
 - A batch that another place of the clone shares — the default branch or a sibling holds its
   todos — is not renamed: that would split it. The answer says so; renumber the todo that clashes.
   One exception: a batch whose NAME is held twice (the default branch made another batch of that
-  name, or archived one) is renamed though a sibling worktree or a branch shares it — somebody must
-  begin — and `next` says who still has the old name.
+  name, or archived one) is renamed though a branch nobody has checked out shares it — somebody
+  must begin — and `next` says who still has the old name. Another WORKTREE that shows it is no
+  such exception, on a task branch: there work could start under both names. Renumber it in one
+  worktree only — merge what the other holds, if it is wanted, and remove that worktree first.
+- A batch or a todo that was in `todos/` where the task branch left the default branch, and that the
+  default branch has renumbered, renamed, archived or removed since, is not the task branch's to
+  renumber: it would get a third name. The command refuses and says to merge the default branch in.
 - A batch in `todos/` whose name this checkout's own archive also has is two batches of one name.
   `renumber batch` renames the one in `todos/`: its own files and the refs to its todos follow, the
   archived batch is not touched, and a bare name that could mean either is answered under `unsure`.
 - A todo in work has one lock, on one name. So `renumber todo` refuses a todo that is in work in
-  another worktree, and one that is in work here while the default branch or a sibling worktree has
-  it under the same name: it would be in work under one name and free under the other. The answer
-  says who holds it. The holder renumbers a todo only its own worktree has, and the lock follows.
+  another worktree, and one that is in work here while another worktree shows it under the same
+  name: it would be in work under one name and free under the other. The answer says who holds it.
+  The holder renumbers a todo only its own worktree has, and the lock follows. `renumber batch`
+  asks the same of every todo of the batch, and of the batch's own lock.
 - A lock is first of all a file (`working.md`). A lock file in this checkout that no worktree of
   the clone answers for — it came with a merge, or from another clone — refuses the renumbering
-  too: resume it here or end it first.
+  too: resume it here or end it first (only the end, when another worktree shows it: resumed, it
+  would be refused again).
 - A todo that another place has under the same name is one todo. On a task branch it is not
   renumbered: it would have two names until the merge, and work could start on each. What needs a
   new number is a todo only this checkout has. Two exceptions. On the default branch it is
   renumbered — that is how two todos that were merged with one number are cured. And a todo the
-  default branch does not have, whose number really is held twice, is renumbered though a sibling
-  worktree or a branch carries it too; `next` then says who still has the old number.
+  default branch does not have, whose number really is held twice, is renumbered though a branch
+  nobody has checked out carries it too; `next` then says who still has the old number. Another
+  worktree that shows it refuses, as for a batch (the owner's decision, 2026-12-02).
 - `--dry-run` changes nothing and answers what would change.
 - The lock this worktree holds on the batch or the todo follows it. A lock in another worktree is
   that worktree's, and is left as it is.
@@ -1145,7 +1170,8 @@ novadev renumber feature FEAT-0001-dark-mode --to FEAT-0012 --by claude-code/cla
 - The answer is JSON: `renumbered` (each with `from`, `to`, `moved`, `rewritten`, `unsure`, `read`,
   `recorded`, `next`), and for `clashes` also `left` — what was not renumbered, each with its
   reason: a number a sibling also took (not this command's to decide), and a clash that is not this
-  checkout's to cure now (a todo in work elsewhere, a batch another place shares). The others are
+  checkout's to cure now (a todo in work elsewhere, a todo or a batch another worktree shows, a batch
+  another place shares). The others are
   renumbered all the same. `read` lists the lines of wiki pages, memories and other features' pages
   that were changed, for a feature, a batch and a todo: a page may have meant something else by the
   number, and only a reader can tell. Every changed page is named — its first changed line, then
