@@ -199,6 +199,14 @@ fail there until `novadev renumber clashes` (new) has cured it; two todos of one
 one number are a NEXT ACTION. A project with one checkout numbers and prints as before. See
 *Numbers in parallel worktrees* below.
 
+Since 2026-12-10 (still 0.18.0: no layout change, nothing to migrate; run `novadev deploy` in every
+clone, then commit `.gitattributes`): **every concept of the knowledge bundle merges with the
+`novadev-concept` driver.** Two branches that both recorded a change to one page no longer
+conflict on its stamps (`generated`, `verified`, `stale_after`) when their changes sit in
+different parts of the page; a real conflict still stops the merge. Until deploy has run,
+`novadev sync` says the merge rules are an older novadev's. See *Merging parallel branches*
+below.
+
 Since 2026-12-01 (still 0.18.0; run `novadev deploy` so the playbooks learn it):
 `novadev file-todo plan --new-batch` and `file <payload> --new-batch` (or `"batch": "new"` in the
 payload) file into a fresh batch instead of the one a conversation filed earlier that day. Without
@@ -1038,6 +1046,7 @@ every merge. `novadev deploy` writes a managed block into the project's `.gitatt
 
 ```
 # novadev:begin — managed by `novadev deploy`: how novadev's own files merge (see the README, "Parallel work")
+.novadev/knowledge/**/*.md merge=novadev-concept
 .novadev/knowledge/log.md merge=union
 .novadev/knowledge/**/index.md merge=novadev-derived
 .novadev/knowledge/features/*/work.md merge=novadev-derived
@@ -1049,11 +1058,38 @@ every merge. `novadev deploy` writes a managed block into the project's `.gitatt
 
 The knowledge log only ever gains entries, so a union keeps both sides'. Every derived file
 merges with the `novadev-derived` driver, which keeps this side's copy, because the next sync
-rewrites it anyway. Deploy defines that driver in the clone's git config
-(`merge.novadev-derived.driver true`). The config lives in the common git dir, so every
-worktree of the clone has it. A fresh clone gets the rules from git but not the driver, so
-`novadev sync` asks you to run `novadev deploy` there. Lines outside the block are your own
-and are kept.
+rewrites it anyway.
+
+Every concept of the bundle (a wiki page, a memory, a feature, a page of a folder you added)
+merges with the `novadev-concept` driver. Two branches that both recorded a change to one
+concept both changed its stamps, so git's text merge would stop on those lines even when the
+two changes sit in different parts of the body. The driver settles only the stamps both sides
+changed, and only in the form `novadev knowledge log` writes them:
+
+- `generated`: the event with the later `at`;
+- `verified`: every actor's newest event, from both sides;
+- `stale_after`: the later date. When one side removed it, it stays removed only if that side
+  deprecated the concept.
+
+Everything else in the file goes through git's own three-way text merge (`git merge-file`), so
+a real conflict in the body or in the rest of the header still stops the merge, with the usual
+markers. The log keeps both sides' entries, so every merged stamp still has its entry. The
+lines in the block are ordered on purpose: in `.gitattributes` a later line wins, so the log
+and the derived files keep their own rules.
+
+Deploy defines both drivers in the clone's git config: `merge.novadev-derived.driver true`,
+and `merge.novadev-concept.driver`, which runs `novadev merge-concept %O %A %B %L %S %X %Y`.
+When `novadev` is not on the PATH of the process that merges, or is older than this driver
+(the command asks `novadev merge-concept --check` first), it falls back to `git merge-file`,
+so a conflict shows its markers and is never settled as "ours" in silence.
+The config lives in the common git dir, so every worktree of the clone has it. Deploy also
+writes the block into the clone's own `<common git dir>/info/attributes`: git reads merge
+attributes from the checkout being merged *into*, so a branch made before a rule came would
+merge without it until it had merged once. Every worktree reads that file, whatever its branch.
+It ranks above `.gitattributes`, so the whole block goes there, in its order. A fresh clone
+gets the rules from git but not the drivers nor that copy, so `novadev sync` asks you to run
+`novadev deploy` there. It asks the same when the block is an older novadev's. Lines outside
+the block are your own and are kept, in both files.
 
 After a merge, run:
 

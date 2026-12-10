@@ -1,4 +1,5 @@
 # novadev:begin — managed by `novadev deploy`: how novadev's own files merge (see the README, "Parallel work")
+.novadev/knowledge/**/*.md merge=novadev-concept
 .novadev/knowledge/log.md merge=union
 .novadev/knowledge/**/index.md merge=novadev-derived
 .novadev/knowledge/features/*/work.md merge=novadev-derived

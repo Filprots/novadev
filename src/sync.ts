@@ -41,7 +41,7 @@ import { auditLinks } from './links.ts';
 import { displayCommand, refreshMetrics } from './metrics.ts';
 import { auditMetrics } from './metrics-audit.ts';
 import { auditPlacement } from './placement.ts';
-import { afterMergeRefusal, commitAfterMerge, MERGE_DRIVER, hasMergeRules, mergeDriverConfigured, repairLogFile } from './merge-rules.ts';
+import { afterMergeRefusal, cloneRulesCurrent, commitAfterMerge, hasMergeRules, mergeRulesOutdated, missingMergeDrivers, repairLogFile } from './merge-rules.ts';
 import { merged, reviewIsPartial } from './review.ts';
 import { auditTodoLinks, depName, linkReader } from './todo-links.ts';
 import { auditNumbers, withoutDuplicateIds } from './numbers.ts';
@@ -272,11 +272,21 @@ function heldHere(nd: string, ref: string): boolean {
 function agentActions(root: string, nd: string, notes: string[]): string[] {
   const out: string[] = [];
 
-  // The merge rules are written, but this clone does not define their driver: a merge would fall
-  // back to a text merge and conflict on every derived file.
-  if (hasMergeRules(root) && mergeDriverConfigured(root) === false) {
+  // The merge rules are written, but this clone does not define their drivers (or defines an older
+  // command): a merge would fall back to a text merge and conflict on every derived file and on
+  // every concept both sides recorded. Or the rules are an older novadev's.
+  const missing = hasMergeRules(root) ? (missingMergeDrivers(root) ?? []) : [];
+  if (mergeRulesOutdated(root)) {
     out.push(
-      `this clone does not define the merge driver "${MERGE_DRIVER}" that .gitattributes names — run \`novadev deploy\` here (it sets it in the git config every worktree shares)`,
+      'the merge rules in .gitattributes are an older novadev\'s — run `novadev deploy` here (it rewrites only its own block and defines the merge drivers in the git config every worktree shares), then commit .gitattributes',
+    );
+  } else if (missing.length > 0) {
+    out.push(
+      `this clone does not define the merge driver${missing.length > 1 ? 's' : ''} ${missing.map((name) => `"${name}"`).join(' and ')} that .gitattributes names — run \`novadev deploy\` here (it sets ${missing.length > 1 ? 'them' : 'it'} in the git config every worktree shares)`,
+    );
+  } else if (hasMergeRules(root) && cloneRulesCurrent(root) === false) {
+    out.push(
+      'this clone\'s info/attributes lacks novadev\'s merge rules, so a branch made before a rule came merges without it — run `novadev deploy` here (it writes them where every worktree reads them)',
     );
   }
 

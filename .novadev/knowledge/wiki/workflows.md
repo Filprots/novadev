@@ -13,8 +13,8 @@ sources:
   - resource: repo:src/sync.ts
   - resource: repo:src/deploy.ts
   - resource: repo:README.md
-generated: { by: claude-code/claude-opus-5-5-tester, at: 2026-12-03T11:27:23+01:00 }
-stale_after: 2027-03-03T11:27:23+01:00
+generated: { by: hq/claude-opus-5-5, at: 2026-12-10T18:25:11+01:00 }
+stale_after: 2027-03-10T18:25:11+01:00
 ---
 
 # Workflows
@@ -201,8 +201,9 @@ large batch). Either way:
 Then, in **this repo** and in every project that uses novadev: `novadev migrate-repo`
 (applies pending migrations, refuses a dirty tree without `--force`; `--dry-run` previews)
 → `novadev deploy` (refreshes playbooks, adapters, READMEs, and since 0.16.0 the
-`.gitattributes` merge block and the clone's `novadev-derived` merge driver; refuses while
-migrations are pending) → `novadev sync`. Deploying into the other projects changes them: it
+`.gitattributes` merge block and the clone's `novadev-derived` merge driver — since
+2026-12-10 also the `novadev-concept` driver and the same block in the clone's
+`info/attributes`; refuses while migrations are pending) → `novadev sync`. Deploying into the other projects changes them: it
 waits for the owner's go-ahead. Until then `novadev sync` in an older project stops with
 "repo is at X, installed novadev is Y".
 
