@@ -1,5 +1,9 @@
 # Knowledge log
 
+## 2026-12-10
+
+* **Update**: [Merge rules for parallel branches, and sync --after-merge](features/FEAT-0017-merge-rules/feature.md) — The novadev-concept driver: every concept merges through it; it settles the stamps both sides changed (generated: the later at; verified: every actor's newest; stale_after: the later, removed only by a deprecation) and leaves the rest to git merge-file; sync asks for deploy when a driver or the block is older. IRRISketch todo 2026-12-09_3/01 (hq/claude-opus-5-5) (hq/claude-opus-5-5)
+
 ## 2026-12-03
 
 * **Update**: [Unique numbers across worktrees, and novadev renumber](features/FEAT-0025-unique-numbers-and-renumber/feature.md) — The six findings of test round rev 4 fixed (2026-12-02_5/01-06, commit 2d615c5): what a task branch made is asked of where it left the default branch; renumber batch keeps the archived batch and asks the locks; another worktree refuses on a task branch (the owner's decision, 2026-12-03). How it works, Known limits and Progress updated. (claude-code/claude-opus-5-5)

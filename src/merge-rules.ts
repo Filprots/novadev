@@ -3,14 +3,17 @@
 // Two branches that both record knowledge, or both regenerate a derived file, used to conflict on
 // every merge. Two git rules settle it, and `novadev deploy` writes them:
 //
-//   .gitattributes (a managed block)    the knowledge log merges by UNION — it only ever gains
-//                                       entries, so both sides' entries are kept; every file novadev
-//                                       derives merges with the `novadev-derived` driver, which
-//                                       keeps this side's copy (the next sync rewrites it anyway)
-//   the clone's git config              defines that driver (`merge.novadev-derived.driver true`);
-//                                       a clone without it falls back to a text merge, and sync says
-//                                       so. The config sits in the common git dir: every worktree
-//                                       of the clone shares it
+//   .gitattributes (a managed block)    every concept of the knowledge bundle merges with the
+//                                       `novadev-concept` driver, which settles the stamps both sides
+//                                       changed (src/concept-merge.ts) and leaves the rest to git's
+//                                       text merge; the knowledge log merges by UNION — it only ever
+//                                       gains entries, so both sides' entries are kept; every file
+//                                       novadev derives merges with the `novadev-derived` driver, which
+//                                       keeps this side's copy (the next sync rewrites it anyway). A
+//                                       later line wins in .gitattributes, so the concept rule is first
+//   the clone's git config              defines both drivers; a clone without them falls back to a
+//                                       text merge, and sync says so. The config sits in the common
+//                                       git dir: every worktree of the clone shares it
 //
 // After the merge, `novadev sync --after-merge` repairs the log (a union can leave one day in two
 // sections), regenerates everything derived, and commits what it changed in `.novadev/` — the one
@@ -22,12 +25,30 @@ import { ROOT_DIR_NAME } from './lib.ts';
 import { parseLog } from './okf.ts';
 
 export const MERGE_DRIVER = 'novadev-derived';
+export const CONCEPT_DRIVER = 'novadev-concept';
 export const GITATTRIBUTES = '.gitattributes';
+
+/**
+ * What git runs for a concept: `novadev merge-concept` when the novadev on the PATH of the process
+ * that merges knows it (the probe `--check`), git's own text merge when it does not, or when there
+ * is no novadev — never "keep ours" without a word. An older novadev answers an unknown command
+ * with exit 1, and git would take that for a conflict with this side's file and no markers.
+ */
+export const CONCEPT_DRIVER_COMMAND =
+  'if novadev merge-concept --check >/dev/null 2>&1; then novadev merge-concept %O %A %B %L %S %X %Y; ' +
+  'else git merge-file --marker-size=%L -L %X -L %S -L %Y %A %O %B; fi';
+
+/** The drivers deploy defines in the clone's git config: name, what git shows, and the command. */
+const DRIVERS: ReadonlyArray<{ name: string; label: string; command: string }> = [
+  { name: MERGE_DRIVER, label: 'novadev derived file: keep ours, novadev sync rewrites it', command: 'true' },
+  { name: CONCEPT_DRIVER, label: 'novadev knowledge concept: the stamps both sides changed settled, the rest merged by git', command: CONCEPT_DRIVER_COMMAND },
+];
 const BEGIN = '# novadev:begin — managed by `novadev deploy`: how novadev\'s own files merge (see the README, "Parallel work")';
 const END = '# novadev:end';
 
 /** The rules, relative to the project root: the log by union, every derived file by the driver. */
 export const MERGE_RULES: readonly string[] = [
+  `${ROOT_DIR_NAME}/knowledge/**/*.md merge=${CONCEPT_DRIVER}`,
   `${ROOT_DIR_NAME}/knowledge/log.md merge=union`,
   `${ROOT_DIR_NAME}/knowledge/**/index.md merge=${MERGE_DRIVER}`,
   `${ROOT_DIR_NAME}/knowledge/features/*/work.md merge=${MERGE_DRIVER}`,
@@ -74,6 +95,13 @@ export function hasMergeRules(root: string): boolean {
   return existsSync(path) && readFileSync(path, 'utf8').split(/\r?\n/).some((line) => line.startsWith('# novadev:begin'));
 }
 
+/** True when the block is there but is not the one this novadev writes (a rule missing or changed). */
+export function mergeRulesOutdated(root: string): boolean {
+  if (!hasMergeRules(root)) return false;
+  const text = readFileSync(join(root, GITATTRIBUTES), 'utf8');
+  return withMergeRules(text) !== text.replace(/\r\n/g, '\n').replace(/\n+$/, '') + '\n';
+}
+
 /** Write the block into the project's .gitattributes; true when the file changed. */
 export function writeMergeRules(root: string): boolean {
   const path = join(root, GITATTRIBUTES);
@@ -93,25 +121,41 @@ function git(root: string, args: string[]): { ok: boolean; out: string; err: str
   }
 }
 
-/** Is the driver defined in this clone's git config? Null outside a repository. */
-export function mergeDriverConfigured(root: string): boolean | null {
+/**
+ * The drivers this clone's git config does not define as deploy would (absent, or another command);
+ * null outside a repository.
+ */
+export function missingMergeDrivers(root: string): string[] | null {
   if (!git(root, ['rev-parse', '--is-inside-work-tree']).ok) return null;
-  return git(root, ['config', '--get', `merge.${MERGE_DRIVER}.driver`]).ok;
+  return DRIVERS.filter((driver) => {
+    const current = git(root, ['config', '--get', `merge.${driver.name}.driver`]);
+    return !current.ok || current.out !== driver.command;
+  }).map((driver) => driver.name);
+}
+
+/** Is every driver defined in this clone's git config? Null outside a repository. */
+export function mergeDriverConfigured(root: string): boolean | null {
+  const missing = missingMergeDrivers(root);
+  return missing === null ? null : missing.length === 0;
 }
 
 /**
- * Define the driver in the clone's own git config (`--local`: the common git dir, so every worktree
- * has it). "keep ours": `true` exits 0 and leaves this side's file as it is. Returns whether it
- * wrote anything; null outside a repository.
+ * Define the drivers in the clone's own git config (`--local`: the common git dir, so every worktree
+ * has them). `novadev-derived` is "keep ours": `true` exits 0 and leaves this side's file as it is;
+ * `novadev-concept` runs `novadev merge-concept`. Returns the drivers it wrote (empty when all were
+ * there); null outside a repository.
  */
-export function configureMergeDriver(root: string): boolean | null {
-  const configured = mergeDriverConfigured(root);
-  if (configured === null) return null;
-  const current = git(root, ['config', '--local', '--get', `merge.${MERGE_DRIVER}.driver`]);
-  if (current.ok && current.out === 'true') return false;
-  git(root, ['config', '--local', `merge.${MERGE_DRIVER}.name`, 'novadev derived file: keep ours, novadev sync rewrites it']);
-  git(root, ['config', '--local', `merge.${MERGE_DRIVER}.driver`, 'true']);
-  return true;
+export function configureMergeDrivers(root: string): string[] | null {
+  if (!git(root, ['rev-parse', '--is-inside-work-tree']).ok) return null;
+  const wrote: string[] = [];
+  for (const driver of DRIVERS) {
+    const current = git(root, ['config', '--local', '--get', `merge.${driver.name}.driver`]);
+    if (current.ok && current.out === driver.command) continue;
+    git(root, ['config', '--local', `merge.${driver.name}.name`, driver.label]);
+    git(root, ['config', '--local', `merge.${driver.name}.driver`, driver.command]);
+    wrote.push(driver.name);
+  }
+  return wrote;
 }
 
 // ---------------------------------------------------------------------------

@@ -18,7 +18,7 @@ usage:
                             --after-merge (after merging a branch): repair the knowledge log, run
                             sync, and commit what it changed in .novadev/
   novadev deploy            create/upgrade .novadev/ + the playbook + agent adapters, and the
-                            merge rules (.gitattributes + the merge driver in this clone's git config)
+                            merge rules (.gitattributes + the merge drivers in this clone's git config)
                             (on an older layout, run migrate-repo first)
   novadev new [slug…]       scaffold today's next batch (todos/YYYY-MM-DD_N/), optional todo folders
   novadev status [--json]   is a work cycle on? the todos (and whole batches) in work — who, since when,
@@ -111,6 +111,8 @@ usage:
                             on the owner's word and closes the round
   novadev migrate-repo      upgrade this repo's .novadev/ layout to the installed version
                             (stepwise, version-aware; --dry-run to preview, --force if dirty)
+  novadev merge-concept …   git's merge driver for knowledge concepts ("novadev-concept", set by
+                            deploy): the stamps both sides changed are settled, the rest is git's
   novadev doctor            validate structure; non-zero exit on problems
   novadev help              this help
 `;
@@ -200,6 +202,14 @@ switch (command) {
     const { migrateRepo } = await import('../src/migrations.ts');
     migrateRepo(args);
     break;
+  }
+  case 'merge-concept': {
+    // git's merge driver "novadev-concept" (src/concept-merge.ts): it runs on temporary files, from
+    // wherever the merge runs, so it needs no project around it. `--check` is the probe the driver's
+    // command asks first: an older novadev does not know this command and says so with exit 1.
+    const { conceptMergeCommand } = await import('../src/concept-merge.ts');
+    if (args[0] === '--check') break;
+    process.exit(conceptMergeCommand(args));
   }
   case 'doctor': {
     const { doctor } = await import('../src/doctor.ts');
