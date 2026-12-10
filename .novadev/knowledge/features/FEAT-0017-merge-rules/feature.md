@@ -15,8 +15,8 @@ superseded-by: []
 conflicts-with: []
 sources:
   - resource: todo:2026-11-10_1/03-merge-rules-for-parallel-branches
-generated: { by: hq/claude-opus-5-5, at: 2026-12-10T18:16:02+01:00 }
-stale_after: 2027-12-10T18:16:02+01:00
+generated: { by: hq/claude-opus-5-5, at: 2026-12-10T18:24:53+01:00 }
+stale_after: 2027-12-10T18:24:53+01:00
 ---
 
 # FEAT-0017 — Merge rules for parallel branches, and sync --after-merge
@@ -39,9 +39,13 @@ stale_after: 2027-12-10T18:16:02+01:00
   `git merge-file` when `novadev` is not on the PATH or is older (an older one would read the
   call as a knowledge search and exit 0: "clean", this side's file), so a conflict is never
   settled as "ours" in silence.
+- Deploy writes the block into the clone's `<common git dir>/info/attributes` too: git reads
+  merge attributes from the checkout being merged INTO, so a branch made before a rule came
+  would merge without it until it had merged once; every worktree reads that file, whatever its
+  branch. It ranks above `.gitattributes`, so the whole block goes there, in its order.
 - `novadev sync` lists a NEXT ACTION when the block is there but this clone lacks a driver (a
-  fresh clone), or defines an older command, or when the block is an older novadev's:
-  `novadev deploy` sets them.
+  fresh clone), or defines an older command, or lacks the block in its info/attributes, or when
+  the block is an older novadev's: `novadev deploy` sets them.
 - `novadev sync --after-merge` refuses mid-merge or with uncommitted `.novadev/` changes, joins
   the log's split days (newest first, each entry once), runs sync, and commits what changed
   in `.novadev/` (only those paths, with `git commit --only`).
@@ -50,7 +54,8 @@ stale_after: 2027-12-10T18:16:02+01:00
 
 `src/merge-rules.ts`: `MERGE_RULES` / `withMergeRules` / `writeMergeRules` (the block),
 `mergeRulesOutdated`, `configureMergeDrivers` / `missingMergeDrivers` (both drivers,
-`CONCEPT_DRIVER_COMMAND`), `repairLog` (on `parseLog`'s "second section"
+`CONCEPT_DRIVER_COMMAND`), `writeCloneRules` / `cloneRulesCurrent` (the clone's
+info/attributes), `repairLog` (on `parseLog`'s "second section"
 and "order" problems only), `afterMergeRefusal`, `commitAfterMerge`. `src/deploy.ts` step 6
 writes the rules; `src/sync.ts` handles `--after-merge` and the missing-driver action.
 `src/concept-merge.ts`: `resolveStamps` (what both sides changed), `mergeConcept` (the stamps

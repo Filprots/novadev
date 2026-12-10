@@ -14,13 +14,19 @@
 //   the clone's git config              defines both drivers; a clone without them falls back to a
 //                                       text merge, and sync says so. The config sits in the common
 //                                       git dir: every worktree of the clone shares it
+//   the clone's info/attributes         the same block again, in `<common git dir>/info/attributes`:
+//                                       git reads merge attributes from the checkout being merged
+//                                       INTO, so a branch made before a rule came would merge without
+//                                       it until it had merged once. Every worktree reads this file,
+//                                       whatever its branch; it ranks above .gitattributes, so the
+//                                       whole block goes there, in its order
 //
 // After the merge, `novadev sync --after-merge` repairs the log (a union can leave one day in two
 // sections), regenerates everything derived, and commits what it changed in `.novadev/` — the one
 // commit novadev makes on its own, because that is what the person merging asked for.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { ROOT_DIR_NAME } from './lib.ts';
 import { parseLog } from './okf.ts';
 
@@ -119,6 +125,33 @@ function git(root: string, args: string[]): { ok: boolean; out: string; err: str
   } catch (error) {
     return { ok: false, out: '', err: error instanceof Error ? error.message : String(error) };
   }
+}
+
+/** `<common git dir>/info/attributes`, or null outside a repository. */
+function infoAttributesPath(root: string): string | null {
+  const dir = git(root, ['rev-parse', '--path-format=absolute', '--git-common-dir']);
+  return dir.ok && dir.out !== '' ? join(dir.out, 'info', 'attributes') : null;
+}
+
+/** Does the clone's info/attributes carry the block this novadev writes? Null outside a repository. */
+export function cloneRulesCurrent(root: string): boolean | null {
+  const path = infoAttributesPath(root);
+  if (path === null) return null;
+  if (!existsSync(path)) return false;
+  const text = readFileSync(path, 'utf8');
+  return withMergeRules(text) === text.replace(/\r\n/g, '\n').replace(/\n+$/, '') + '\n';
+}
+
+/** Write the block into the clone's info/attributes; true when it changed, null outside a repository. */
+export function writeCloneRules(root: string): boolean | null {
+  const path = infoAttributesPath(root);
+  if (path === null) return null;
+  const before = existsSync(path) ? readFileSync(path, 'utf8') : '';
+  const after = withMergeRules(before);
+  if (after === before) return false;
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, after);
+  return true;
 }
 
 /**

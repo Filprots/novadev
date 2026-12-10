@@ -8,8 +8,8 @@ sources:
   - resource: repo:package.json
   - resource: repo:bin/novadev.ts
   - resource: repo:templates/skills/novadev-work.md
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T10:53:50+01:00 }
-stale_after: 2027-03-03T10:53:50+01:00
+generated: { by: hq/claude-opus-5-5, at: 2026-12-10T18:25:11+01:00 }
+stale_after: 2027-03-10T18:25:11+01:00
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-26T13:38:06+01:00 }
 ---
@@ -68,7 +68,7 @@ templates, never the copies.
 | Area owners: a suggested owner per todo, required reviewers per merge request | `owners`, `"owners"` |
 | One worktree per task across repositories, its gate and merge request; the merge queue | `worktree create/gate/mr/sync/merge`, `worktree queue …` |
 | A work-in-progress limit per holder, with an express lane for urgent todos | `"wipLimit"`, `"wipCountsPaused"`, `"wipExempt"` (in `work start`) |
-| Parallel branches merge without conflicts in derived files and the knowledge log | `.gitattributes` block from `deploy`, `sync --after-merge` |
+| Parallel branches merge without conflicts in derived files, the knowledge log and the stamps of a concept both recorded | `.gitattributes` block from `deploy` (drivers `novadev-derived`, `novadev-concept`), `sync --after-merge` |
 | Sub-repos: a record names a nested repository's commit as `name@hash` | `"subrepos"`, `**Repos:**` |
 | Numbers that parallel worktrees do not take twice; a number held twice is said, and renumbered with every reference | inside `features --new`, `new`, `file-todo`, `sync`/`doctor`; `renumber feature/batch/todo/clashes` |
 | Testing queue, one living task per feature, walked by a tester agent; a second round on a task branch before the merge | `totest`, `totest --round` |

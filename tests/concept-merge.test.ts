@@ -259,6 +259,35 @@ describe('the driver through git', () => {
   });
 });
 
+describe('a branch made before the rule came', () => {
+  /** Branch `one` gets an older block (no concept rule) in its own .gitattributes; then `two` is merged INTO it. */
+  function mergeIntoOlderBranch(withCloneRules: boolean): { code: number; page: string } {
+    const root = twoRecordedBranches();
+    git(root, 'checkout', '-q', 'one');
+    write(root, '.gitattributes', read(root, '.gitattributes').replace(`${MERGE_RULES[0]}\n`, ''));
+    git(root, 'commit', '-q', '-am', 'one: the block of an older novadev');
+    const info = git(root, 'rev-parse', '--path-format=absolute', '--git-common-dir').stdout.trim() + '/info/attributes';
+    expect(existsSync(info)).toBe(true);
+    if (!withCloneRules) write(info, '', '# nothing of novadev\n');
+    const merged = gitWithPath(root, pathWithNovadev(), 'merge', '--no-edit', 'two');
+    return { code: merged.code, page: read(root, '.novadev/knowledge/wiki/overview.md') };
+  }
+
+  test('merges cleanly all the same: deploy wrote the rules into the clone\'s info/attributes, which every worktree reads', () => {
+    const { code, page } = mergeIntoOlderBranch(true);
+    expect(code).toBe(0);
+    expect(page).toContain('Top line, from one.');
+    expect(page).toContain('Bottom line, from two.');
+    expect(page).toMatch(/generated: \{ by: claude-code\/two, at: /);
+  });
+
+  test('without them it is git\'s text merge, as before — the case the clone\'s copy is for', () => {
+    const { code, page } = mergeIntoOlderBranch(false);
+    expect(code).not.toBe(0);
+    expect(page).toContain('<<<<<<< HEAD');
+  });
+});
+
 describe('sync and the drivers', () => {
   test('a clone without the concept driver, or with an older block, gets a NEXT ACTION', () => {
     const root = deployedRepo();
@@ -269,5 +298,18 @@ describe('sync and the drivers', () => {
     expect(run(root, 'sync').stdout).toContain('the merge rules in .gitattributes are an older novadev\'s');
     run(root, 'deploy');
     expect(run(root, 'sync').stdout).not.toContain('merge rules');
+  });
+
+  test('deploy writes the block into the clone\'s info/attributes too, beside what is there; sync asks when it is gone', () => {
+    const root = deployedRepo();
+    const info = git(root, 'rev-parse', '--path-format=absolute', '--git-common-dir').stdout.trim() + '/info/attributes';
+    const text = read(info, '');
+    for (const rule of MERGE_RULES) expect(text).toContain(`${rule}\n`);
+    write(info, '', `*.bin binary\n`);
+    expect(run(root, 'sync').stdout).toContain('this clone\'s info/attributes lacks novadev\'s merge rules');
+    expect(run(root, 'deploy').stdout).toContain('info/attributes');
+    expect(read(info, '').startsWith('*.bin binary\n\n# novadev:begin')).toBe(true);
+    expect(run(root, 'deploy').stdout).not.toContain('info/attributes');
+    expect(run(root, 'sync').stdout).not.toContain('info/attributes');
   });
 });

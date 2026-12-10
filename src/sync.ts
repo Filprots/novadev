@@ -41,7 +41,7 @@ import { auditLinks } from './links.ts';
 import { displayCommand, refreshMetrics } from './metrics.ts';
 import { auditMetrics } from './metrics-audit.ts';
 import { auditPlacement } from './placement.ts';
-import { afterMergeRefusal, commitAfterMerge, hasMergeRules, mergeRulesOutdated, missingMergeDrivers, repairLogFile } from './merge-rules.ts';
+import { afterMergeRefusal, cloneRulesCurrent, commitAfterMerge, hasMergeRules, mergeRulesOutdated, missingMergeDrivers, repairLogFile } from './merge-rules.ts';
 import { merged, reviewIsPartial } from './review.ts';
 import { auditTodoLinks, depName, linkReader } from './todo-links.ts';
 import { auditNumbers, withoutDuplicateIds } from './numbers.ts';
@@ -283,6 +283,10 @@ function agentActions(root: string, nd: string, notes: string[]): string[] {
   } else if (missing.length > 0) {
     out.push(
       `this clone does not define the merge driver${missing.length > 1 ? 's' : ''} ${missing.map((name) => `"${name}"`).join(' and ')} that .gitattributes names — run \`novadev deploy\` here (it sets ${missing.length > 1 ? 'them' : 'it'} in the git config every worktree shares)`,
+    );
+  } else if (hasMergeRules(root) && cloneRulesCurrent(root) === false) {
+    out.push(
+      'this clone\'s info/attributes lacks novadev\'s merge rules, so a branch made before a rule came merges without it — run `novadev deploy` here (it writes them where every worktree reads them)',
     );
   }
 

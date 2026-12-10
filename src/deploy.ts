@@ -23,7 +23,7 @@ import {
   todayStamp,
 } from './lib.ts';
 import { REVIEW_DAYS_DEFAULT, derivedIndexes, initialLog, listConcepts } from './knowledge.ts';
-import { GITATTRIBUTES, configureMergeDrivers, writeMergeRules } from './merge-rules.ts';
+import { GITATTRIBUTES, configureMergeDrivers, writeCloneRules, writeMergeRules } from './merge-rules.ts';
 import { pendingMigrations } from './migrations.ts';
 import { LOG_FILE } from './okf.ts';
 
@@ -200,6 +200,7 @@ export function deploy(cwd: string = process.cwd()): void {
   const hadAttributes = existsSync(join(cwd, GITATTRIBUTES));
   if (writeMergeRules(cwd)) (hadAttributes ? refreshed : created).push(GITATTRIBUTES);
   for (const driver of configureMergeDrivers(cwd) ?? []) refreshed.push(`git config merge.${driver}`);
+  if (writeCloneRules(cwd) === true) refreshed.push('the merge rules in the clone\'s info/attributes');
 
   const report = [
     `novadev ${NOVADEV_VERSION} deployed into ${ROOT_DIR_NAME}/`,

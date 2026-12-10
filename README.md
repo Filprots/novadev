@@ -1082,10 +1082,14 @@ and `merge.novadev-concept.driver`, which runs `novadev merge-concept %O %A %B %
 When `novadev` is not on the PATH of the process that merges, or is older than this driver
 (the command asks `novadev merge-concept --check` first), it falls back to `git merge-file`,
 so a conflict shows its markers and is never settled as "ours" in silence.
-The config lives in the common git dir, so every worktree of the clone has it. A fresh clone
-gets the rules from git but not the drivers, so `novadev sync` asks you to run `novadev deploy`
-there. It asks the same when the block is an older novadev's. Lines outside the block are your
-own and are kept.
+The config lives in the common git dir, so every worktree of the clone has it. Deploy also
+writes the block into the clone's own `<common git dir>/info/attributes`: git reads merge
+attributes from the checkout being merged *into*, so a branch made before a rule came would
+merge without it until it had merged once. Every worktree reads that file, whatever its branch.
+It ranks above `.gitattributes`, so the whole block goes there, in its order. A fresh clone
+gets the rules from git but not the drivers nor that copy, so `novadev sync` asks you to run
+`novadev deploy` there. It asks the same when the block is an older novadev's. Lines outside
+the block are your own and are kept, in both files.
 
 After a merge, run:
 

@@ -12,8 +12,8 @@ sources:
   - resource: repo:src/knowledge.ts
   - resource: repo:src/links.ts
   - resource: repo:src/work.ts
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T10:53:50+01:00 }
-stale_after: 2027-03-03T10:53:50+01:00
+generated: { by: hq/claude-opus-5-5, at: 2026-12-10T18:25:11+01:00 }
+stale_after: 2027-03-10T18:25:11+01:00
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-26T13:38:06+01:00 }
 ---
@@ -51,7 +51,7 @@ walking up from the cwd to the folder that contains `.novadev/` (`requireProject
 | metrics hook, snapshot, deltas | `src/metrics.ts`; the debt budget in `src/debt-budget.ts`; file-only judgements + wiki budgets block in `src/metrics-audit.ts` |
 | hub paths / the `## Placement` check | `src/hubs.ts` / `src/placement.ts` |
 | sub-repos (`"subrepos"`, `repo@hash` commits, `**Repos:**`) | `src/subrepos.ts` — used by links and placement |
-| merge rules (`.gitattributes` block, driver) and `sync --after-merge` | `src/merge-rules.ts` |
+| merge rules (`.gitattributes` block and the clone's copy, drivers) and `sync --after-merge` | `src/merge-rules.ts`; the `novadev-concept` driver (`merge-concept`: the stamps both sides changed) in `src/concept-merge.ts` |
 | the review record and team mode (`todoState`'s review gate) | `src/review.ts` — imported by `lib.ts` |
 | `worktree …` (one worktree per task across repositories; `queue …`, the merge queue) | `src/worktree.ts`; the queue's state and its one-at-a-time lock: `src/queue.ts` |
 | what an overlapping claim means (`"claims"`, `"protectedPaths"`), who shares what | `src/claim-policy.ts` |

@@ -3,6 +3,10 @@
 ## 2026-12-10
 
 * **Update**: [Merge rules for parallel branches, and sync --after-merge](features/FEAT-0017-merge-rules/feature.md) — The novadev-concept driver: every concept merges through it; it settles the stamps both sides changed (generated: the later at; verified: every actor's newest; stale_after: the later, removed only by a deprecation) and leaves the rest to git merge-file; sync asks for deploy when a driver or the block is older. IRRISketch todo 2026-12-09_3/01 (hq/claude-opus-5-5) (hq/claude-opus-5-5)
+* **Update**: [Merge rules for parallel branches, and sync --after-merge](features/FEAT-0017-merge-rules/feature.md) — Deploy writes the merge rules into the clone's info/attributes too (git reads merge attributes from the checkout merged into: a branch older than a rule merged without it); sync asks when that copy is missing. IRRISketch todo 2026-12-09_3/01 (hq/claude-opus-5-5) (hq/claude-opus-5-5)
+* **Update**: [Workflows](wiki/workflows.md) — deploy also defines the novadev-concept driver and writes the block into the clone's info/attributes (since 2026-12-10); the rest re-checked against README and the CLI. IRRISketch todo 2026-12-09_3/01 (hq/claude-opus-5-5)
+* **Update**: [Architecture](wiki/architecture.md) — The merge rules row names the clone's copy and the novadev-concept driver in src/concept-merge.ts (bin/novadev.ts: the merge-concept command). IRRISketch todo 2026-12-09_3/01 (hq/claude-opus-5-5)
+* **Update**: [Overview](wiki/overview.md) — The parallel-branches capability now covers the stamps of a concept both branches recorded (driver novadev-concept). IRRISketch todo 2026-12-09_3/01 (hq/claude-opus-5-5)
 
 ## 2026-12-03
 
