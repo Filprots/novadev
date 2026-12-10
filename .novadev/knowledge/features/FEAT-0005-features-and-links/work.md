@@ -17,8 +17,8 @@ The work that built [FEAT-0005 — Features registry and the link graph](feature
 
 - `2026-11-10_1/02-multi-repo-commits` — completed · 2026-11-10 · archived
 - `2026-11-10_2/05-history-features-and-links` — completed · 2026-11-10 · archived
-- `2026-11-29_1/01-parallel-worktrees-same-numbers` — confirmed · 2026-12-01
-- `2026-12-01_6/04-numbers-small-things-of-round-rev-2` — confirmed · 2026-12-02
+- `2026-11-29_1/01-parallel-worktrees-same-numbers` — confirmed · 2026-12-01 · archived
+- `2026-12-01_6/04-numbers-small-things-of-round-rev-2` — confirmed · 2026-12-02 · archived
 
 ## Commits
 

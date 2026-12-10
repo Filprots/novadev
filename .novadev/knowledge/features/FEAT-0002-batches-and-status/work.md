@@ -17,7 +17,7 @@ The work that built [FEAT-0002 — Batches and the stock-take: novadev new and n
 
 - `2026-11-10_1/01-worktree-visible-locks` — completed · 2026-11-10 · archived
 - `2026-11-10_2/02-history-batches-and-status` — completed · 2026-11-10 · archived
-- `2026-11-29_1/01-parallel-worktrees-same-numbers` — confirmed · 2026-12-01
+- `2026-11-29_1/01-parallel-worktrees-same-numbers` — confirmed · 2026-12-01 · archived
 
 ## Commits
 
