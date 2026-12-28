@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:f
 import { dirname, join } from 'node:path';
 import { archivePlace, type ArchivePlace } from './branch.ts';
 import { auditLinks } from './links.ts';
-import { batchesInWorkElsewhere } from './registry.ts';
+import { batchesInWorkElsewhere, pruneLeftBehind } from './registry.ts';
 import {
   BATCH_COMPLETE_FILE,
   BATCH_RE,
@@ -110,6 +110,7 @@ export function sweepBatches(nd: string, move = true): string[] {
   const grace = archiveGraceDays(nd);
   const today = todayStamp();
 
+  pruneLeftBehind(dirname(nd));
   // A batch in work in another worktree is not done here either: its round is not over.
   const elsewhere = batchesInWorkElsewhere(dirname(nd));
   for (const batch of listDirs(todosDir)) {
