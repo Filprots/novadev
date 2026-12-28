@@ -84,17 +84,19 @@ export function writeResult(
   mkdirSync(dir, { recursive: true });
   const file = `scenario-${scenario}.txt`;
   const title = (input.title ?? '').trim();
-  const heading = `## Scenario ${scenario}${title !== '' ? ` — ${title}` : ''}`;
+  const revision = planRevision(nd, taskId);
+  const heading = `## Scenario ${scenario}${title !== '' ? ` — ${title}` : ''}${revision ? ` (rev ${revision})` : ''}`;
   // The images are copied FIRST: their real names go into the text that is about to be written.
   const attachments = copyEvidence(dir, `scenario-${scenario}`, input.attachments ?? []);
   const shown = attachments.length > 0 ? `\n\nAttached: ${attachments.join(', ')}\n` : '';
   const path = join(dir, file);
   const existing = existsSync(path) ? readFileSync(path, 'utf8') : '';
-  // APPEND, never replace — a second walk of the same scenario must not erase the first.
+  // APPEND, never replace — a second walk of the same scenario must not erase the first. It gets its own
+  // heading: the newest block is the verdict, and its revision says which plan was walked.
   const next =
     existing.trim() === ''
       ? `${heading}\n\n${body}\n${shown}`
-      : `${existing.trimEnd()}\n\n${body}\n${shown}`;
+      : `${existing.trimEnd()}\n\n${heading}\n\n${body}\n${shown}`;
   writeFileSync(path, next);
   return { written: `${taskId}/${TEST_RESULTS_DIR}/${file}`, attachments };
 }
@@ -258,29 +260,42 @@ export function scenariosIn(plan: string): { scenario: number; title: string; pr
   return out;
 }
 
+/** What a scenario's result blocks say: the newest verdict, the plan's revision it was given on (null: not written), how many. */
+type ScenarioResults = { readonly verdict: string; readonly revision: number | null; readonly count: number };
+
 /**
- * The verdicts a round's results already hold, per scenario: a `## Scenario N` / `### Scenario N`
- * block in any file of test-results/ (scenario-N.txt, review.md, a hand-written results.md), its
- * `**Verdict:**` line, or the first word of its text ("pass — …"). `recorded` when the block says
- * no verdict a reader can name. The newest block of a scenario wins.
+ * The results a round holds, per scenario: a `## Scenario N` / `### Scenario N` block in any file of
+ * test-results/ (scenario-N.txt, review.md, a hand-written results.md), its `**Verdict:**` line, or
+ * the first word of its text ("pass — …"). `recorded` when the block says no verdict a reader can
+ * name. The newest block of a scenario wins. The revision stands in the block's heading, or in the
+ * heading of the review around it.
  */
-export function recordedVerdicts(resultsDir: string): Map<number, string> {
-  const out = new Map<number, string>();
+function scenarioResults(resultsDir: string): Map<number, ScenarioResults> {
+  const out = new Map<number, ScenarioResults>();
+  const revOf = (head: string) => Number(/\(rev (\d+)\)\s*$/.exec(head)?.[1] ?? NaN);
   for (const file of listFiles(resultsDir)) {
     if (file === 'README.md' || file === SKIPPED_FILE || file === ESCALATIONS_FILE || !(file.endsWith('.md') || file.endsWith('.txt'))) continue;
     const text = readFileSync(join(resultsDir, file), 'utf8').replace(/\r\n?/g, '\n');
-    const parts = text.split(/^#{2,3}\s+(?=Scenario\s+\d+)/m).slice(1);
-    for (const part of parts) {
-      const number = Number(/^Scenario\s+(\d+)/.exec(part)?.[1]);
+    let review = NaN;
+    for (const part of text.split(/^(?=#{2,3}\s+(?:Scenario\s+\d+|Review\b))/m)) {
+      const head = part.split('\n', 1)[0] ?? '';
+      if (/^##\s+Review\b/.test(head)) review = revOf(head);
+      const number = Number(/^#{2,3}\s+Scenario\s+(\d+)/.exec(head)?.[1] ?? NaN);
       if (!Number.isInteger(number)) continue;
       const body = part.split('\n').slice(1).join('\n').split(/^#{1,3}\s/m)[0] ?? '';
       const field = /^\*\*Verdict:\*\*\s*(.+)$/m.exec(body)?.[1];
       const first = body.split('\n').map((l) => l.trim()).find((l) => l !== '') ?? '';
       const word = /^(pass(?:ed)?|fail(?:ed)?|partial|skip(?:ped)?)\b/i.exec(field ?? first)?.[1];
-      out.set(number, (word ?? field ?? 'recorded').trim().toLowerCase());
+      const revision = [revOf(head), review].find((n) => Number.isInteger(n)) ?? null;
+      out.set(number, { verdict: (word ?? field ?? 'recorded').trim().toLowerCase(), revision, count: (out.get(number)?.count ?? 0) + 1 });
     }
   }
   return out;
+}
+
+/** The newest verdict per scenario that has a result (scenarioResults). */
+export function recordedVerdicts(resultsDir: string): Map<number, string> {
+  return new Map([...scenarioResults(resultsDir)].map(([n, r]) => [n, r.verdict]));
 }
 
 export type SkipInput = {
@@ -315,15 +330,17 @@ export function skipScenarios(nd: string, root: string, input: SkipInput): Recor
   const isSkip = (v: string | undefined) => v !== undefined && v.startsWith('skip');
   const real = (n: number) => verdicts.has(n) && !isSkip(verdicts.get(n));
   const already = readSkipped(resultsDir);
+  // Asked for a second walk (escalate): the owner may skip that walk; the first result is kept.
+  const askedAgain = new Set(escalations(resultsDir).flatMap((e) => e.open).filter(real));
 
   let chosen: number[];
   if (input.scenarios === 'rest') {
-    chosen = plan.map((s) => s.scenario).filter((n) => !real(n) && !already.has(n));
+    chosen = plan.map((s) => s.scenario).filter((n) => (!real(n) || askedAgain.has(n)) && !already.has(n));
   } else {
     const known = new Set(plan.map((s) => s.scenario));
     const unknown = input.scenarios.filter((n) => !known.has(n));
     if (unknown.length > 0) throw new Error(`The plan has no scenario ${unknown.join(', ')} (it has ${plan.map((s) => s.scenario).join(', ')}).`);
-    const tested = input.scenarios.filter(real);
+    const tested = input.scenarios.filter((n) => real(n) && !askedAgain.has(n));
     if (tested.length > 0) {
       throw new Error(`Scenario ${tested.map((n) => `${n} (${verdicts.get(n)})`).join(', ')} already has a verdict a person recorded — a real result is kept, never skipped. Leave it out.`);
     }
@@ -348,9 +365,9 @@ export function skipScenarios(nd: string, root: string, input: SkipInput): Recor
     else writeFileSync(path, `# Skipped scenarios — ${input.taskId}\n\n<!-- Written by \`novadev test-result skip\`: scenarios the owner decided a person will not test. Not a result. -->\n\n${block}\n`);
   }
 
-  const skipped = new Set([...already, ...chosen, ...plan.map((s) => s.scenario).filter((n) => isSkip(verdicts.get(n)))]);
+  const skipped = new Set([...already, ...chosen, ...plan.map((s) => s.scenario).filter((n) => isSkip(verdicts.get(n)))].filter((n) => !real(n)));
   const recorded = plan.filter((s) => real(s.scenario)).map((s) => ({ scenario: s.scenario, verdict: verdicts.get(s.scenario)! }));
-  const open = plan.map((s) => s.scenario).filter((n) => !real(n) && !skipped.has(n));
+  const open = plan.map((s) => s.scenario).filter((n) => (!real(n) && !skipped.has(n)) || (askedAgain.has(n) && !chosen.includes(n)));
   const answer: Record<string, unknown> = {
     taskId: input.taskId,
     skippedNow: chosen,
@@ -359,7 +376,7 @@ export function skipScenarios(nd: string, root: string, input: SkipInput): Recor
     ...(chosen.length > 0 ? { written: `${input.taskId}/${TEST_RESULTS_DIR}/${SKIPPED_FILE}` } : {}),
   };
   if (open.length > 0) {
-    return { ...answer, closed: false, open, next: `scenario(s) ${open.join(', ')} still have no result — the round stays open (skip them too, or let a person walk them).` };
+    return { ...answer, closed: false, open, next: `scenario(s) ${open.join(', ')} still wait for a result — the round stays open (skip them too, or let a person walk them).` };
   }
 
   // Close the round, like a review.
@@ -490,18 +507,21 @@ export type EscalateInput = {
 export type Escalation = {
   readonly date: string;
   readonly by: string;
+  /** The plan's revision the ask was made on; null when its heading names none. */
+  readonly revision: number | null;
   readonly scenarios: readonly number[];
   readonly ask: string;
-  /** The scenarios of this ask that still have no result and are not skipped. */
+  /** The scenarios of this ask that still have no result (for a second walk: no newer one) and are not skipped. */
   readonly open: readonly number[];
 };
 
 /**
  * Hand scenarios the tester cannot run itself to a person: a dated block in test-results/needs-human.md
  * — who asks, which scenarios, the ask, and what was tried. A scenario that already has a verdict is
- * refused (there is nothing left to ask), and so is a person as `by`. The ask stays open until each
- * of its scenarios has a result (the person's, or the tester's once the person did their part) or is
- * skipped by the owner.
+ * refused (there is nothing left to ask), and so is a person as `by` — except a `partial` or `fail`
+ * given on an older revision of the plan: the work changed since, so a second walk may be asked for.
+ * The ask stays open until each of its scenarios has a result (the person's, or the tester's once the
+ * person did their part), a new one for a second walk, or is skipped by the owner.
  */
 export function escalate(nd: string, input: EscalateInput): Record<string, unknown> {
   const dir = taskDir(nd, input.taskId);
@@ -520,13 +540,23 @@ export function escalate(nd: string, input: EscalateInput): Record<string, unkno
   const unknown = input.scenarios.filter((n) => !known.has(n));
   if (unknown.length > 0) throw new Error(`The plan has no scenario ${unknown.join(', ')} (it has ${plan.map((s) => s.scenario).join(', ') || 'none'}).`);
   const resultsDir = join(dir, TEST_RESULTS_DIR);
-  const verdicts = recordedVerdicts(resultsDir);
+  const results = scenarioResults(resultsDir);
   const skipped = readSkipped(resultsDir);
-  const done = input.scenarios.filter((n) => verdicts.has(n) || skipped.has(n));
+  const asks = escalations(resultsDir);
+  const waiting = input.scenarios.filter((n) => results.has(n) && asks.some((e) => e.open.includes(n)));
+  if (waiting.length > 0) throw new Error(`Scenario ${waiting.join(', ')} is asked already, and the ask is open. Leave it out.`);
+  // A result written before revisions stood in its heading is measured by the ask it answered.
+  const revisedSince = (n: number) => {
+    const r = results.get(n)!;
+    const walked = r.revision ?? asks.findLast((e) => e.scenarios.includes(n))?.revision ?? null;
+    return /^(?:partial|fail)/.test(r.verdict) && walked !== null && Number(fm.revision) > walked;
+  };
+  const done = input.scenarios.filter((n) => skipped.has(n) || (results.has(n) && !revisedSince(n)));
   if (done.length > 0) {
-    throw new Error(`Scenario ${done.map((n) => `${n} (${skipped.has(n) ? 'skipped' : verdicts.get(n)})`).join(', ')} already has a result — there is nothing to ask a person for. Leave it out.`);
+    throw new Error(`Scenario ${done.map((n) => `${n} (${skipped.has(n) ? 'skipped' : results.get(n)!.verdict})`).join(', ')} already has a result — there is nothing to ask a person for. Leave it out. (A partial or fail may be asked again once the plan's revision is higher than the one it was walked on.)`);
   }
   const chosen = [...new Set(input.scenarios)].sort((a, b) => a - b);
+  const again = chosen.filter((n) => results.has(n));
   const revision = (fm.revision ?? '').trim();
   const title = (n: number) => plan.find((s) => s.scenario === n)?.title ?? '';
   const block = [
@@ -535,6 +565,7 @@ export function escalate(nd: string, input: EscalateInput): Record<string, unkno
     `**By:** ${by}`,
     `**Scenarios:** ${chosen.join(', ')}`,
     ...chosen.map((n) => `- Scenario ${n}${title(n) ? ` — ${title(n)}` : ''}`),
+    ...(again.length > 0 ? [`**Asked again after:** ${again.map((n) => `scenario ${n} (${results.get(n)!.verdict}, results: ${results.get(n)!.count})`).join(', ')}`] : []),
     '',
     '### Ask',
     '',
@@ -560,17 +591,19 @@ export function escalate(nd: string, input: EscalateInput): Record<string, unkno
 export function escalations(resultsDir: string): Escalation[] {
   const path = join(resultsDir, ESCALATIONS_FILE);
   if (!existsSync(path)) return [];
-  const verdicts = recordedVerdicts(resultsDir);
+  const results = scenarioResults(resultsDir);
   const skipped = readSkipped(resultsDir);
   const text = readFileSync(path, 'utf8').replace(/\r\n?/g, '\n');
   const out: Escalation[] = [];
   for (const part of text.split(/^## Escalated\b/m).slice(1)) {
     const block = part.split(/^---\s*$/m)[0] ?? part;
     const date = /\d{4}-\d{2}-\d{2}/.exec(block.split('\n', 1)[0] ?? '')?.[0] ?? '';
+    const rev = /\(rev (\d+)\)/.exec(block.split('\n', 1)[0] ?? '')?.[1];
+    const before = new Map([...(/^\*\*Asked again after:\*\*\s*(.+)$/m.exec(block)?.[1] ?? '').matchAll(/scenario (\d+) \([^)]*results: (\d+)\)/g)].map((m) => [Number(m[1]), Number(m[2])]));
     const by = (/^\*\*By:\*\*\s*(.+)$/m.exec(block)?.[1] ?? '').trim();
     const scenarios = ((/^\*\*Scenarios:\*\*\s*(.+)$/m.exec(block)?.[1] ?? '').match(/\d+/g) ?? []).map(Number);
     const ask = (/^### Ask\s*\n([\s\S]*?)(?=^### Tried\b|$(?![\s\S]))/m.exec(block)?.[1] ?? '').trim();
-    out.push({ date, by, scenarios, ask, open: scenarios.filter((n) => !verdicts.has(n) && !skipped.has(n)) });
+    out.push({ date, by, revision: rev === undefined ? null : Number(rev), scenarios, ask, open: scenarios.filter((n) => (results.get(n)?.count ?? 0) <= (before.get(n) ?? 0) && !skipped.has(n)) });
   }
   return out;
 }

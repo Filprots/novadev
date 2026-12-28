@@ -33,11 +33,12 @@ describe('novadev test-result write', () => {
       const out = record(root, { scenario: n, title: `Step ${n}`, text: 'pass — it worked' });
       expect([n, out.code, out.json.written]).toEqual([n, 0, `${TASK}/test-results/scenario-${n}.txt`]);
     }
-    expect(read(root, `.novadev/totest/${TASK}/test-results/scenario-460.txt`)).toBe('## Scenario 460 — Step 460\n\npass — it worked\n');
+    expect(read(root, `.novadev/totest/${TASK}/test-results/scenario-460.txt`)).toBe('## Scenario 460 — Step 460 (rev 1)\n\npass — it worked\n');
     expect([...recordedVerdicts(join(root, `.novadev/totest/${TASK}/test-results`))]).toEqual([[100, 'pass'], [460, 'pass'], [465, 'pass'], [99, 'pass']]);
-    // a second walk of the same scenario is appended, as for any other number
+    // a second walk of the same scenario is appended under its own heading, and its verdict counts
     expect(record(root, { scenario: 460, text: 'fail — the second time it broke' }).code).toBe(0);
-    expect(read(root, `.novadev/totest/${TASK}/test-results/scenario-460.txt`)).toBe('## Scenario 460 — Step 460\n\npass — it worked\n\nfail — the second time it broke\n');
+    expect(read(root, `.novadev/totest/${TASK}/test-results/scenario-460.txt`)).toBe('## Scenario 460 — Step 460 (rev 1)\n\npass — it worked\n\n## Scenario 460 (rev 1)\n\nfail — the second time it broke\n');
+    expect(recordedVerdicts(join(root, `.novadev/totest/${TASK}/test-results`)).get(460)).toBe('fail');
     // … and a skip sees them as tested: a real result above 99 is kept, never skipped
     write(root, 'skip.json', JSON.stringify({ taskId: TASK, scenarios: [465], by: 'human:filipp', reason: 'Close the round.' }));
     expect(JSON.parse(run(root, 'test-result', 'skip', 'skip.json').stdout).error).toBe('Scenario 465 (pass) already has a verdict a person recorded — a real result is kept, never skipped. Leave it out.');

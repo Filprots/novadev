@@ -59,7 +59,7 @@ describe('an open round waits on a tester, not on the builder or the human', () 
     const root = round();
     const one = cli(root, 'write', { taskId: TASK, scenario: 1, text: 'pass — the driver saw the plan.', by: TESTER });
     expect(one.code).toBe(0);
-    expect(read(root, `.novadev/totest/${TASK}/test-results/scenario-1.txt`)).toBe(`## Scenario 1\n\npass — the driver saw the plan.\n\n**Tested by:** ${TESTER}\n`);
+    expect(read(root, `.novadev/totest/${TASK}/test-results/scenario-1.txt`)).toBe(`## Scenario 1 (rev 2)\n\npass — the driver saw the plan.\n\n**Tested by:** ${TESTER}\n`);
     expect(section(run(root, 'sync').stdout, 'WAITING ON A TESTER')).toContain('2 scenario(s) to test');
 
     for (const n of [2, 3]) expect(cli(root, 'write', { taskId: TASK, scenario: n, text: n === 3 ? 'fail — it broke.' : 'pass', by: TESTER }).code).toBe(0);
@@ -120,6 +120,53 @@ describe('novadev test-result escalate — the only testing that waits on the hu
     const root = round();
     cli(root, 'escalate', { taskId: TASK, scenarios: [3], by: TESTER, ask: 'Pay with a real card.', tried: 'The sandbox has no 3-D Secure.' });
     expect(cli(root, 'skip', { taskId: TASK, scenarios: [3], by: 'human:filipp', reason: 'Not worth a real payment.' }).code).toBe(0);
+    expect(run(root, 'sync').stdout).not.toContain('WAITING ON THE HUMAN');
+  });
+
+  /** The plan of the round at another revision. */
+  const revise = (root: string, rev: number) => {
+    const path = `.novadev/totest/${TASK}/test-plan.md`;
+    write(root, path, read(root, path).replace(/^revision: \d+$/m, `revision: ${rev}`));
+  };
+  const again = (root: string) => cli(root, 'escalate', { taskId: TASK, scenarios: [1], by: TESTER, ask: 'Walk it once more.', tried: 'Only a person can judge it.' });
+
+  test('a partial or fail may be asked again once the plan was revised after it; the new result ends the ask', () => {
+    const root = round();
+    for (const n of [1, 2, 3]) cli(root, 'write', { taskId: TASK, scenario: n, text: n === 1 ? 'partial — hard to read' : 'pass', by: 'human:alex' });
+    expect(again(root).json.error).toContain('Scenario 1 (partial) already has a result');
+    revise(root, 3);
+    expect(again(root).code).toBe(0);
+    let data = JSON.parse(run(root, 'totest', '--json').stdout).tasks[0];
+    expect(data).toMatchObject({ tester: null, readyForReview: false, untested: [], needsHuman: [{ scenarios: [1], by: TESTER }] });
+    expect(section(run(root, 'sync').stdout, 'WAITING ON THE HUMAN')).toContain('asks you: Walk it once more.');
+    expect(again(root).json.error).toContain('is asked already');
+
+    expect(cli(root, 'write', { taskId: TASK, scenario: 1, text: 'pass — clear now', by: 'human:alex' }).code).toBe(0);
+    data = JSON.parse(run(root, 'totest', '--json').stdout).tasks[0];
+    expect(data).toMatchObject({ tester: 'close', needsHuman: [] });
+    revise(root, 4);
+    expect(again(root).json.error).toContain('Scenario 1 (pass) already has a result');
+  });
+
+  test('a result without a revision (written before this rule) is measured by the ask it answered', () => {
+    const root = round();
+    again(root);
+    write(root, `.novadev/totest/${TASK}/test-results/scenario-1.txt`, '## Scenario 1\n\npartial — hard to read\n');
+    expect(again(root).json.error).toContain('already has a result');
+    revise(root, 3);
+    expect(again(root).code).toBe(0);
+    // the first ask was answered; only the second is open
+    expect(JSON.parse(run(root, 'totest', '--json').stdout).tasks[0].needsHuman).toHaveLength(1);
+  });
+
+  test('the owner may skip the second walk: the ask ends, the first result is kept', () => {
+    const root = round();
+    for (const n of [1, 2, 3]) cli(root, 'write', { taskId: TASK, scenario: n, text: n === 1 ? 'partial — hard to read' : 'pass', by: 'human:alex' });
+    revise(root, 3);
+    again(root);
+    const out = cli(root, 'skip', { taskId: TASK, scenarios: [1], by: 'human:filipp', reason: 'Good enough.' });
+    expect(out.code).toBe(0);
+    expect(out.json).toMatchObject({ closed: true, recorded: [{ scenario: 1, verdict: 'partial' }, { scenario: 2, verdict: 'pass' }, { scenario: 3, verdict: 'pass' }] });
     expect(run(root, 'sync').stdout).not.toContain('WAITING ON THE HUMAN');
   });
 
