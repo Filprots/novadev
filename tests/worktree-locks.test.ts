@@ -105,6 +105,51 @@ describe('a lock is visible from every worktree', () => {
     expect(archived.stderr).toContain('is in work in another worktree');
   });
 
+  /** The first todo is recorded and committed; the registry still names a lock on it in `holder`, which has no working.md. */
+  function leftEntry(main: string, holder: string): string {
+    write(main, '.novadev/todos/2026-11-10_1/01-login/ai_completed.md', completed('01-login'));
+    const locks = join(main, '.git', 'novadev', 'locks');
+    mkdirSync(locks, { recursive: true });
+    const path = join(locks, '2026-11-10_1.01-login.json');
+    writeFileSync(path, JSON.stringify({
+      batch: '2026-11-10_1', worktree: holder, branch: 'main', state: 'working', agent: 'claude-code/other', host: hostname(), pid: 2 ** 22 + 12345,
+      session: null, started: '2026-11-10T08:00:00+01:00', updated: '2026-11-10T08:00:00+01:00', todo: '01-login', phase: null, claims: [], covers: ['01-login'], unit: 'todo',
+    }));
+    return path;
+  }
+
+  test('an entry left behind on a recorded todo, without its working.md, does not reopen the batch elsewhere', () => {
+    const { main, wt } = twoWorktrees();
+    leftEntry(main, main);
+    write(wt, '.novadev/todos/2026-11-10_1/01-login/ai_completed.md', completed('01-login'));
+    write(wt, '.novadev/todos/2026-11-10_1/completed.md', '---\ncompleted: 2026-11-10\narchive-after: 2026-11-13\n---\n');
+    const out = run(wt, 'sync');
+    expect(read(wt, '.novadev/todos/2026-11-10_1/completed.md')).toContain('completed: 2026-11-10');
+    expect(out.stdout).not.toContain('ABANDONED in another worktree');
+    // Only the worktree it names removes it.
+    expect(registryEntry(main, '2026-11-10_1.01-login')).not.toBeNull();
+  });
+
+  test('the worktree an entry left behind names drops it at its next sync, never with --check', () => {
+    const { main } = twoWorktrees();
+    const path = leftEntry(main, main);
+    run(main, 'sync', '--check');
+    expect(existsSync(path)).toBe(true);
+    run(main, 'sync');
+    expect(existsSync(path)).toBe(false);
+  });
+
+  test('an abandoned lock whose working.md is still there keeps holding the batch, and so does one on a todo without a record', () => {
+    const { main, wt } = twoWorktrees();
+    run(main, 'work', 'start', '2026-11-10_1/01-login', '--agent', AGENT);
+    leftEntry(main, main);
+    write(wt, '.novadev/todos/2026-11-10_1/01-login/ai_completed.md', completed('01-login'));
+    run(wt, 'sync');
+    expect(existsSync(join(wt, '.novadev/todos/2026-11-10_1/completed.md'))).toBe(false);
+    run(main, 'sync');
+    expect(registryEntry(main, '2026-11-10_1.01-login')).not.toBeNull();
+  });
+
   test('`todo addendum` is refused behind a live lock in another worktree', () => {
     const { main, wt } = twoWorktrees();
     run(wt, 'work', 'start', '2026-11-10_1', '--agent', AGENT);

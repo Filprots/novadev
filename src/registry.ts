@@ -39,7 +39,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { commonGitDir, worktreeList } from './git.ts';
-import { BATCH_RE, WORK_LOCK_FILE, comparablePath, featureIdsIn, isPlainObject, listDirs, listFeatures, listFiles, pathsOverlap, readField } from './lib.ts';
+import { BATCH_RE, ROOT_DIR_NAME, TERMINAL_STATES, WORK_LOCK_FILE, comparablePath, featureIdsIn, isPlainObject, listDirs, listFeatures, listFiles, pathsOverlap, readField, todoState } from './lib.ts';
 import { listSubrepos } from './subrepos.ts';
 
 export const REGISTRY_DIR = 'novadev';
@@ -242,8 +242,30 @@ export type ElsewhereLock = RegistryLock & { gone: boolean };
 export function locksElsewhere(root: string): ElsewhereLock[] {
   const worktrees = liveWorktrees(root);
   return registryLocks(root)
-    .filter((lock) => !samePlace(lock.worktree, root))
+    .filter((lock) => !samePlace(lock.worktree, root) && !leftBehind(root, lock))
     .map((lock) => ({ ...lock, gone: !inLiveWorktree(lock.worktree, worktrees) }));
+}
+
+/**
+ * Is this entry only what a finished todo left behind? Its worktree is there but holds no
+ * working.md for it, and every todo it covers is recorded in this checkout: a session ended (or a
+ * lock file was deleted by hand) without `novadev work stop`. It holds nothing. Without this rule
+ * every OTHER worktree read the batch as in work and deleted its completed.md, while the worktree
+ * the entry names wrote it back. An abandoned lock keeps its working.md, so it still holds.
+ */
+function leftBehind(root: string, lock: RegistryLock): boolean {
+  const inBatch = (at: string, ...rest: string[]) => join(at, ROOT_DIR_NAME, 'todos', lock.batch, ...rest);
+  const lockFile = lock.unit === 'todo' ? inBatch(lock.worktree, lock.covers?.[0] ?? '', WORK_LOCK_FILE) : inBatch(lock.worktree, WORK_LOCK_FILE);
+  if (!existsSync(lock.worktree) || existsSync(lockFile)) return false;
+  const todos = lock.covers ?? listDirs(inBatch(root));
+  return todos.length > 0 && todos.every((todo) => existsSync(inBatch(root, todo)) && TERMINAL_STATES.includes(todoState(inBatch(root, todo))));
+}
+
+/** Remove THIS worktree's entries that a finished todo left behind (`leftBehind`); returns their batches. */
+export function pruneLeftBehind(root: string): string[] {
+  const left = registryLocks(root).filter((lock) => samePlace(lock.worktree, root) && leftBehind(root, lock));
+  for (const lock of left) removeRegistryEntry(root, lock);
+  return left.map((lock) => lock.batch);
 }
 
 /** Remove the entries whose worktree is gone; returns their batches. */
