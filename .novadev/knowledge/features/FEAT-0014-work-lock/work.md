@@ -23,6 +23,7 @@ The work that built [FEAT-0014 — The work lock: waypoints, pause and resume](f
 - `2026-11-12_1/04-worktree-batch-claims-files-only` — completed · 2026-11-12 · archived
 - `2026-11-12_2/02-todo-is-the-unit-of-work` — completed · 2026-11-12 · archived
 - `2026-11-12_2/03-claims-warn-protected-paths-lock` — completed · 2026-11-12 · archived
+- `2026-12-30_1/01-left-behind-entry-holds-a-wip-slot` — completed · 2026-12-30
 
 ## Commits
 
