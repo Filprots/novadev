@@ -1,7 +1,7 @@
 // Locks every worktree sees, and claims between batches (0.16.0): the registry in the common git
 // folder (src/registry.ts), mirrored by every `novadev work` command.
 import { describe, expect, test } from 'bun:test';
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, readdirSync, writeFileSync } from 'node:fs';
 import { hostname } from 'node:os';
 import { join } from 'node:path';
 import { commitAll, completed, feature, git, project, read, run, setManifest, tempDir, todo, write } from './helpers.ts';
@@ -137,6 +137,40 @@ describe('a lock is visible from every worktree', () => {
     expect(existsSync(path)).toBe(true);
     run(main, 'sync');
     expect(existsSync(path)).toBe(false);
+  });
+
+  const needsTest = (wt: string) => write(wt, '.novadev/todos/2026-11-10_1/01-login/ai_needstest.md', '# ai_needstest\n');
+
+  test('an entry left behind on a todo that waits for its tester takes no slot of the limit in another worktree', () => {
+    const { main, wt } = twoWorktrees();
+    const manifest = JSON.parse(read(main, '.novadev/novadev.json'));
+    write(main, '.novadev/novadev.json', JSON.stringify({ ...manifest, wipLimit: 1 }));
+    const path = leftEntry(main, main);
+    needsTest(main);
+    // `wt` was made earlier: the todo has no record on its branch.
+    expect(run(wt, 'status').stdout).not.toContain('AT THE LIMIT');
+    expect(run(wt, 'work', 'start', '2026-11-10_2', '--agent', 'claude-code/other').code).toBe(0);
+    run(main, 'sync');
+    expect(existsSync(path)).toBe(false);
+  });
+
+  test('stop releases an entry whose working.md is gone, here only', () => {
+    const { main, wt } = twoWorktrees();
+    const path = leftEntry(main, main);
+    expect(run(wt, 'work', 'stop', '2026-11-10_1/01-login').code).toBe(1);
+    expect(existsSync(path)).toBe(true);
+    const out = run(main, 'work', 'stop', '2026-11-10_1/01-login');
+    expect(out.code).toBe(0);
+    expect(json(out)).toMatchObject({ state: 'released', ref: '2026-11-10_1/01-login' });
+    expect(existsSync(path)).toBe(false);
+    expect(run(main, 'work', 'stop', '2026-11-10_1/01-login').code).toBe(1);
+  });
+
+  test('an entry without its working.md on a todo nobody recorded keeps holding it', () => {
+    const { main, wt } = twoWorktrees();
+    leftEntry(main, main);
+    rmSync(join(main, '.novadev/todos/2026-11-10_1/01-login/ai_completed.md'));
+    expect(run(wt, 'sync').stdout).toContain('ABANDONED in another worktree');
   });
 
   test('an abandoned lock whose working.md is still there keeps holding the batch, and so does one on a todo without a record', () => {

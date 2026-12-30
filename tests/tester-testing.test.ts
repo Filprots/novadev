@@ -159,6 +159,18 @@ describe('novadev test-result escalate — the only testing that waits on the hu
     expect(JSON.parse(run(root, 'totest', '--json').stdout).tasks[0].needsHuman).toHaveLength(1);
   });
 
+  test('a blocked result (the test never started) may be asked again on the same plan; the first one stays on file', () => {
+    const root = round();
+    for (const n of [1, 2, 3]) cli(root, 'write', { taskId: TASK, scenario: n, text: n === 1 ? 'blocked — no invitation code' : 'pass', by: 'human:alex' });
+    expect(again(root).code).toBe(0);
+    expect(JSON.parse(run(root, 'totest', '--json').stdout).tasks[0].needsHuman).toMatchObject([{ scenarios: [1] }]);
+    expect(again(root).json.error).toContain('is asked already');
+    expect(cli(root, 'write', { taskId: TASK, scenario: 1, text: 'pass — it starts now', by: 'human:alex' }).code).toBe(0);
+    expect(read(root, `.novadev/totest/${TASK}/test-results/scenario-1.txt`)).toContain('blocked — no invitation code');
+    expect(JSON.parse(run(root, 'totest', '--json').stdout).tasks[0].needsHuman).toEqual([]);
+    expect(again(root).json.error).toContain('Scenario 1 (pass) already has a result');
+  });
+
   test('the owner may skip the second walk: the ask ends, the first result is kept', () => {
     const root = round();
     for (const n of [1, 2, 3]) cli(root, 'write', { taskId: TASK, scenario: n, text: n === 1 ? 'partial — hard to read' : 'pass', by: 'human:alex' });

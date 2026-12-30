@@ -126,8 +126,10 @@ novadev test-result escalate "$payload"
 The ask then waits under **WAITING ON THE HUMAN** in `novadev sync` until the scenario has
 a result (theirs through `/novadev-what-to-test`, or yours once they did their part) or the
 owner skips it. Escalate a scenario before it has a result — never write a "could not test" result and
-escalate on top of it. One exception: a `partial` or `fail` may be asked again once the
-plan's `revision` is higher than the one it was walked on (the work changed since).
+escalate on top of it. Two exceptions: a `partial` or `fail` may be asked again once the
+plan's `revision` is higher than the one it was walked on (the work changed since), and a
+`blocked` — the person could not start the test — once what stopped them is repaired (say in
+`tried` what was repaired); the old result stays on file.
 Never skip a scenario yourself: skipping is the owner's decision (`novadev test-result
 skip`). Go on testing every other scenario meanwhile. When only escalated scenarios are
 left, pause the round (`/novadev-pause`) and say what you are waiting for; sync lists

@@ -437,7 +437,7 @@ Per scenario, a result reads:
 
 \`\`\`markdown
 ## Scenario 1 — <name>
-pass | fail | partial — <what actually happened>
+pass | fail | partial | blocked (it could not start) — <what actually happened>
 **Tested by:** <actor>
 \`\`\`
 

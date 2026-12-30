@@ -1513,6 +1513,14 @@ function treeState(root: string): TreeState | null {
 
 // --- stop ----------------------------------------------------------------
 
+const leftoverReleased = (nd: string, batch: string, ref: string | null) => ({
+  batch,
+  ...(ref === null ? {} : { ref }),
+  state: 'released',
+  leftover: `there was no ${WORK_LOCK_FILE} here, only this worktree's entry in the registry of locks — it is removed`,
+  todos: todoStates(nd, batch),
+});
+
 /**
  * Release the lock a todo names, or every lock this worktree carries in the batch. A todo held by a
  * batch-root lock that holds more than that todo cannot be taken out of it: that lock is stopped as
@@ -1523,7 +1531,11 @@ export function stopWork(nd: string, target: WorkTarget, take: boolean, now: Dat
   let reads: LockRead[];
   if (target.todo !== null) {
     const read = lockHolding(nd, batch, target.todo);
-    if (read === null) throw new Error(`Todo ${readRef(target)} is not in work — there is no lock to release.`);
+    if (read === null) {
+      // The working.md is gone (deleted by hand, or by a merge) but this worktree's entry in the registry stayed.
+      if (removeRegistryLock(dirname(nd), batch, target.todo) > 0) return leftoverReleased(nd, batch, readRef(target));
+      throw new Error(`Todo ${readRef(target)} is not in work — there is no lock to release.`);
+    }
     if (read.todo === null) {
       if (read.state === 'invalid') {
         throw new Error(`todos/${batch}/${WORK_LOCK_FILE}, the batch's lock, cannot be read: ${read.error} — \`novadev work stop ${batch}\` removes it.`);
@@ -1538,7 +1550,10 @@ export function stopWork(nd: string, target: WorkTarget, take: boolean, now: Dat
     reads = [read];
   } else {
     reads = batchWorkLocks(nd, batch);
-    if (reads.length === 0) throw new Error(`Batch ${batch} is not in work — there is no lock to release.`);
+    if (reads.length === 0) {
+      if (removeRegistryLock(dirname(nd), batch) > 0) return leftoverReleased(nd, batch, null);
+      throw new Error(`Batch ${batch} is not in work — there is no lock to release.`);
+    }
   }
   const holder = currentHolder();
   for (const read of reads) {
