@@ -314,7 +314,8 @@ part of it. The tester writes the ask with `novadev test-result escalate payload
 `test-results/needs-human.md`; `novadev sync` lists it under **WAITING ON THE HUMAN** until the
 scenario has a result — yours (`/novadev-what-to-test` walks it with you), or the tester's once
 you gave it what it was missing — or you skip it. A `partial` or `fail` may be asked again once the
-plan was revised after it; the new result ends that ask, and the first one stays on file.
+plan was revised after it, a `blocked` one (the test could not start) as soon as what stopped it is repaired;
+the new result ends that ask, and the first one stays on file.
 
 Tasks are named after the feature (`totest/FEAT-0007-magic-link/`), one per feature,
 and `totest/` holds only **open** rounds. A reviewed round archives to

@@ -285,7 +285,7 @@ function scenarioResults(resultsDir: string): Map<number, ScenarioResults> {
       const body = part.split('\n').slice(1).join('\n').split(/^#{1,3}\s/m)[0] ?? '';
       const field = /^\*\*Verdict:\*\*\s*(.+)$/m.exec(body)?.[1];
       const first = body.split('\n').map((l) => l.trim()).find((l) => l !== '') ?? '';
-      const word = /^(pass(?:ed)?|fail(?:ed)?|partial|skip(?:ped)?)\b/i.exec(field ?? first)?.[1];
+      const word = /^(pass(?:ed)?|fail(?:ed)?|partial|blocked|skip(?:ped)?)\b/i.exec(field ?? first)?.[1];
       const revision = [revOf(head), review].find((n) => Number.isInteger(n)) ?? null;
       out.set(number, { verdict: (word ?? field ?? 'recorded').trim().toLowerCase(), revision, count: (out.get(number)?.count ?? 0) + 1 });
     }
@@ -519,7 +519,8 @@ export type Escalation = {
  * Hand scenarios the tester cannot run itself to a person: a dated block in test-results/needs-human.md
  * — who asks, which scenarios, the ask, and what was tried. A scenario that already has a verdict is
  * refused (there is nothing left to ask), and so is a person as `by` — except a `partial` or `fail`
- * given on an older revision of the plan: the work changed since, so a second walk may be asked for.
+ * given on an older revision of the plan (the work changed since, so a second walk may be asked for), and a
+ * `blocked` one: that test never started, so it may be asked for again once what stopped it is repaired.
  * The ask stays open until each of its scenarios has a result (the person's, or the tester's once the
  * person did their part), a new one for a second walk, or is skipped by the owner.
  */
@@ -546,14 +547,16 @@ export function escalate(nd: string, input: EscalateInput): Record<string, unkno
   const waiting = input.scenarios.filter((n) => results.has(n) && asks.some((e) => e.open.includes(n)));
   if (waiting.length > 0) throw new Error(`Scenario ${waiting.join(', ')} is asked already, and the ask is open. Leave it out.`);
   // A result written before revisions stood in its heading is measured by the ask it answered.
-  const revisedSince = (n: number) => {
+  // `blocked`: the test never started, so there is no verdict to keep — it may be asked again on the same plan.
+  const mayAskAgain = (n: number) => {
     const r = results.get(n)!;
+    if (r.verdict === 'blocked') return true;
     const walked = r.revision ?? asks.findLast((e) => e.scenarios.includes(n))?.revision ?? null;
     return /^(?:partial|fail)/.test(r.verdict) && walked !== null && Number(fm.revision) > walked;
   };
-  const done = input.scenarios.filter((n) => skipped.has(n) || (results.has(n) && !revisedSince(n)));
+  const done = input.scenarios.filter((n) => skipped.has(n) || (results.has(n) && !mayAskAgain(n)));
   if (done.length > 0) {
-    throw new Error(`Scenario ${done.map((n) => `${n} (${skipped.has(n) ? 'skipped' : results.get(n)!.verdict})`).join(', ')} already has a result — there is nothing to ask a person for. Leave it out. (A partial or fail may be asked again once the plan's revision is higher than the one it was walked on.)`);
+    throw new Error(`Scenario ${done.map((n) => `${n} (${skipped.has(n) ? 'skipped' : results.get(n)!.verdict})`).join(', ')} already has a result — there is nothing to ask a person for. Leave it out. (A partial or fail may be asked again once the plan's revision is higher than the one it was walked on; a blocked one, which never started, at any time.)`);
   }
   const chosen = [...new Set(input.scenarios)].sort((a, b) => a - b);
   const again = chosen.filter((n) => results.has(n));

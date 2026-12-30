@@ -39,7 +39,8 @@ stale_after: 2027-11-24T19:17:08+01:00
   written as `**Tested by:**` (after the verdict line, so the verdict is still read first).
 - `novadev test-result escalate <payload.json>` — `{ taskId, scenarios, by, ask, tried }`: the
   tester's ask to a person, appended to `test-results/needs-human.md`. `by` must be an agent;
-  a scenario that already has a result (or is skipped) is refused. The ask stays open until
+  a scenario that already has a result (or is skipped) is refused, except a `partial` or `fail` from an older revision of the
+  plan and a `blocked` one. The ask stays open until
   each scenario has a result or is skipped; it is not a result (`hasResults` ignores the file).
   `tasks` answers each task's `tester`, `untested` and `needsHuman`.
 - A second pass **appends**; nothing a person reported is ever overwritten. Task ids are
